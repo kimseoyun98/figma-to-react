@@ -33,6 +33,7 @@ import {
   FileText,
   Image as LucideImage,
   Paperclip,
+  Circle,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -110,6 +111,7 @@ export const FileIcon = createIcon(File, "FileIcon");
 export const FileTextIcon = createIcon(FileText, "FileTextIcon");
 export const ImageIcon = createIcon(LucideImage, "ImageIcon");
 export const PaperclipIcon = createIcon(Paperclip, "PaperclipIcon");
+export const CircleIcon = createIcon(Circle, "CircleIcon");
 
 // 원본 Lucide 컴포넌트도 필요 시 직접 import 가능하도록 re-export
 export {
@@ -134,4 +136,5 @@ export {
   File,
   FileText,
   Paperclip,
+  Circle,
 };

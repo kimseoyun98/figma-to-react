@@ -45,6 +45,7 @@ import { attachmentStory } from "./stories/attachment.story";
 import { itemStory } from "./stories/item.story";
 import { markerStory } from "./stories/marker.story";
 import { navigationMenuStory } from "./stories/navigation-menu.story";
+import { menubarStory } from "./stories/menubar.story";
 
 // P.V UI Kit 공식 구조와 통합된 정예 컴포넌트 목록 (단일 + 그룹 통합)
 const STORIES: Story[] = [
@@ -64,6 +65,7 @@ const STORIES: Story[] = [
   itemStory,              // Item (List Item / Row / Slots)
   markerStory,            // Marker (Guide / Button / Spinner / Link Marker)
   navigationMenuStory,    // Navigation Menu (GNB / Triggers / Dropdown Items)
+  menubarStory,           // Menubar (Desktop Application Menu Bar)
   formStory,
   fieldsetStory,
   dialogStory,
@@ -110,55 +112,56 @@ export default function App() {
   const story = STORIES[active];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* 상단 바 */}
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card/80 px-6 py-3 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">P.V UI Kit</span>
-          <span className="text-sm text-muted-foreground">· React Playground ({STORIES.length} components)</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setDark((d) => !d)}
-          className="rounded-radius border border-input bg-card px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-secondary"
-        >
-          {dark ? "☀️ Light" : "🌙 Dark"}
-        </button>
-      </header>
-
-      <div className="flex">
-        {/* 사이드바 */}
-        <aside className="sticky top-12 h-[calc(100vh-3rem)] w-64 shrink-0 overflow-y-auto border-r border-border p-3">
-          <div className="mb-2 px-3 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Components ({STORIES.length})
+    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
+      {/* 컴포넌트 목록 사이드바 */}
+      <aside className="w-64 shrink-0 border-r border-border bg-sidebar flex flex-col">
+        {/* 헤더 */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <div>
+            <span className="font-semibold text-sm">P.V UI Kit</span>
+            <span className="ml-1.5 text-xs text-muted-foreground font-mono">
+              v0.4.1
+            </span>
           </div>
-          <nav className="flex flex-col gap-0.5">
-            {navOrder.map((idx) => {
-              const s = STORIES[idx];
-              const isSelected = active === idx;
-              return (
-                <button
-                  key={s.name}
-                  type="button"
-                  onClick={() => setActive(idx)}
-                  className={`flex items-center rounded-radius px-3 py-1.5 text-left text-sm transition-colors ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground font-medium"
-                      : "text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  {s.name}
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
+          <button
+            onClick={() => setDark((d) => !d)}
+            className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground text-xs"
+            title="다크 모드 전환"
+          >
+            {dark ? "☀️" : "🌙"}
+          </button>
+        </div>
 
-        {/* 메인 영역 */}
-        <main className="min-w-0 flex-1 p-8">
-          <Playground story={story} />
-        </main>
-      </div>
+        {/* 카테고리/목록 */}
+        <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
+          {navOrder.map((idx) => {
+            const s = STORIES[idx];
+            return (
+              <button
+                key={s.name}
+                onClick={() => setActive(idx)}
+                className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                  active === idx
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                }`}
+              >
+                {s.name}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* 푸터 */}
+        <div className="px-4 py-2 border-t border-border text-[11px] text-muted-foreground font-mono">
+          총 {STORIES.length}개 컴포넌트
+        </div>
+      </aside>
+
+      {/* 메인 뷰: Playground */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <Playground story={story} />
+      </main>
     </div>
   );
 }

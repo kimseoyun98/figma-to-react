@@ -999,6 +999,20 @@
         ]
       },
       "notes": "P.V UI Kit Navigation Menu (Page 2047:14828, Node 2078:520). GNB 네비게이션 컨테이너, 드롭다운 트리거 버튼, 다단 드롭다운 링크 아이템(아이콘/타이틀/설명) 지원."
+    },
+    {
+      "name": "Menubar",
+      "file": "src/components/ui/menubar.tsx",
+      "story": "src/stories/menubar.story.tsx",
+      "figmaPage": "2047:14156",
+      "figmaNodeId": "2047:14217",
+      "variants": {
+        "state": [
+          "default",
+          "active"
+        ]
+      },
+      "notes": "P.V UI Kit Menubar (Page 2047:14156, Node 2047:14217, 2047:14210). 데스크톱 스타일 다단계 네비게이션 메뉴바, 서브메뉴, 체크박스/라디오 아이템, 단축키 지원."
     }
   ]
 }
