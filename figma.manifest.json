@@ -984,6 +984,21 @@
         ]
       },
       "notes": "P.V UI Kit Marker (Page 2228:14120, Node 2229:15944). 가이드/상태 인라인 마커, 클릭형 chevron 버튼 마커, 스피너 로딩 마커 지원."
+    },
+    {
+      "name": "Navigation Menu",
+      "file": "src/components/ui/navigation-menu.tsx",
+      "story": "src/stories/navigation-menu.story.tsx",
+      "figmaPage": "2047:14828",
+      "figmaNodeId": "2078:520",
+      "variants": {
+        "state": [
+          "default",
+          "hover & active",
+          "focus"
+        ]
+      },
+      "notes": "P.V UI Kit Navigation Menu (Page 2047:14828, Node 2078:520). GNB 네비게이션 컨테이너, 드롭다운 트리거 버튼, 다단 드롭다운 링크 아이템(아이콘/타이틀/설명) 지원."
     }
   ]
 }

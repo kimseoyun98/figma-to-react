@@ -110,4 +110,18 @@ export { Item, ItemTitle, ItemDescription } from "./item";
 export type { ItemProps, ItemSize, ItemVariant, ItemInteraction } from "./item";
 export { Marker } from "./marker";
 export type { MarkerProps, MarkerVariant, MarkerState } from "./marker";
+export {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+} from "./navigation-menu";
+export type {
+  NavigationMenuProps,
+  NavigationMenuTriggerProps,
+  NavigationMenuContentProps,
+  NavigationMenuLinkProps,
+} from "./navigation-menu";
 export * from "./icons";
