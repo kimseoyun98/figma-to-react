@@ -1073,6 +1073,44 @@
         ]
       },
       "notes": "P.V UI Kit Command (Page 1999:14964, Node 1999:15000). 실시간 검색 필터, 키보드 화살표(↑/↓)/Enter 탐색, 그룹/구분선/단축키 및 ⌘K 모달(CommandDialog) 지원."
+    },
+    {
+      "name": "Context Menu",
+      "file": "src/components/ui/context-menu.tsx",
+      "story": "src/stories/context-menu.story.tsx",
+      "figmaPage": "1953:9012",
+      "figmaNodeId": "1953:23516",
+      "variants": {
+        "items": [
+          "default",
+          "checkbox",
+          "radio",
+          "submenu",
+          "destructive"
+        ]
+      },
+      "notes": "P.V UI Kit Context Menu (Page 1953:9012, Node 1953:23516). 우클릭 포인터 좌표 기반 플로팅 메뉴, 화면 경계 자동 보정, 체크박스/라디오/서브메뉴/단축키 지원."
+    },
+    {
+      "name": "Hover Card",
+      "file": "src/components/ui/hover-card.tsx",
+      "story": "src/stories/hover-card.story.tsx",
+      "figmaPage": "1953:9017",
+      "figmaNodeId": "1962:14383",
+      "variants": {
+        "side": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ],
+        "align": [
+          "start",
+          "center",
+          "end"
+        ]
+      },
+      "notes": "P.V UI Kit Hover Card (Page 1953:9017, Node 1962:14383). 호버 및 키보드 포커스 지연 타이머(openDelay/closeDelay) 기반 리치 프리뷰 카드."
     }
   ]
 }

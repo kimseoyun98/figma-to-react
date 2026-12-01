@@ -49,6 +49,8 @@ import { menubarStory } from "./stories/menubar.story";
 import { sidebarStory } from "./stories/sidebar.story";
 import { tableStory } from "./stories/table.story";
 import { commandStory } from "./stories/command.story";
+import { contextMenuStory } from "./stories/context-menu.story";
+import { hoverCardStory } from "./stories/hover-card.story";
 
 // P.V UI Kit 공식 구조와 통합된 정예 컴포넌트 목록 (단일 + 그룹 통합)
 const STORIES: Story[] = [
@@ -72,6 +74,8 @@ const STORIES: Story[] = [
   sidebarStory,           // Sidebar (App Navigation / Groups / Submenus / Collapsible)
   tableStory,             // Table & Data Table 통합
   commandStory,           // Command (⌘K Search Palette & Dialog)
+  contextMenuStory,       // Context Menu (Right-click Menu / Submenu / Checkbox / Radio)
+  hoverCardStory,         // Hover Card (Rich Hover Preview Card)
   formStory,
   fieldsetStory,
   dialogStory,
