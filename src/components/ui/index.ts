@@ -229,4 +229,39 @@ export type {
   HoverCardTriggerProps,
   HoverCardContentProps,
 } from "./hover-card";
+export {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+  CarouselDots,
+  useCarousel,
+} from "./carousel";
+export type { CarouselProps } from "./carousel";
+export {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "./resizable";
+export type {
+  ResizablePanelGroupProps,
+  ResizablePanelProps,
+  ResizableHandleProps,
+} from "./resizable";
+export {
+  ChartContainer,
+  ChartLegend,
+  BarChart,
+  LineChart,
+  PieChart,
+} from "./chart";
+export type {
+  ChartSeriesConfig,
+  ChartContainerProps,
+  BarChartProps,
+  LineChartProps,
+  PieChartSlice,
+  PieChartProps,
+} from "./chart";
 export * from "./icons";

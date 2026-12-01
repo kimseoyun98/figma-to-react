@@ -1111,6 +1111,64 @@
         ]
       },
       "notes": "P.V UI Kit Hover Card (Page 1953:9017, Node 1962:14383). 호버 및 키보드 포커스 지연 타이머(openDelay/closeDelay) 기반 리치 프리뷰 카드."
+    },
+    {
+      "name": "Carousel",
+      "file": "src/components/ui/carousel.tsx",
+      "story": "src/stories/carousel.story.tsx",
+      "figmaPage": "1953:9008",
+      "figmaNodeId": "1953:26877",
+      "variants": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "slidesPerView": [
+          "1",
+          "2",
+          "3"
+        ],
+        "loop": [
+          "true",
+          "false"
+        ]
+      },
+      "notes": "P.V UI Kit Carousel (Page 1953:9008, Node 1953:26877). 가로/세로 슬라이드, 1~3장 멀티뷰, 루프 모드, 키보드 화살표 탐색, 원형 이전/다음 버튼 및 페이지 인디케이터(CarouselDots) 지원."
+    },
+    {
+      "name": "Resizable",
+      "file": "src/components/ui/resizable.tsx",
+      "story": "src/stories/resizable.story.tsx",
+      "figmaPage": "1953:9026",
+      "figmaNodeId": "1953:15016",
+      "variants": {
+        "direction": [
+          "horizontal",
+          "vertical"
+        ],
+        "withHandle": [
+          "true",
+          "false"
+        ]
+      },
+      "notes": "P.V UI Kit Resizable (Page 1953:9026, Node 1953:15016). 가로/세로 분할 패널 그룹(ResizablePanelGroup), 비율 제한(minSize/maxSize), 포인터 드래그 및 키보드 조절 핸들(4x24 / 24x4 pill)과 중첩 레이아웃 지원."
+    },
+    {
+      "name": "Chart",
+      "file": "src/components/ui/chart.tsx",
+      "story": "src/stories/chart.story.tsx",
+      "figmaPage": "1999:12481",
+      "figmaNodeId": "1999:12540",
+      "variants": {
+        "type": [
+          "bar",
+          "line",
+          "area",
+          "donut",
+          "pie"
+        ]
+      },
+      "notes": "P.V UI Kit Chart (Page 1999:12481, Node 1999:12540). 제로 의존성 반응형 SVG 데이터 시각화 컴포넌트 — ChartContainer, ChartLegend, BarChart, LineChart(Line/Area), PieChart(Donut/Pie) 및 호버 툴팁 지원."
     }
   ]
 }

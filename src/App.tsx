@@ -51,6 +51,9 @@ import { tableStory } from "./stories/table.story";
 import { commandStory } from "./stories/command.story";
 import { contextMenuStory } from "./stories/context-menu.story";
 import { hoverCardStory } from "./stories/hover-card.story";
+import { carouselStory } from "./stories/carousel.story";
+import { resizableStory } from "./stories/resizable.story";
+import { chartStory } from "./stories/chart.story";
 
 // P.V UI Kit 공식 구조와 통합된 정예 컴포넌트 목록 (단일 + 그룹 통합)
 const STORIES: Story[] = [
@@ -76,6 +79,9 @@ const STORIES: Story[] = [
   commandStory,           // Command (⌘K Search Palette & Dialog)
   contextMenuStory,       // Context Menu (Right-click Menu / Submenu / Checkbox / Radio)
   hoverCardStory,         // Hover Card (Rich Hover Preview Card)
+  carouselStory,          // Carousel (Horizontal / Vertical / Multi-slide / Dots)
+  resizableStory,         // Resizable (Split Panels & Nested Layouts)
+  chartStory,             // Chart (Bar / Line / Area / Donut / Pie)
   formStory,
   fieldsetStory,
   dialogStory,
