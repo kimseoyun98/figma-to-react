@@ -175,4 +175,22 @@ export type {
 } from "./table";
 export { DataTable } from "./data-table";
 export type { DataTableProps, DataTableColumn } from "./data-table";
+export {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandSeparator,
+  CommandShortcut,
+  CommandDialog,
+} from "./command";
+export type {
+  CommandProps,
+  CommandInputProps,
+  CommandGroupProps,
+  CommandItemProps,
+  CommandDialogProps,
+} from "./command";
 export * from "./icons";

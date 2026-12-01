@@ -1059,6 +1059,20 @@
         ]
       },
       "notes": "P.V UI Kit Data Table (Page 1999:6573, Node 1999:9149). 백오피스용 선언형 데이터 테이블 — 정렬, 전체/개별 체크박스 선택, 검색 필터, 페이지네이션, 스켈레톤 로딩 지원."
+    },
+    {
+      "name": "Command",
+      "file": "src/components/ui/command.tsx",
+      "story": "src/stories/command.story.tsx",
+      "figmaPage": "1999:14964",
+      "figmaNodeId": "1999:15000",
+      "variants": {
+        "modes": [
+          "inline",
+          "dialog"
+        ]
+      },
+      "notes": "P.V UI Kit Command (Page 1999:14964, Node 1999:15000). 실시간 검색 필터, 키보드 화살표(↑/↓)/Enter 탐색, 그룹/구분선/단축키 및 ⌘K 모달(CommandDialog) 지원."
     }
   ]
 }
