@@ -21,6 +21,10 @@ import {
   Clock,
   ArrowRight,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  MoreHorizontal,
   Upload,
   Download,
   Trash2,
@@ -100,6 +104,10 @@ export const ClockIcon = createIcon(Clock, "ClockIcon");
 
 export const ArrowRightIcon = createIcon(ArrowRight, "ArrowRightIcon");
 export const ArrowLeftIcon = createIcon(ArrowLeft, "ArrowLeftIcon");
+export const ArrowUpIcon = createIcon(ArrowUp, "ArrowUpIcon");
+export const ArrowDownIcon = createIcon(ArrowDown, "ArrowDownIcon");
+export const ArrowUpDownIcon = createIcon(ArrowUpDown, "ArrowUpDownIcon");
+export const MoreHorizontalIcon = createIcon(MoreHorizontal, "MoreHorizontalIcon");
 export const UploadIcon = createIcon(Upload, "UploadIcon");
 export const DownloadIcon = createIcon(Download, "DownloadIcon");
 export const TrashIcon = createIcon(Trash2, "TrashIcon");
@@ -143,4 +151,8 @@ export {
   Circle,
   PanelLeft,
   ChevronsUpDown,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  MoreHorizontal,
 };

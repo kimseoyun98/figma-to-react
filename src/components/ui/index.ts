@@ -156,4 +156,23 @@ export type {
   SidebarMenuButtonProps,
   SidebarMenuSubButtonProps,
 } from "./sidebar";
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from "./table";
+export type {
+  TableProps,
+  TableRowProps,
+  TableHeadProps,
+  TableCellProps,
+  TableSortDirection,
+} from "./table";
+export { DataTable } from "./data-table";
+export type { DataTableProps, DataTableColumn } from "./data-table";
 export * from "./icons";

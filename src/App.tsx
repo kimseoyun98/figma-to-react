@@ -47,6 +47,7 @@ import { markerStory } from "./stories/marker.story";
 import { navigationMenuStory } from "./stories/navigation-menu.story";
 import { menubarStory } from "./stories/menubar.story";
 import { sidebarStory } from "./stories/sidebar.story";
+import { tableStory } from "./stories/table.story";
 
 // P.V UI Kit 공식 구조와 통합된 정예 컴포넌트 목록 (단일 + 그룹 통합)
 const STORIES: Story[] = [
@@ -68,6 +69,7 @@ const STORIES: Story[] = [
   navigationMenuStory,    // Navigation Menu (GNB / Triggers / Dropdown Items)
   menubarStory,           // Menubar (Desktop Application Menu Bar)
   sidebarStory,           // Sidebar (App Navigation / Groups / Submenus / Collapsible)
+  tableStory,             // Table & Data Table 통합
   formStory,
   fieldsetStory,
   dialogStory,

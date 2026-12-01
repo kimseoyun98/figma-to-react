@@ -1027,6 +1027,38 @@
         ]
       },
       "notes": "P.V UI Kit Sidebar (Page 2047:13020, Node 2047:13443). 백오피스 및 앱 전역 사이드바 네비게이션, 워크스페이스 스위처, 1단/2단 서브메뉴, 배지, 축소형 아이콘 모드 지원."
+    },
+    {
+      "name": "Table",
+      "file": "src/components/ui/table.tsx",
+      "story": "src/stories/table.story.tsx",
+      "figmaPage": "1953:9036",
+      "figmaNodeId": "1953:12834",
+      "variants": {
+        "state": [
+          "default",
+          "hover",
+          "selected"
+        ]
+      },
+      "notes": "P.V UI Kit Table (Page 1953:9036, Node 1953:12834). 시맨틱 테이블 프리미티브(TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption), 정렬 헤더 및 2줄 셀 지원."
+    },
+    {
+      "name": "Data Table",
+      "file": "src/components/ui/data-table.tsx",
+      "story": "src/stories/table.story.tsx",
+      "figmaPage": "1999:6573",
+      "figmaNodeId": "1999:9149",
+      "variants": {
+        "features": [
+          "sorting",
+          "selection",
+          "search",
+          "pagination",
+          "loading"
+        ]
+      },
+      "notes": "P.V UI Kit Data Table (Page 1999:6573, Node 1999:9149). 백오피스용 선언형 데이터 테이블 — 정렬, 전체/개별 체크박스 선택, 검색 필터, 페이지네이션, 스켈레톤 로딩 지원."
     }
   ]
 }
