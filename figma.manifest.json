@@ -1013,6 +1013,20 @@
         ]
       },
       "notes": "P.V UI Kit Menubar (Page 2047:14156, Node 2047:14217, 2047:14210). 데스크톱 스타일 다단계 네비게이션 메뉴바, 서브메뉴, 체크박스/라디오 아이템, 단축키 지원."
+    },
+    {
+      "name": "Sidebar",
+      "file": "src/components/ui/sidebar.tsx",
+      "story": "src/stories/sidebar.story.tsx",
+      "figmaPage": "2047:13020",
+      "figmaNodeId": "2047:13443",
+      "variants": {
+        "state": [
+          "expanded",
+          "collapsed"
+        ]
+      },
+      "notes": "P.V UI Kit Sidebar (Page 2047:13020, Node 2047:13443). 백오피스 및 앱 전역 사이드바 네비게이션, 워크스페이스 스위처, 1단/2단 서브메뉴, 배지, 축소형 아이콘 모드 지원."
     }
   ]
 }

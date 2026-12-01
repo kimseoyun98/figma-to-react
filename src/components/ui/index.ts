@@ -125,4 +125,35 @@ export type {
   MenubarLabelProps,
   MenubarShortcutProps,
 } from "./menubar";
+export {
+  SidebarProvider,
+  Sidebar,
+  SidebarTrigger,
+  SidebarRail,
+  SidebarInset,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarSeparator,
+  useSidebar,
+} from "./sidebar";
+export type {
+  SidebarProps,
+  SidebarProviderProps,
+  SidebarTriggerProps,
+  SidebarGroupLabelProps,
+  SidebarMenuButtonProps,
+  SidebarMenuSubButtonProps,
+} from "./sidebar";
 export * from "./icons";

@@ -34,6 +34,8 @@ import {
   Image as LucideImage,
   Paperclip,
   Circle,
+  PanelLeft,
+  ChevronsUpDown,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -112,6 +114,8 @@ export const FileTextIcon = createIcon(FileText, "FileTextIcon");
 export const ImageIcon = createIcon(LucideImage, "ImageIcon");
 export const PaperclipIcon = createIcon(Paperclip, "PaperclipIcon");
 export const CircleIcon = createIcon(Circle, "CircleIcon");
+export const PanelLeftIcon = createIcon(PanelLeft, "PanelLeftIcon");
+export const ChevronsUpDownIcon = createIcon(ChevronsUpDown, "ChevronsUpDownIcon");
 
 // 원본 Lucide 컴포넌트도 필요 시 직접 import 가능하도록 re-export
 export {
@@ -137,4 +141,6 @@ export {
   FileText,
   Paperclip,
   Circle,
+  PanelLeft,
+  ChevronsUpDown,
 };
