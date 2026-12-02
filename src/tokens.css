@@ -38,6 +38,13 @@
   --tooltip: 0 0 0; /* #000000 — P.V UI Kit Tooltip BG (Node 1953:11601) */
   --tooltip-foreground: 255 255 255; /* #ffffff */
 
+  /* Chart — P.V UI Kit Chart Theme Colors (Page 1999:12481, Blue 5-step) */
+  --chart-1: 147 197 253; /* #93c5fd — Blue 300 */
+  --chart-2: 59 130 246; /* #3b82f6 — Blue 500 */
+  --chart-3: 37 99 235; /* #2563eb — Blue 600 */
+  --chart-4: 29 78 216; /* #1d4ed8 — Blue 700 */
+  --chart-5: 30 64 175; /* #1e40af — Blue 800 */
+
   /* Sidebar — P.V UI Kit Sidebar 파운데이션 (Node 2047:13443) */
   --sidebar: 250 250 250; /* #fafafa — P.V UI Kit Neutral 50 (Variant=Default) */
   --sidebar-foreground: 0 0 0; /* #000000 */
@@ -86,6 +93,13 @@
   --backdrop: 0 0 0;
   --tooltip: 38 38 38; /* #262626 */
   --tooltip-foreground: 255 255 255;
+
+  /* Chart Dark */
+  --chart-1: 147 197 253; /* #93c5fd */
+  --chart-2: 96 165 250; /* #60a5fa */
+  --chart-3: 59 130 246; /* #3b82f6 */
+  --chart-4: 37 99 235; /* #2563eb */
+  --chart-5: 29 78 216; /* #1d4ed8 */
 
   /* Sidebar Dark */
   --sidebar: 23 23 23; /* #171717 — Neutral 900 */

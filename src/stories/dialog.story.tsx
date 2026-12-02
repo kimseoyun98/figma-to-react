@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "../components/ui/dialog";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { Story } from "../playground/types";
 
 export const dialogStory: Story = {
@@ -19,7 +19,7 @@ export const dialogStory: Story = {
   ],
   render: (args, setArg) => (
     <div className="p-4">
-      <ActionButton onClick={() => setArg("open", true)}>다이얼로그 열기</ActionButton>
+      <Button onClick={() => setArg("open", true)}>다이얼로그 열기</Button>
       <Dialog open={Boolean(args.open)} onOpenChange={(o) => setArg("open", o)}>
         <DialogContent>
           <DialogHeader>
@@ -33,12 +33,12 @@ export const dialogStory: Story = {
             </p>
           </DialogBody>
           <DialogFooter>
-            <ActionButton variant="neutralWeak" size="small" onClick={() => setArg("open", false)}>
+            <Button variant="outline" size="sm" onClick={() => setArg("open", false)}>
               취소
-            </ActionButton>
-            <ActionButton variant="brandSolid" size="small" onClick={() => setArg("open", false)}>
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setArg("open", false)}>
               저장
-            </ActionButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

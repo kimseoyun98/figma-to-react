@@ -1,45 +1,37 @@
 export * from "./accordion";
-export * from "./action-button";
 export * from "./alert";
 export * from "./alert-dialog";
 export * from "./aspect-ratio";
-export * from "./autocomplete";
 export * from "./avatar";
 export * from "./avatar-group";
 export * from "./badge";
 export * from "./breadcrumb";
 export * from "./button";
+export * from "./button-group";
 export * from "./calendar";
 export * from "./card";
 export * from "./checkbox";
 export * from "./checkbox-group";
 export * from "./collapsible";
 export * from "./combobox";
-export * from "./compact-pagination";
 export * from "./date-picker";
 export * from "./dialog";
 export * from "./drawer";
 export * from "./empty";
 export * from "./field";
-export * from "./fieldset";
 export * from "./file-input";
-export * from "./form";
 export * from "./input";
 export * from "./input-group";
 export * from "./input-otp";
 export * from "./kbd";
 export * from "./label";
-export * from "./loader";
 export * from "./menu";
-export * from "./meter";
-export * from "./number-field";
 export * from "./overlay";
 export * from "./pagination";
 export * from "./popover";
 export * from "./progress";
 export * from "./radio-group";
 export * from "./scroll-area";
-export * from "./segmented-control";
 export * from "./select";
 export * from "./separator";
 export * from "./sheet";
@@ -51,10 +43,9 @@ export * from "./textarea";
 export * from "./toast";
 export * from "./toggle";
 export * from "./toggle-group";
-export * from "./toolbar";
 export * from "./tooltip";
 
-// UI Kit 컴포넌트 추가
+// P.V UI Kit 확장 컴포넌트
 export { Slider } from "./slider";
 export type { SliderProps } from "./slider";
 export {
@@ -250,18 +241,31 @@ export type {
   ResizableHandleProps,
 } from "./resizable";
 export {
+  PV_CHART_COLORS,
+  ChartTooltip,
   ChartContainer,
   ChartLegend,
   BarChart,
+  HorizontalBarChart,
   LineChart,
   PieChart,
+  RadialChart,
+  RadarChart,
 } from "./chart";
 export type {
   ChartSeriesConfig,
+  ChartTooltipIndicator,
+  ChartTooltipRow,
+  ChartTooltipProps,
   ChartContainerProps,
   BarChartProps,
+  HorizontalBarItem,
+  HorizontalBarChartProps,
   LineChartProps,
   PieChartSlice,
   PieChartProps,
+  RadialChartItem,
+  RadialChartProps,
+  RadarChartProps,
 } from "./chart";
 export * from "./icons";

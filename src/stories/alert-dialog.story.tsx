@@ -1,5 +1,5 @@
 import { AlertDialog } from "../components/ui/alert-dialog";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { Story } from "../playground/types";
 
 export const alertDialogStory: Story = {
@@ -13,12 +13,12 @@ export const alertDialogStory: Story = {
   ],
   render: (args, setArg) => (
     <div className="p-4">
-      <ActionButton
-        variant={args.destructive ? "criticalSolid" : "brandSolid"}
+      <Button
+        variant={args.destructive ? "destructive" : "primary"}
         onClick={() => setArg("open", true)}
       >
         {args.destructive ? "항목 삭제" : "작업 확인"}
-      </ActionButton>
+      </Button>
       <AlertDialog
         open={Boolean(args.open)}
         onOpenChange={(o) => setArg("open", o)}

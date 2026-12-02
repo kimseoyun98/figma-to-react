@@ -1,6 +1,6 @@
 import { Tooltip } from "../components/ui/tooltip";
 import type { TooltipProps } from "../components/ui/tooltip";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { Story } from "../playground/types";
 
 const SIDES: NonNullable<TooltipProps["side"]>[] = ["top", "right", "bottom", "left"];
@@ -24,7 +24,7 @@ export const tooltipStory: Story = {
         side={args.side as TooltipProps["side"]}
         arrow={Boolean(args.arrow)}
       >
-        <ActionButton variant="neutralWeak">마우스를 올려보세요</ActionButton>
+        <Button variant="secondary">마우스를 올려보세요</Button>
       </Tooltip>
     </div>
   ),
@@ -37,7 +37,7 @@ export const tooltipStory: Story = {
         <div className="flex flex-wrap gap-8 items-center py-4">
           {SIDES.map((s) => (
             <Tooltip key={s} content={`${s} 방향 툴팁`} side={s}>
-              <ActionButton variant="neutralOutline">{s}</ActionButton>
+              <Button variant="outline">{s}</Button>
             </Tooltip>
           ))}
         </div>
@@ -49,11 +49,11 @@ export const tooltipStory: Story = {
         </span>
         <div className="flex flex-wrap gap-8 items-center py-4">
           <Tooltip content="기본 힌트 텍스트" side="top">
-            <ActionButton variant="neutralWeak">Default</ActionButton>
+            <Button variant="secondary">Default</Button>
           </Tooltip>
 
           <Tooltip content="파일 검색" shortcut="⌘K" side="top">
-            <ActionButton variant="neutralWeak">Shortcut (단축키)</ActionButton>
+            <Button variant="secondary">Shortcut (단축키)</Button>
           </Tooltip>
 
           <Tooltip
@@ -61,7 +61,7 @@ export const tooltipStory: Story = {
             description="마지막 변경사항이 1분 전에 저장되었습니다."
             side="top"
           >
-            <ActionButton variant="neutralWeak">Formatted (2줄 설명)</ActionButton>
+            <Button variant="secondary">Formatted (2줄 설명)</Button>
           </Tooltip>
         </div>
       </div>

@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardSection,
 } from "../components/ui/card";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { InfoIcon, CheckIcon } from "../components/ui/icons";
 import type { Story } from "../playground/types";
@@ -42,11 +42,10 @@ export const cardStory: Story = {
           </CardSection>
         )}
         <CardFooter className="justify-end gap-2 border-t border-border pt-3">
-          <ActionButton size="small" variant="neutralOutline">취소</ActionButton>
-          <ActionButton size="small" variant="brandSolid">
-            <CheckIcon className="size-4" />
-            <span>만들기</span>
-          </ActionButton>
+          <Button size="sm" variant="outline">취소</Button>
+          <Button size="sm" variant="primary" icon={<CheckIcon className="size-4" />}>
+            만들기
+          </Button>
         </CardFooter>
       </Card>
     </div>
@@ -65,7 +64,7 @@ export const cardStory: Story = {
           <CardSection background>
             <div className="flex items-center justify-between">
               <span className="font-medium text-foreground">월 29,000원 결제 중</span>
-              <ActionButton size="small" variant="neutralWeak">플랜 변경</ActionButton>
+              <Button size="sm" variant="secondary">플랜 변경</Button>
             </div>
           </CardSection>
         </Card>
@@ -79,7 +78,7 @@ export const cardStory: Story = {
           </CardHeader>
           <CardFooter className="justify-between pt-0">
             <span className="text-xs text-muted-foreground">2단계 인증 활성화됨</span>
-            <ActionButton size="small" variant="neutralOutline">설정</ActionButton>
+            <Button size="sm" variant="outline">설정</Button>
           </CardFooter>
         </Card>
       </div>

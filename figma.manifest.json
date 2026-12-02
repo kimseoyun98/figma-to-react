@@ -51,6 +51,30 @@
       "notes": "P.V UI Kit Button. icon/rightIcon 슬롯, loading/spinner 슬롯, invalid 에러 상태 지원."
     },
     {
+      "name": "Button Group",
+      "file": "src/components/ui/button-group.tsx",
+      "story": "src/stories/button-group.story.tsx",
+      "figmaPage": "1953:9006",
+      "figmaNodeId": "1953:27616",
+      "variants": {
+        "variant": [
+          "Outline",
+          "Ghost"
+        ],
+        "size": [
+          "Extra small",
+          "Small",
+          "Default",
+          "Large"
+        ],
+        "orientation": [
+          "Horizontal",
+          "Vertical"
+        ]
+      },
+      "notes": "P.V UI Kit Button Group (Page 1953:9006, Nodes 1953:27724 / 1953:28598). Horizontal/Vertical 결합 버튼 그룹, ButtonGroupItem(텍스트/아이콘 전용), ButtonGroupSeparator, ButtonGroupText 지원."
+    },
+    {
       "name": "Checkbox",
       "file": "src/components/ui/checkbox.tsx",
       "story": "src/stories/checkbox.story.tsx",
@@ -148,24 +172,6 @@
       },
       "notes": "P.V UI Kit Input OTP (Node 1999:16048, Page 1999:15927). 4종 사이즈, 연결형 그룹(Left/Middle/Right), active 링 및 에러 상태 지원.",
       "figmaPage": "1999:15927"
-    },
-    {
-      "name": "Meter",
-      "file": "src/components/ui/meter.tsx",
-      "story": "src/stories/meter.story.tsx",
-      "figmaNodeId": "1953:17809",
-      "variants": {
-        "showLabels": [
-          false,
-          true
-        ],
-        "showSecondaryLabel": [
-          false,
-          true
-        ]
-      },
-      "notes": "P.V UI Kit Meter & Progress (Node 1953:17809, Page 1953:9023). 6px rounded-full 트랙, SEED 300ms bezier 너비 트랜지션, 라벨행 지원.",
-      "figmaPage": "1953:9023"
     },
     {
       "name": "Toggle",
@@ -390,25 +396,6 @@
       "figmaPage": "1953:9003"
     },
     {
-      "name": "Number Field",
-      "file": "src/components/ui/number-field.tsx",
-      "story": "src/stories/number-field.story.tsx",
-      "figmaNodeId": "1953:18886",
-      "variants": {
-        "size": [
-          "Default",
-          "Large",
-          "Small"
-        ],
-        "isDisabled": [
-          "False",
-          "True"
-        ]
-      },
-      "notes": "P.V UI Kit Number Field (Node 1953:18886, Page 1953:9018). 4종 규격(xs, sm, default, lg), SEED 150ms bezier 포커스 링, 좌우 스텝퍼 버튼, spinbutton 접근성.",
-      "figmaPage": "1953:9018"
-    },
-    {
       "name": "Radio Group",
       "file": "src/components/ui/radio-group.tsx",
       "story": "src/stories/radio-group.story.tsx",
@@ -427,34 +414,6 @@
       },
       "notes": "P.V UI Kit Radio (Node 1953:15087) 및 Rich Radio Container (Node 1953:15215). SEED 150ms 스프링 도트 팝 모션, 햅틱(active:scale-92), cardStyle 지원.",
       "figmaPage": "1953:9025"
-    },
-    {
-      "name": "Segmented Control",
-      "file": "src/components/ui/segmented-control.tsx",
-      "story": "src/stories/segmented-control.story.tsx",
-      "figmaNodeId": "1953:12386",
-      "variants": {
-        "segments": [
-          "2",
-          "3",
-          "4",
-          "5"
-        ],
-        "selected": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5"
-        ],
-        "style": [
-          "Rounded",
-          "Regular",
-          "Sharp"
-        ]
-      },
-      "notes": "P.V UI Kit Segmented Control & Tabs Pill (Node 1953:12386, Page 1953:9037). rounded-[10px] 컨테이너, SEED 150ms bezier 및 active:scale-[0.97] 햅틱 인터랙션.",
-      "figmaPage": "1953:9037"
     },
     {
       "name": "Tabs",
@@ -544,7 +503,7 @@
           "Lines and button"
         ]
       },
-      "notes": "P.V UI Kit Sonner / Toast (Node 2047:14610, Page 2047:14487). 10px 반경 플로팅 카드, 상태별 공식 Lucide 아이콘, ActionButton 및 닫기 버튼 슬롯 지원.",
+      "notes": "P.V UI Kit Sonner / Toast (Node 2047:14610, Page 2047:14487). 10px 반경 플로팅 카드, 상태별 공식 Lucide 아이콘, Button 및 닫기 버튼 슬롯 지원.",
       "figmaPage": "2047:14487"
     },
     {
@@ -607,7 +566,7 @@
           "False"
         ]
       },
-      "notes": "P.V UI Kit Alert Dialog (Node 1953:32398). ActionButton 연동, Destructive/Regular 변형, 경고 장식 아이콘 지원.",
+      "notes": "P.V UI Kit Alert Dialog (Node 1953:32398). Button 연동, Destructive/Regular 변형, 경고 장식 아이콘 지원.",
       "figmaPage": "1953:9001"
     },
     {
@@ -621,7 +580,7 @@
           "False"
         ]
       },
-      "notes": "P.V UI Kit Sheet (Node 1953:14738, Page 1953:9029). 4방향 슬라이드 패널(342px 기본 너비), SEED 200ms bezier 슬라이드 모션 및 딤드 블러 백드롭, ActionButton 및 Lucide 닫기 아이콘 지원.",
+      "notes": "P.V UI Kit Sheet (Node 1953:14738, Page 1953:9029). 4방향 슬라이드 패널(342px 기본 너비), SEED 200ms bezier 슬라이드 모션 및 딤드 블러 백드롭, Button 및 Lucide 닫기 아이콘 지원.",
       "figmaPage": "1953:9029"
     },
     {
@@ -671,24 +630,6 @@
       "figmaPage": "1953:9020"
     },
     {
-      "name": "Loader",
-      "file": "src/components/ui/loader.tsx",
-      "story": "src/stories/loader.story.tsx",
-      "figmaNodeId": "1953:14612",
-      "notes": "P.V UI Kit Spinner & Loader (Node 1953:14612, Page 1953:9033). Lucide SpinnerIcon 연동, indeterminate 회전 및 determinate 원형 진행률 인디케이터 지원.",
-      "variants": {
-        "determinate": [
-          "False",
-          "True"
-        ],
-        "size": [
-          "Medium",
-          "Large"
-        ]
-      },
-      "figmaPage": "1953:9033"
-    },
-    {
       "name": "Progress",
       "file": "src/components/ui/progress.tsx",
       "story": "src/stories/progress.story.tsx",
@@ -736,14 +677,6 @@
       }
     },
     {
-      "name": "Fieldset",
-      "file": "src/components/ui/fieldset.tsx",
-      "story": "src/stories/fieldset.story.tsx",
-      "figmaNodeId": "1953:20650",
-      "notes": "P.V UI Kit Fieldset & Form Grouping (Node 1953:20650, Page 1953:9016). 네이티브 fieldset/legend 및 16px 폼 섹션 간격 지원.",
-      "figmaPage": "1953:9016"
-    },
-    {
       "name": "Checkbox Group",
       "file": "src/components/ui/checkbox-group.tsx",
       "story": "src/stories/checkbox-group.story.tsx",
@@ -780,36 +713,12 @@
       "figmaPage": "1953:9024"
     },
     {
-      "name": "Toolbar",
-      "file": "src/components/ui/toolbar.tsx",
-      "story": "src/stories/toolbar.story.tsx",
-      "figmaNodeId": "1953:27616",
-      "notes": "P.V UI Kit Toolbar & Button Group (Node 1953:27616, Page 1953:9006). rounded-[10px] 카드 컨테이너, role=toolbar, roving focus 키보드 탐색 지원.",
-      "figmaPage": "1953:9006"
-    },
-    {
       "name": "Pagination",
       "file": "src/components/ui/pagination.tsx",
       "story": "src/stories/pagination.story.tsx",
       "figmaNodeId": "1953:17986",
       "notes": "P.V UI Kit Pagination (Node 1953:17986, Page 1953:9022). 36px 셀, 고대비 active 스타일, Lucide Chevron 아이콘 연동.",
       "figmaPage": "1953:9022"
-    },
-    {
-      "name": "Compact Pagination",
-      "file": "src/components/ui/compact-pagination.tsx",
-      "story": "src/stories/compact-pagination.story.tsx",
-      "figmaNodeId": "1953:17986",
-      "notes": "P.V UI Kit Compact Pagination (Node 1953:17986, Page 1953:9022). 점(dot) 방식 페이지 인디케이터, 5-windowing, ambient 블러 및 time-based 진행률 지원.",
-      "figmaPage": "1953:9022"
-    },
-    {
-      "name": "Form",
-      "file": "src/components/ui/form.tsx",
-      "story": "src/stories/form.story.tsx",
-      "figmaNodeId": "1953:20650",
-      "notes": "P.V UI Kit Form (Page 1953:9016). Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage 컴파운드 지원.",
-      "figmaPage": "1953:9016"
     },
     {
       "name": "Menu",
@@ -825,20 +734,6 @@
       "story": "src/stories/combobox.story.tsx",
       "figmaNodeId": "1953:13582",
       "notes": "P.V UI Kit Select & Combobox (Node 1953:13582, Page 1953:9034). 실시간 검색 Input, 그룹/단일 옵션 필터링, Lucide 모듈러 아이콘 연동.",
-      "variants": {
-        "isEmpty": [
-          "False",
-          "True"
-        ]
-      },
-      "figmaPage": "1953:9034"
-    },
-    {
-      "name": "Autocomplete",
-      "file": "src/components/ui/autocomplete.tsx",
-      "story": "src/stories/autocomplete.story.tsx",
-      "figmaNodeId": "1953:13582",
-      "notes": "P.V UI Kit Autocomplete & Combobox (Node 1953:13582, Page 1953:9034). 실시간 타이핑 제안 목록, SEED 150ms bezier 진입 모션.",
       "variants": {
         "isEmpty": [
           "False",
@@ -1161,14 +1056,30 @@
       "figmaNodeId": "1999:12540",
       "variants": {
         "type": [
-          "bar",
-          "line",
-          "area",
+          "line-linear",
+          "line-multi",
+          "area-linear",
+          "area-stacked",
+          "bar-1",
+          "bar-2",
+          "bar-horizontal",
+          "pie",
           "donut",
-          "pie"
+          "radial-shape",
+          "radial-multi",
+          "radial-stacked",
+          "radar"
+        ],
+        "tooltip": [
+          "default",
+          "line",
+          "no-indicator",
+          "custom-label",
+          "label-formatter",
+          "with-icons"
         ]
       },
-      "notes": "P.V UI Kit Chart (Page 1999:12481, Node 1999:12540). 제로 의존성 반응형 SVG 데이터 시각화 컴포넌트 — ChartContainer, ChartLegend, BarChart, LineChart(Line/Area), PieChart(Donut/Pie) 및 호버 툴팁 지원."
+      "notes": "P.V UI Kit Chart (Page 1999:12481, Nodes 1999:12540 / 1999:12689 / 1999:13457 / 1999:13634). Blue 5단계 팔레트(--chart-1~5), Line/Area(부드러운 베지어), Vertical Bar 1/2, Horizontal Bar, Pie/Donut, Radial(Shape/Multi/Stacked), Radar 및 6종 ChartTooltip 지원."
     }
   ]
 }

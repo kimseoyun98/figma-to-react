@@ -1,6 +1,6 @@
 import { Toast } from "../components/ui/toast";
 import type { ToastProps } from "../components/ui/toast";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { Story } from "../playground/types";
 
 const TYPES: NonNullable<ToastProps["type"]>[] = [
@@ -30,9 +30,9 @@ export const toastStory: Story = {
         description={String(args.description)}
         action={
           args.hasAction ? (
-            <ActionButton size="small" variant="neutralOutline">
+            <Button size="sm" variant="outline">
               실행 취소
-            </ActionButton>
+            </Button>
           ) : undefined
         }
         onClose={args.hasClose ? () => {} : undefined}
@@ -50,14 +50,14 @@ export const toastStory: Story = {
             type="success"
             title="업로드가 완료되었습니다"
             description="3개의 파일이 정상적으로 등록되었습니다."
-            action={<ActionButton size="small" variant="neutralOutline">확인</ActionButton>}
+            action={<Button size="sm" variant="outline">확인</Button>}
             onClose={() => {}}
           />
           <Toast
             type="info"
             title="새로운 기능 안내"
             description="이제 여러 항목을 한 번에 선택하여 편집할 수 있습니다."
-            action={<ActionButton size="small" variant="neutralWeak">자세히</ActionButton>}
+            action={<Button size="sm" variant="secondary">자세히</Button>}
             onClose={() => {}}
           />
           <Toast
@@ -70,7 +70,7 @@ export const toastStory: Story = {
             type="error"
             title="네트워크 연결 실패"
             description="서버와 통신할 수 없습니다. 다시 시도해 주세요."
-            action={<ActionButton size="small" variant="criticalWeak">재시도</ActionButton>}
+            action={<Button size="sm" variant="destructive">재시도</Button>}
             onClose={() => {}}
           />
           <Toast

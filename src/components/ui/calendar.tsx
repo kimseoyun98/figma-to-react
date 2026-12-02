@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { ActionButton } from "./action-button";
+import { Button } from "./button";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -15,7 +15,6 @@ import {
  * - Single / Range 선택 모드
  * - Presets 열 (Today, Tomorrow, In 3 days, In a week)
  * - monthYearControl: "string" | "inputs"
- * - SEED 150ms 부드러운 호버 및 선택 애니메이션
  */
 export interface DateRange {
   from?: Date;
@@ -65,7 +64,7 @@ const calendarDateVariants = cva(
     variants: {
       cell: {
         default: "rounded-[8px] text-sm font-medium text-foreground",
-        muted: "rounded-[8px] text-xs font-medium text-muted-foreground opacity-70",
+        muted: "rounded-[8px] text-xs font-medium text-muted-foreground",
         hover: "rounded-[8px] bg-secondary text-sm text-foreground",
         selected: "rounded-[8px] bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
         range: "rounded-none bg-secondary/80 text-sm text-foreground",
@@ -290,15 +289,15 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
           <>
             <div className="flex w-[108px] flex-col gap-1 py-1 pl-1 pr-3">
               {presets.map((p, i) => (
-                <ActionButton
+                <Button
                   key={i}
-                  variant="neutralWeak"
-                  size="small"
+                  variant="ghost"
+                  size="sm"
                   className="w-full justify-start font-medium text-xs"
                   onClick={() => selectDate(addDays(today, p.days))}
                 >
                   {p.label}
-                </ActionButton>
+                </Button>
               ))}
             </div>
             <div className="mr-3 flex flex-col py-1">
@@ -309,9 +308,10 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
 
         <div className="flex w-[252px] flex-col">
           <div className="flex h-9 items-center justify-between py-0.5">
-            <ActionButton
-              variant="neutralWeak"
-              size="small"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="px-0 w-7"
               aria-label="Previous month"
               onClick={() => {
                 const next = addMonths(viewMonth, -1);
@@ -320,7 +320,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
               }}
             >
               <ChevronLeftIcon className="size-4" />
-            </ActionButton>
+            </Button>
             {monthYearControl === "inputs" ? (
               <div className="flex items-center gap-1.5">
                 <span className="relative inline-flex">
@@ -363,9 +363,10 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                 {monthLabel}
               </div>
             )}
-            <ActionButton
-              variant="neutralWeak"
-              size="small"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="px-0 w-7"
               aria-label="Next month"
               onClick={() => {
                 const next = addMonths(viewMonth, 1);
@@ -374,7 +375,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
               }}
             >
               <ChevronRightIcon className="size-4" />
-            </ActionButton>
+            </Button>
           </div>
 
           <div

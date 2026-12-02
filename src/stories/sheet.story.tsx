@@ -6,7 +6,7 @@ import {
   SheetDescription,
   SheetFooter,
 } from "../components/ui/sheet";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Switch } from "../components/ui/switch";
 import type { SheetContentProps } from "../components/ui/sheet";
@@ -23,9 +23,9 @@ export const sheetStory: Story = {
   ],
   render: (args, setArg) => (
     <>
-      <ActionButton variant="neutralWeak" onClick={() => setArg("open", true)}>
+      <Button variant="outline" onClick={() => setArg("open", true)}>
         사이드 시트 열기
-      </ActionButton>
+      </Button>
       <Sheet open={Boolean(args.open)} onOpenChange={(o) => setArg("open", o)}>
         <SheetContent side={args.side as SheetContentProps["side"]} inset={Boolean(args.inset)}>
           <SheetHeader>
@@ -50,12 +50,12 @@ export const sheetStory: Story = {
             </div>
           </div>
           <SheetFooter>
-            <ActionButton variant="neutralWeak" onClick={() => setArg("open", false)}>
+            <Button variant="outline" onClick={() => setArg("open", false)}>
               취소
-            </ActionButton>
-            <ActionButton variant="brandSolid" onClick={() => setArg("open", false)}>
+            </Button>
+            <Button variant="primary" onClick={() => setArg("open", false)}>
               저장 완료
-            </ActionButton>
+            </Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>

@@ -40,6 +40,8 @@ import {
   Circle,
   PanelLeft,
   ChevronsUpDown,
+  Activity,
+  CreditCard,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -47,7 +49,6 @@ import { cn } from "../../lib/utils";
 
 /**
  * P.V UI Kit Icons — Figma 공식 Lucide Icons (Node 1953:8996 "Icons")
- * & SEED Design 아이콘 규격
  */
 
 export interface IconProps extends LucideProps {
@@ -57,7 +58,7 @@ export interface IconProps extends LucideProps {
 }
 
 /**
- * SEED Design 스타일의 통일된 Icon 래퍼 프리미티브
+ * P.V UI Kit 표준 Icon 래퍼 프리미티브
  */
 export function createIcon(IconComponent: LucideIcon, displayName: string) {
   const Component = React.forwardRef<SVGSVGElement, IconProps>(
@@ -124,6 +125,8 @@ export const PaperclipIcon = createIcon(Paperclip, "PaperclipIcon");
 export const CircleIcon = createIcon(Circle, "CircleIcon");
 export const PanelLeftIcon = createIcon(PanelLeft, "PanelLeftIcon");
 export const ChevronsUpDownIcon = createIcon(ChevronsUpDown, "ChevronsUpDownIcon");
+export const ActivityIcon = createIcon(Activity, "ActivityIcon");
+export const CreditCardIcon = createIcon(CreditCard, "CreditCardIcon");
 
 // 원본 Lucide 컴포넌트도 필요 시 직접 import 가능하도록 re-export
 export {
@@ -155,4 +158,6 @@ export {
   ArrowDown,
   ArrowUpDown,
   MoreHorizontal,
+  Activity,
+  CreditCard,
 };

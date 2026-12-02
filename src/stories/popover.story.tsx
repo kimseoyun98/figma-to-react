@@ -6,7 +6,7 @@ import {
   PopoverTitle,
   PopoverDescription,
 } from "../components/ui/popover";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import type { Story } from "../playground/types";
 
@@ -23,9 +23,9 @@ export const popoverStory: Story = {
     <div className="flex min-h-[320px] items-start justify-center pt-2">
       <Popover open={Boolean(args.open)} onOpenChange={(o) => setArg("open", o)}>
         <PopoverTrigger asChild>
-          <ActionButton variant="neutralOutline" size="medium">
+          <Button variant="outline">
             Open popover
-          </ActionButton>
+          </Button>
         </PopoverTrigger>
         <PopoverContent align={args.align as "start" | "center" | "end"}>
           <PopoverHeader>
@@ -33,9 +33,9 @@ export const popoverStory: Story = {
             <PopoverDescription>{String(args.description)}</PopoverDescription>
           </PopoverHeader>
           <Textarea placeholder="Label" rows={3} />
-          <ActionButton variant="brandSolid" size="medium" className="w-full">
+          <Button variant="primary" className="w-full">
             Label
-          </ActionButton>
+          </Button>
         </PopoverContent>
       </Popover>
     </div>
@@ -43,17 +43,17 @@ export const popoverStory: Story = {
   gallery: <PopoverGallery />,
 };
 
-/** Figma 슬롯 예시 그대로(제목+설명+Textarea+ActionButton) + 변형(설명 없음/텍스트만) 정적 매트릭스 */
+/** Figma 슬롯 예시 그대로(제목+설명+Textarea+Button) + 변형(설명 없음/텍스트만) 정적 매트릭스 */
 function PopoverGallery() {
   return (
     <div className="flex flex-wrap gap-6">
       <div className="flex h-[300px] w-[340px] flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Figma 예시 (Textarea + ActionButton)</span>
+        <span className="text-xs text-muted-foreground">Figma 예시 (Textarea + Button)</span>
         <Popover defaultOpen>
           <PopoverTrigger asChild>
-            <ActionButton variant="neutralOutline" size="medium">
+            <Button variant="outline">
               Trigger
-            </ActionButton>
+            </Button>
           </PopoverTrigger>
           <PopoverContent>
             <PopoverHeader>
@@ -61,9 +61,9 @@ function PopoverGallery() {
               <PopoverDescription>Description</PopoverDescription>
             </PopoverHeader>
             <Textarea placeholder="Label" rows={3} />
-            <ActionButton variant="brandSolid" size="medium" className="w-full">
+            <Button variant="primary" className="w-full">
               Label
-            </ActionButton>
+            </Button>
           </PopoverContent>
         </Popover>
       </div>
@@ -72,9 +72,9 @@ function PopoverGallery() {
         <span className="text-xs text-muted-foreground">텍스트만 (Title + Description)</span>
         <Popover defaultOpen>
           <PopoverTrigger asChild>
-            <ActionButton variant="neutralOutline" size="medium">
+            <Button variant="outline">
               Trigger
-            </ActionButton>
+            </Button>
           </PopoverTrigger>
           <PopoverContent>
             <PopoverHeader>
@@ -92,9 +92,9 @@ function PopoverGallery() {
         <div className="flex justify-end">
           <Popover defaultOpen>
             <PopoverTrigger asChild>
-              <ActionButton variant="neutralOutline" size="medium">
+              <Button variant="outline">
                 Trigger
-              </ActionButton>
+              </Button>
             </PopoverTrigger>
             <PopoverContent align="end">
               <PopoverHeader>

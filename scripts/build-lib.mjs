@@ -27,7 +27,7 @@ console.log("» postprocess types (node16 확장자 + CJS .d.cts)");
 // tsc 는 소스의 확장자 없는 상대 import("./button")를 그대로 emit 한다. 이는
 // moduleResolution: node16/nodenext 소비자에서 Internal resolution error 가 되므로
 // 명시적 확장자로 재작성한다("./button.js" → 이웃 .d.ts 로 해석됨).
-// 또한 type:"module" 패키지의 .d.ts 는 ESM 취급이라 require("bo-ui-kit") 쪽 타입이
+// 또한 type:"module" 패키지의 .d.ts 는 ESM 취급이라 require("pv-ui-kit") 쪽 타입이
 // 없으면 node16 CJS TS 소비자에서 "Masquerading as ESM" — .cjs specifier 를 쓰는
 // .d.cts 쌍둥이 트리를 함께 생성한다.
 const dtsFiles = [];
@@ -67,7 +67,7 @@ const tokens = readFileSync("src/tokens.css", "utf8");
 const utilities = readFileSync("dist/_utilities.css", "utf8");
 writeFileSync(
   "dist/styles.css",
-  `/* bo-ui-kit — 디자인 토큰 + 컴포넌트 유틸리티 */\n${tokens}\n${utilities}`
+  `/* pv-ui-kit — P.V UI Kit 디자인 토큰 + 컴포넌트 유틸리티 */\n${tokens}\n${utilities}`
 );
 rmSync("dist/_utilities.css", { force: true });
 

@@ -1,33 +1,70 @@
 import {
   BarChart,
   ChartContainer,
+  ChartTooltip,
+  HorizontalBarChart,
   LineChart,
   PieChart,
+  PV_CHART_COLORS,
+  RadarChart,
+  RadialChart,
   type ChartSeriesConfig,
+  type HorizontalBarItem,
   type PieChartSlice,
+  type RadialChartItem,
 } from "../components/ui/chart";
-import { Badge } from "../components/ui/badge";
+import { ActivityIcon, CreditCardIcon } from "../components/ui/icons";
 import type { Story } from "../playground/types";
 
 const MONTHLY_DATA = [
-  { month: "1월", card: 420, transfer: 260 },
-  { month: "2월", card: 510, transfer: 310 },
-  { month: "3월", card: 480, transfer: 295 },
-  { month: "4월", card: 640, transfer: 380 },
-  { month: "5월", card: 720, transfer: 430 },
-  { month: "6월", card: 690, transfer: 465 },
+  { month: "Jan", desktop: 186, mobile: 80 },
+  { month: "Feb", desktop: 305, mobile: 200 },
+  { month: "Mar", desktop: 237, mobile: 120 },
+  { month: "Apr", desktop: 73, mobile: 190 },
+  { month: "May", desktop: 209, mobile: 130 },
+  { month: "Jun", desktop: 214, mobile: 140 },
 ];
 
-const PAYMENT_SERIES: ChartSeriesConfig[] = [
-  { key: "card", label: "신용카드", color: "#1e3a8a" },
-  { key: "transfer", label: "계좌이체", color: "#00bba7" },
+const SINGLE_SERIES: ChartSeriesConfig[] = [
+  { key: "desktop", label: "Desktop", color: PV_CHART_COLORS[0] },
 ];
 
-const METHOD_SLICES: PieChartSlice[] = [
-  { name: "신용카드", value: 52, color: "#1e3a8a" },
-  { name: "간편결제", value: 26, color: "#00bba7" },
-  { name: "계좌이체", value: 15, color: "#ffba00" },
-  { name: "가상계좌", value: 7, color: "#dc2626" },
+const DUAL_SERIES: ChartSeriesConfig[] = [
+  { key: "desktop", label: "Desktop", color: PV_CHART_COLORS[0] },
+  { key: "mobile", label: "Mobile", color: PV_CHART_COLORS[1] },
+];
+
+const BROWSER_BARS: HorizontalBarItem[] = [
+  { label: "Chrome", value: 275 },
+  { label: "Safari", value: 200 },
+  { label: "Firefox", value: 187 },
+  { label: "Edge", value: 173 },
+  { label: "Other", value: 90 },
+];
+
+const BROWSER_SLICES: PieChartSlice[] = [
+  { name: "Chrome", value: 275 },
+  { name: "Safari", value: 200 },
+  { name: "Firefox", value: 187 },
+  { name: "Edge", value: 173 },
+  { name: "Other", value: 90 },
+];
+
+const RADIAL_MULTI: RadialChartItem[] = [
+  { label: "Other", value: 82, max: 100, color: PV_CHART_COLORS[4] },
+  { label: "Edge", value: 74, max: 100, color: PV_CHART_COLORS[3] },
+  { label: "Firefox", value: 66, max: 100, color: PV_CHART_COLORS[2] },
+  { label: "Safari", value: 58, max: 100, color: PV_CHART_COLORS[1] },
+  { label: "Chrome", value: 45, max: 100, color: PV_CHART_COLORS[0] },
+];
+
+const RADAR_DATA = [
+  { metric: "Jan", desktop: 86, mobile: 54 },
+  { metric: "Feb", desktop: 95, mobile: 68 },
+  { metric: "Mar", desktop: 72, mobile: 48 },
+  { metric: "Apr", desktop: 64, mobile: 82 },
+  { metric: "May", desktop: 88, mobile: 60 },
+  { metric: "Jun", desktop: 78, mobile: 52 },
 ];
 
 export const chartStory: Story = {
@@ -38,103 +75,282 @@ export const chartStory: Story = {
       type: "select",
       name: "type",
       label: "chart type",
-      options: ["bar", "line", "area", "donut", "pie"],
-      default: "bar",
+      options: [
+        "line",
+        "area",
+        "vertical-bar-1",
+        "vertical-bar-2",
+        "horizontal-bar",
+        "pie",
+        "donut",
+        "radial-shape",
+        "radial-multi",
+        "radial-stacked",
+        "radar",
+      ],
+      default: "line",
     },
   ],
   render: (args) => {
-    const type = args.type as "bar" | "line" | "area" | "donut" | "pie";
+    const type = String(args.type);
 
     return (
-      <div className="flex w-full max-w-2xl items-center justify-center p-4">
-        {type === "bar" && (
+      <div className="flex w-full max-w-xl items-center justify-center p-4">
+        {type === "line" && (
           <ChartContainer
-            title="월별 결제 수단별 거래액"
-            description="2026년 상반기 승인 거래 기준 (단위: 백만원)"
-            series={PAYMENT_SERIES}
-            headerAction={
-              <Badge variant="secondary" size="sm">
-                +16.2% YoY
-              </Badge>
-            }
+            title="Line Chart"
+            description="January - June 2026"
+            series={DUAL_SERIES}
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
           >
-            <BarChart
-              data={MONTHLY_DATA}
-              xKey="month"
-              series={PAYMENT_SERIES}
-              valueFormatter={(v) => `₩${v.toLocaleString("ko-KR")}M`}
-            />
+            <LineChart data={MONTHLY_DATA} xKey="month" series={DUAL_SERIES} />
           </ChartContainer>
         )}
 
-        {(type === "line" || type === "area") && (
+        {type === "area" && (
           <ChartContainer
-            title={type === "area" ? "누적 거래 추이 (Area)" : "월별 거래 추이 (Line)"}
-            description="각 데이터 포인트에 마우스를 올려 상세 수치를 확인하세요."
-            series={PAYMENT_SERIES}
+            title="Area Chart"
+            description="January - June 2026"
+            series={DUAL_SERIES}
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
           >
-            <LineChart
-              data={MONTHLY_DATA}
-              xKey="month"
-              series={PAYMENT_SERIES}
-              area={type === "area"}
-              valueFormatter={(v) => `₩${v.toLocaleString("ko-KR")}M`}
-            />
+            <LineChart data={MONTHLY_DATA} xKey="month" series={DUAL_SERIES} area />
           </ChartContainer>
         )}
 
-        {(type === "donut" || type === "pie") && (
+        {type === "vertical-bar-1" && (
           <ChartContainer
-            title="결제 수단 점유율"
-            description="최근 30일 전체 결제 건수 비중"
+            title="Vertical Bar Chart 1"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <BarChart data={MONTHLY_DATA} xKey="month" series={SINGLE_SERIES} />
+          </ChartContainer>
+        )}
+
+        {type === "vertical-bar-2" && (
+          <ChartContainer
+            title="Vertical Bar Chart 2"
+            description="January - June 2026"
+            series={DUAL_SERIES}
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <BarChart data={MONTHLY_DATA} xKey="month" series={DUAL_SERIES} />
+          </ChartContainer>
+        )}
+
+        {type === "horizontal-bar" && (
+          <ChartContainer
+            title="Horizontal Bar Chart"
+            description="Browser distribution"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <HorizontalBarChart data={BROWSER_BARS} />
+          </ChartContainer>
+        )}
+
+        {type === "pie" && (
+          <ChartContainer
+            title="Pie Chart"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <PieChart data={BROWSER_SLICES} innerRadiusRatio={0} />
+          </ChartContainer>
+        )}
+
+        {type === "donut" && (
+          <ChartContainer
+            title="Donut Chart - Label"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
           >
             <PieChart
-              data={METHOD_SLICES}
-              innerRadiusRatio={type === "donut" ? 0.62 : 0}
-              centerValue="100%"
-              centerLabel="전체 결제"
+              data={BROWSER_SLICES}
+              innerRadiusRatio={0.62}
+              centerValue="1,125"
+              centerLabel="Visitors"
             />
+          </ChartContainer>
+        )}
+
+        {type === "radial-shape" && (
+          <ChartContainer
+            title="Radial Chart - Shape"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <RadialChart
+              data={[{ label: "Visitors", value: 32, max: 100 }]}
+              centerValue="1,125"
+              centerLabel="Visitors"
+            />
+          </ChartContainer>
+        )}
+
+        {type === "radial-multi" && (
+          <ChartContainer
+            title="Radial Chart - Multi Ring"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <RadialChart data={RADIAL_MULTI} />
+          </ChartContainer>
+        )}
+
+        {type === "radial-stacked" && (
+          <ChartContainer
+            title="Radial Chart - Stacked"
+            description="January - June 2026"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <RadialChart
+              variant="stacked"
+              data={[
+                { label: "Mobile", value: 570, color: PV_CHART_COLORS[0] },
+                { label: "Desktop", value: 1260, color: PV_CHART_COLORS[2] },
+              ]}
+              centerValue="1,830"
+              centerLabel="Visitors"
+            />
+          </ChartContainer>
+        )}
+
+        {type === "radar" && (
+          <ChartContainer
+            title="Radar Chart"
+            description="January - June 2026"
+            series={DUAL_SERIES}
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <RadarChart data={RADAR_DATA} axisKey="metric" series={DUAL_SERIES} />
           </ChartContainer>
         )}
       </div>
     );
   },
   gallery: (
-    <div className="grid grid-cols-1 gap-5 p-4 lg:grid-cols-2">
-      <ChartContainer
-        title="막대 차트 (BarChart)"
-        description="그룹형 비교 막대 및 호버 툴팁"
-        series={PAYMENT_SERIES}
-      >
-        <BarChart data={MONTHLY_DATA} xKey="month" series={PAYMENT_SERIES} height={190} />
-      </ChartContainer>
+    <div className="flex flex-col gap-8 p-2">
+      {/* 1. P.V UI Kit Charts (Theme Colors) 전종 */}
+      <div>
+        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Charts (P.V Blue 5-Step Theme)
+        </h4>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <ChartContainer title=".Line Chart">
+            <LineChart data={MONTHLY_DATA} xKey="month" series={DUAL_SERIES} height={170} />
+          </ChartContainer>
+          <ChartContainer title=".Vertical Bar Chart 1">
+            <BarChart data={MONTHLY_DATA} xKey="month" series={SINGLE_SERIES} height={170} />
+          </ChartContainer>
+          <ChartContainer title=".Vertical Bar Chart 2">
+            <BarChart data={MONTHLY_DATA} xKey="month" series={DUAL_SERIES} height={170} />
+          </ChartContainer>
+          <ChartContainer title=".Horizontal Bar Chart">
+            <HorizontalBarChart data={BROWSER_BARS} />
+          </ChartContainer>
+          <ChartContainer
+            title=".Pie Chart"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <PieChart data={BROWSER_SLICES} innerRadiusRatio={0} size={180} />
+          </ChartContainer>
+          <ChartContainer
+            title=".Donut Chart Label"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <PieChart
+              data={BROWSER_SLICES}
+              innerRadiusRatio={0.62}
+              size={180}
+              centerValue="1,125"
+              centerLabel="Visitors"
+            />
+          </ChartContainer>
+          <ChartContainer
+            title=".Radial Chart - Shape"
+            footerTitle="Trending up by 5.2% this month ↗"
+            footerDescription="Showing total visitors for the last 6 months"
+          >
+            <RadialChart
+              data={[{ label: "Visitors", value: 32, max: 100 }]}
+              size={180}
+              centerValue="1,125"
+              centerLabel="Visitors"
+            />
+          </ChartContainer>
+          <ChartContainer title=".Radar Chart">
+            <RadarChart data={RADAR_DATA} axisKey="metric" series={DUAL_SERIES} size={210} />
+          </ChartContainer>
+        </div>
+      </div>
 
-      <ChartContainer
-        title="영역 차트 (LineChart · area)"
-        description="그라데이션 면적 채우기 & 크로스헤어"
-        series={PAYMENT_SERIES}
-      >
-        <LineChart
-          data={MONTHLY_DATA}
-          xKey="month"
-          series={PAYMENT_SERIES}
-          area
-          height={190}
-        />
-      </ChartContainer>
-
-      <ChartContainer
-        title="도넛 차트 (PieChart)"
-        description="중앙 KPI 요약 슬롯 + 인터랙티브 범례"
-        className="lg:col-span-2"
-      >
-        <PieChart
-          data={METHOD_SLICES}
-          innerRadiusRatio={0.62}
-          centerValue="₩34.6억"
-          centerLabel="월 거래액"
-        />
-      </ChartContainer>
+      {/* 2. Figma Chart Tooltips 6종 */}
+      <div>
+        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Chart Tooltips (Node 1999:12689)
+        </h4>
+        <div className="flex flex-wrap items-start gap-4">
+          <ChartTooltip
+            label="July 15, 2024"
+            indicator="dot"
+            rows={[
+              { label: "Running", value: 380, color: PV_CHART_COLORS[0] },
+              { label: "Swimming", value: 420, color: PV_CHART_COLORS[1] },
+            ]}
+          />
+          <ChartTooltip
+            indicator="none"
+            rows={[
+              { label: "Running", value: 380 },
+              { label: "Swimming", value: 420 },
+            ]}
+          />
+          <ChartTooltip
+            label="2024-07-17"
+            indicator="line"
+            rows={[
+              { label: "Running", value: 480, color: PV_CHART_COLORS[0] },
+              { label: "Swimming", value: 480, color: PV_CHART_COLORS[1] },
+            ]}
+          />
+          <ChartTooltip
+            indicator="none"
+            rows={[
+              { label: "Running", value: 380, unit: "kcal" },
+              { label: "Swimming", value: 420, unit: "kcal" },
+            ]}
+          />
+          <ChartTooltip
+            indicator="none"
+            rows={[
+              { label: "Running", value: 380, icon: <ActivityIcon className="size-3.5" /> },
+              { label: "Payments", value: 420, icon: <CreditCardIcon className="size-3.5" /> },
+            ]}
+          />
+          <ChartTooltip
+            indicator="dot"
+            rows={[
+              { label: "Running", value: 380, unit: "kcal", color: PV_CHART_COLORS[0] },
+              { label: "Swimming", value: 420, unit: "kcal", color: PV_CHART_COLORS[1] },
+            ]}
+            footer={{ label: "Total", value: 800, unit: "kcal" }}
+          />
+        </div>
+      </div>
     </div>
   ),
 };

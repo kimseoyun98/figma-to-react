@@ -71,6 +71,14 @@ export default {
           DEFAULT: "rgb(var(--tooltip) / <alpha-value>)",
           foreground: "rgb(var(--tooltip-foreground) / <alpha-value>)",
         },
+        // P.V UI Kit Chart 5단계 블루 팔레트 (Page 1999:12481)
+        chart: {
+          1: "rgb(var(--chart-1) / <alpha-value>)",
+          2: "rgb(var(--chart-2) / <alpha-value>)",
+          3: "rgb(var(--chart-3) / <alpha-value>)",
+          4: "rgb(var(--chart-4) / <alpha-value>)",
+          5: "rgb(var(--chart-5) / <alpha-value>)",
+        },
         // P.V UI Kit Sidebar 전용 시맨틱 팔레트 (Node 2047:13443)
         sidebar: {
           DEFAULT: "rgb(var(--sidebar) / <alpha-value>)",
@@ -117,8 +125,6 @@ export default {
         lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
         xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
         "2xl": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-        // 채워진 버튼 전용: 하단 그림자 + 상단 내부 하이라이트
-        btn: "0 1px 1px rgba(38, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
         // 플로팅 패널(Select/Sheet/Toast/Tooltip/Popover/Menu) — P.V UI Kit shadow-lg
         overlay:
           "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",

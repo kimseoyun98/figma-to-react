@@ -1,6 +1,6 @@
 import { Alert } from "../components/ui/alert";
 import type { AlertProps } from "../components/ui/alert";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { Story } from "../playground/types";
 
 const TYPES: NonNullable<AlertProps["type"]>[] = [
@@ -29,9 +29,9 @@ export const alertStory: Story = {
         description={String(args.description)}
         action={
           args.hasAction ? (
-            <ActionButton size="small" variant="neutralOutline">
+            <Button size="sm" variant="outline">
               자세히
-            </ActionButton>
+            </Button>
           ) : undefined
         }
         onClose={args.hasClose ? () => {} : undefined}
@@ -49,14 +49,14 @@ export const alertStory: Story = {
             type="neutral"
             title="정기 점검 예정 안내"
             description="오늘 밤 02:00 ~ 04:00 사이에 서버 정기 점검이 진행됩니다."
-            action={<ActionButton size="small" variant="neutralOutline">확인</ActionButton>}
+            action={<Button size="sm" variant="outline">확인</Button>}
             onClose={() => {}}
           />
           <Alert
             type="error"
             title="결제 처리 중 오류 발생"
             description="카드 한도 초과로 결제가 승인되지 않았습니다. 다른 결제 수단을 이용해 주세요."
-            action={<ActionButton size="small" variant="criticalWeak">다시 시도</ActionButton>}
+            action={<Button size="sm" variant="destructive">다시 시도</Button>}
             onClose={() => {}}
           />
           <Alert
@@ -69,7 +69,7 @@ export const alertStory: Story = {
             type="warning"
             title="세션 만료 예정"
             description="5분 동안 활동이 없어 자동으로 로그아웃될 예정입니다."
-            action={<ActionButton size="small" variant="neutralWeak">연장하기</ActionButton>}
+            action={<Button size="sm" variant="secondary">연장하기</Button>}
             onClose={() => {}}
           />
         </div>

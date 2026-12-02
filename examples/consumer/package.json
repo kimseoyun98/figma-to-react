@@ -1,16 +1,16 @@
 {
-  "name": "bo-ui-kit-example",
+  "name": "pv-ui-kit-example",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "bo-ui-kit 을 외부 프로젝트처럼 설치·사용하는 예시 + 스모크 테스트.",
+  "description": "pv-ui-kit 을 외부 프로젝트처럼 설치·사용하는 예시 + 스모크 테스트.",
   "scripts": {
     "dev": "vite --port 5174 --strictPort",
     "build": "vite build",
     "smoke": "node smoke.mjs"
   },
   "dependencies": {
-    "bo-ui-kit": "file:../..",
+    "pv-ui-kit": "file:../..",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

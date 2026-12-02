@@ -1,4 +1,4 @@
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import { Empty } from "../components/ui/empty";
 import type { Story } from "../playground/types";
 import { PlusIcon, SearchIcon } from "../components/ui/icons";
@@ -30,14 +30,14 @@ export const emptyStory: Story = {
       showButtons={Boolean(args.showButtons)}
     >
       {args.showPrimaryButton ? (
-        <ActionButton variant="brandSolid" size="small">
+        <Button variant="primary" size="sm">
           새로 만들기
-        </ActionButton>
+        </Button>
       ) : null}
       {args.showSecondaryButton ? (
-        <ActionButton variant="neutralOutline" size="small">
+        <Button variant="outline" size="sm">
           자세히 보기
-        </ActionButton>
+        </Button>
       ) : null}
     </Empty>
   ),
@@ -53,9 +53,9 @@ function EmptyGallery() {
         title="기본 (Default)"
         description="투명한 배경의 빈 상태 화면입니다."
       >
-        <ActionButton variant="brandSolid" size="small">
+        <Button variant="primary" size="sm">
           생성하기
-        </ActionButton>
+        </Button>
       </Empty>
 
       <Empty
@@ -63,9 +63,9 @@ function EmptyGallery() {
         title="외곽선 (Outline)"
         description="실선 테두리 카드 형태입니다."
       >
-        <ActionButton variant="brandSolid" size="small">
+        <Button variant="primary" size="sm">
           생성하기
-        </ActionButton>
+        </Button>
       </Empty>
 
       <Empty
@@ -73,9 +73,9 @@ function EmptyGallery() {
         title="배경 (Background)"
         description="연한 회색 배경이 채워진 형태입니다."
       >
-        <ActionButton variant="brandSolid" size="small">
+        <Button variant="primary" size="sm">
           생성하기
-        </ActionButton>
+        </Button>
       </Empty>
 
       <Empty
@@ -84,10 +84,9 @@ function EmptyGallery() {
         title="점선 (Dashed)"
         description="드래그 앤 드롭 또는 파일 업로드 유도에 적합합니다."
       >
-        <ActionButton variant="neutralOutline" size="small">
-          <PlusIcon className="size-4" />
+        <Button variant="outline" size="sm" icon={<PlusIcon className="size-4" />}>
           파일 업로드
-        </ActionButton>
+        </Button>
       </Empty>
     </div>
   );

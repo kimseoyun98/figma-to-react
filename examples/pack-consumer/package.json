@@ -1,5 +1,5 @@
 {
-  "name": "bo-ui-kit-pack-consumer",
+  "name": "pv-ui-kit-pack-consumer",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "smoke": "node smoke.mjs"
   },
   "dependencies": {
-    "bo-ui-kit": "file:./bo-ui-kit.tgz",
+    "pv-ui-kit": "file:./pv-ui-kit.tgz",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

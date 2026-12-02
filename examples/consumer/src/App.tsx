@@ -2,7 +2,7 @@
 // (Tailwind 미사용 프로젝트 — styles.css 만으로 토큰/유틸이 모두 적용된다)
 import {
   Button,
-  Meter,
+  Progress,
   InputOTP,
   InputOTPSlot,
   InputOTPSeparator,
@@ -10,8 +10,8 @@ import {
   Input,
   Checkbox,
   Label,
-} from "bo-ui-kit";
-import "bo-ui-kit/styles.css";
+} from "pv-ui-kit";
+import "pv-ui-kit/styles.css";
 
 export default function App() {
   return (
@@ -24,7 +24,7 @@ export default function App() {
         fontFamily: "Pretendard, system-ui, sans-serif",
       }}
     >
-      <h1 style={{ fontSize: 18, fontWeight: 600 }}>bo-ui-kit · consumer</h1>
+      <h1 style={{ fontSize: 18, fontWeight: 600 }}>pv-ui-kit · consumer</h1>
 
       <div data-test="buttons" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Button>Default</Button>
@@ -32,7 +32,7 @@ export default function App() {
         <Button variant="outline">Outline</Button>
       </div>
 
-      <Meter value={70} label="Storage" valueLabel="70%" />
+      <Progress value={70} label="Storage" />
 
       <Field label="Email" required>
         <Input placeholder="you@example.com" />

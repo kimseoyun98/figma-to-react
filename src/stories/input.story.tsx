@@ -3,7 +3,7 @@ import { Input } from "../components/ui/input";
 import type { InputProps } from "../components/ui/input";
 import { InputGroup, InputGroupKbd } from "../components/ui/input-group";
 import { Badge } from "../components/ui/badge";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import { SearchIcon, InfoIcon, CloseIcon, PlusIcon } from "../components/ui/icons";
 import type { Story } from "../playground/types";
 
@@ -44,15 +44,15 @@ function renderInputGroupVariant(
     case "EndIcon":
       return <InputGroup placeholder="클리어 가능" rightIcon={<CloseIcon className="size-4" />} {...common} />;
     case "StartAndEndText":
-      return <InputGroup placeholder="당근" prefix="https://" suffix=".com" {...common} />;
+      return <InputGroup placeholder="pv-ui-kit" prefix="https://" suffix=".com" {...common} />;
     case "Button":
       return (
         <InputGroup
           placeholder="검색어 입력"
           button={
-            <ActionButton variant="brandSolid" size="small">
+            <Button variant="primary" size="sm">
               검색
-            </ActionButton>
+            </Button>
           }
           {...common}
         />

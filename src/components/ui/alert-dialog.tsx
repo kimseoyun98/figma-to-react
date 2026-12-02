@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "./dialog";
-import { ActionButton } from "./action-button";
+import { Button } from "./button";
 import { useControllableOpen } from "./overlay";
 import { AlertTriangleIcon } from "./icons";
 import { cn } from "../../lib/utils";
@@ -15,11 +15,9 @@ import { cn } from "../../lib/utils";
 /**
  * P.V UI Kit AlertDialog — Figma Node 1953:32398 (Page 1953:9001 "Alert Dialog •")
  *
- * - SEED 규격: ActionButton 및 햅틱 인터랙션 연동
- * - Figma 스펙:
- *   - Variant: Regular / Destructive
- *   - Size: Small / Regular
- *   - Show decorative icon: 경고/주의 아이콘 지원
+ * - Variant: Regular / Destructive
+ * - Size: Small / Regular
+ * - Show decorative icon: 경고/주의 아이콘 지원
  */
 export interface AlertDialogProps {
   open?: boolean;
@@ -78,26 +76,26 @@ const AlertDialog = React.forwardRef<HTMLDivElement, AlertDialogProps>(
             {children}
           </DialogHeader>
           <DialogFooter className="gap-2">
-            <ActionButton
-              variant="neutralWeak"
-              size="small"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 onCancel?.();
                 setO(false);
               }}
             >
               {cancelText}
-            </ActionButton>
-            <ActionButton
-              variant={destructive ? "criticalSolid" : "brandSolid"}
-              size="small"
+            </Button>
+            <Button
+              variant={destructive ? "destructive" : "primary"}
+              size="sm"
               onClick={() => {
                 onAction?.();
                 setO(false);
               }}
             >
               {actionText}
-            </ActionButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

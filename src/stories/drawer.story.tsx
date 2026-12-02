@@ -1,5 +1,5 @@
 import { Drawer, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter } from "../components/ui/drawer";
-import { ActionButton } from "../components/ui/action-button";
+import { Button } from "../components/ui/button";
 import type { SheetContentProps } from "../components/ui/sheet";
 import type { Story } from "../playground/types";
 
@@ -13,9 +13,9 @@ export const drawerStory: Story = {
   ],
   render: (args, setArg) => (
     <>
-      <ActionButton variant="neutralOutline" onClick={() => setArg("open", true)}>
+      <Button variant="outline" onClick={() => setArg("open", true)}>
         드로어 열기
-      </ActionButton>
+      </Button>
       <Drawer
         open={Boolean(args.open)}
         onOpenChange={(o) => setArg("open", o)}
@@ -26,15 +26,15 @@ export const drawerStory: Story = {
           <DrawerDescription>P.V UI Kit 바텀 드로어 패널입니다.</DrawerDescription>
         </DrawerHeader>
         <div className="px-6 py-4 text-sm text-foreground">
-          상단 드래그 핸들과 SEED 200ms cubic-bezier 모션을 지원합니다.
+          상단 드래그 핸들과 부드러운 슬라이드 모션을 지원합니다.
         </div>
         <DrawerFooter>
-          <ActionButton variant="neutralWeak" onClick={() => setArg("open", false)}>
+          <Button variant="outline" onClick={() => setArg("open", false)}>
             닫기
-          </ActionButton>
-          <ActionButton variant="brandSolid" onClick={() => setArg("open", false)}>
+          </Button>
+          <Button variant="primary" onClick={() => setArg("open", false)}>
             확인
-          </ActionButton>
+          </Button>
         </DrawerFooter>
       </Drawer>
     </>
