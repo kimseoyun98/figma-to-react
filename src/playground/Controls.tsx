@@ -47,7 +47,7 @@ export function Controls({ controls, args, onChange }: ControlsProps) {
             >
               <span
                 className={
-                  "absolute top-0.5 size-4 rounded-full bg-card shadow-xs transition-all " +
+                  "absolute top-0.5 size-4 rounded-full bg-white dark:bg-neutral-100 shadow-xs transition-all " +
                   (args[c.name] ? "left-[18px]" : "left-0.5")
                 }
               />

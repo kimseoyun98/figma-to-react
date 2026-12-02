@@ -169,7 +169,7 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
           >
             <span
               data-state={switchChecked ? "on" : "off"}
-              className="block size-[10px] rounded-full bg-card shadow-xs transition-transform data-[state=on]:translate-x-2.5"
+              className="block size-[10px] rounded-full bg-white dark:bg-neutral-100 shadow-xs transition-transform data-[state=on]:translate-x-2.5"
             />
           </span>
         ) : null}

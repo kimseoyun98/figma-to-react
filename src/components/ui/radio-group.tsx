@@ -153,7 +153,7 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
           {/* 스프링 스케일 도트 */}
           <span
             className={cn(
-              "size-1.5 rounded-full bg-white dark:bg-neutral-900 transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              "size-1.5 rounded-full bg-primary-foreground transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
               checked ? "scale-100" : "scale-0"
             )}
           />
