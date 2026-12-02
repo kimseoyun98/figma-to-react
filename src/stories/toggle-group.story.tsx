@@ -12,7 +12,7 @@ const ITEMS = ["Left", "Center", "Right"];
 
 export const toggleGroupStory: Story = {
   name: "Toggle Group",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=5686-270",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1999-10681",
   controls: [
     { type: "select", name: "type", label: "type", options: ["single", "multiple"], default: "single" },
     { type: "text", name: "value", label: "value (콤마구분)", default: "Left" },

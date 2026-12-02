@@ -11,7 +11,7 @@ const ITEMS = [
 
 export const breadcrumbStory: Story = {
   name: "Breadcrumb",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=5665-4391",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9004",
   controls: [
     { type: "select", name: "separator", label: "separator", options: ["chevron", "slash"], default: "chevron" },
   ],

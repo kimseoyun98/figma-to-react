@@ -3,7 +3,7 @@ import type { Story } from "../playground/types";
 
 export const collapsibleStory: Story = {
   name: "Collapsible",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=5677-165",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9010",
   controls: [
     { type: "boolean", name: "open", label: "open", default: true },
   ],

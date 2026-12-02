@@ -8,7 +8,7 @@ const PEOPLE = ["VL", "JH", "SK", "MK", "DH"];
 
 export const avatarGroupStory: Story = {
   name: "Avatar Group",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=1696-220",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9002",
   controls: [
     { type: "select", name: "size", label: "size", options: SIZES, default: "xl" },
     { type: "text", name: "max", label: "max (빈칸=전체)", default: "" },

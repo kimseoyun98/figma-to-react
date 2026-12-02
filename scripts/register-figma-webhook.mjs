@@ -11,7 +11,7 @@
  *
  * 환경:
  *   FIGMA_TOKEN     (필수, .env)         — webhooks 권한 보유 토큰
- *   FIGMA_FILE_KEY  (기본 BO UI Kit 파일) — 웹훅을 걸 파일
+ *   FIGMA_FILE_KEY  (기본 P.V UI Kit 파일) — 웹훅을 걸 파일
  *   WEBHOOK_ENDPOINT / --endpoint        — Worker 공개 URL
  *   WEBHOOK_PASSCODE / --passcode        — Worker 의 FIGMA_PASSCODE 와 동일해야 함
  *
@@ -33,7 +33,7 @@ try {
 // 웹훅 생성은 보통 팀/조직 관리자 권한이 필요하다. 그 권한을 가진 전용 토큰을
 // FIGMA_TOKEN_PLAN 으로 두면 우선 사용하고, 없으면 일반 FIGMA_TOKEN 으로 폴백.
 const TOKEN = process.env.FIGMA_TOKEN_PLAN || process.env.FIGMA_TOKEN;
-const FILE_KEY = process.env.FIGMA_FILE_KEY || "LFA5EyNbUdPvi8Rbuf2tJC";
+const FILE_KEY = process.env.FIGMA_FILE_KEY || "nWWbXWk6UCKXHM28os0NTd";
 const API = "https://api.figma.com/v2/webhooks";
 
 if (!TOKEN) {
@@ -106,7 +106,7 @@ async function create() {
     context_id: SCOPE.context_id,
     endpoint,
     passcode,
-    description: "BO UI Kit → figma-to-react 자동 sync 트리거",
+    description: "P.V UI Kit → figma-to-react 자동 sync 트리거",
   });
   if (!ok) {
     console.error(`❌ create 실패 HTTP ${status}:`, json);

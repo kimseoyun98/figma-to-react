@@ -16,5 +16,5 @@ compatibility_date = "2024-11-01"
 # 비밀이 아닌 공개 설정값(레포에 커밋돼도 무방).
 [vars]
 GITHUB_REPO = "93-0312/figma-to-react"
-FIGMA_FILE_KEY = "LFA5EyNbUdPvi8Rbuf2tJC"
+FIGMA_FILE_KEY = "nWWbXWk6UCKXHM28os0NTd"
 DISPATCH_TYPE = "figma-changed"

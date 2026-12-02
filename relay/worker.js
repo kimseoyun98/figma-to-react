@@ -6,14 +6,14 @@
  *
  * 검증 2단:
  *   1) passcode  — Figma 웹훅 등록 시 정한 공유 비밀(요청 본문에 동봉됨)과 대조.
- *   2) file_key  — "BO UI Kit" 파일에서 온 이벤트만 통과(다른 팀 파일 저장 무시).
+ *   2) file_key  — "P.V UI Kit" 파일에서 온 이벤트만 통과(다른 팀 파일 저장 무시).
  *
  * 시크릿(=`wrangler secret put`):
  *   - GITHUB_TOKEN    : repo 스코프 PAT (repository_dispatch 호출용)
  *   - FIGMA_PASSCODE  : 웹훅 등록 때 쓴 것과 동일한 문자열
  * 변수(wrangler.toml [vars], 비밀 아님):
  *   - GITHUB_REPO     : "93-0312/figma-to-react"
- *   - FIGMA_FILE_KEY  : "LFA5EyNbUdPvi8Rbuf2tJC"
+ *   - FIGMA_FILE_KEY  : "nWWbXWk6UCKXHM28os0NTd"
  *   - DISPATCH_TYPE   : "figma-changed"
  */
 export default {

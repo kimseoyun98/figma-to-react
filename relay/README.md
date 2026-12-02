@@ -46,7 +46,7 @@ node scripts/register-figma-webhook.mjs list     # status=ACTIVE 확인
 
 ## 동작 확인
 
-1. Figma에서 "BO UI Kit" 파일을 저장(아무 변경).
+1. Figma에서 "P.V UI Kit" 파일을 저장(아무 변경).
 2. `FILE_UPDATE`는 Figma가 **디바운스**(파일당 대략 ~30분에 한 번)해 보내므로 즉시가 아닐 수 있음.
 3. GitHub → Actions → **Figma poll** 실행이 `repository_dispatch`로 뜨는지 확인.
 4. 실제 컴포넌트 변경이면 → Figma sync → PR 까지 자동.

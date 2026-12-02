@@ -3,7 +3,7 @@ import type { Story } from "../playground/types";
 
 export const paginationStory: Story = {
   name: "Pagination",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=9705-87844",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9022",
   controls: [
     {
       type: "select",

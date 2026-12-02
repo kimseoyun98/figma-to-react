@@ -1,9 +1,9 @@
 /**
- * Tailwind config — "BO UI Kit" (Figma) 파운데이션을 대표하는 프로젝트 설정.
+ * Tailwind config — "P.V UI Kit" (Figma) 파운데이션을 대표하는 프로젝트 설정.
  *
  * 색상은 `rgb(var(--token) / <alpha-value>)` 채널 방식으로 노출해
- * `bg-primary/90` 같은 불투명도 유틸리티를 그대로 쓸 수 있게 했다.
- * 실제 토큰 값은 src/index.css 의 CSS 변수에서 정의한다(라이트/다크 테마 전환).
+ * `bg-primary/90`, `text-muted-foreground/70` 같은 불투명도 유틸리티를 그대로 쓸 수 있다.
+ * 실제 토큰 값은 src/tokens.css 의 CSS 변수에서 정의한다(라이트/다크 테마 전환).
  *
  * @type {import('tailwindcss').Config}
  */
@@ -35,12 +35,12 @@ export default {
           DEFAULT: "rgb(var(--popover) / <alpha-value>)",
           foreground: "rgb(var(--popover-foreground) / <alpha-value>)",
         },
+        // P.V UI Kit Neutral 100(#f5f5f5) / Neutral 500(#737373, 불투명 100%)
         muted: {
-          DEFAULT: "rgb(var(--foreground) / 0.04)", // #0f172b0a 근사
-          // muted-foreground 토큰(#0f172b80)은 50% 알파가 적용된 값
-          foreground: "rgb(var(--muted-foreground) / 0.5)",
+          DEFAULT: "rgb(var(--muted) / <alpha-value>)",
+          foreground: "rgb(var(--muted-foreground) / <alpha-value>)",
         },
-        // 3차(가장 옅은) 텍스트/아이콘 — muted-foreground 와 달리 전용 불투명 토큰(src/tokens.css 참고).
+        // 3차(가장 옅은) 텍스트/아이콘 — P.V UI Kit Neutral 400(#a3a3a3) / Dark Neutral 500(#737373)
         "tertiary-foreground": "rgb(var(--tertiary-foreground) / <alpha-value>)",
         destructive: {
           DEFAULT: "rgb(var(--destructive) / <alpha-value>)",
@@ -58,33 +58,41 @@ export default {
           DEFAULT: "rgb(var(--info) / <alpha-value>)",
           foreground: "rgb(var(--info-foreground) / <alpha-value>)",
         },
-        // border/input: 2026-07 Figma 갱신 — 기존엔 8% 알파 공유 토큰(#0f172b14)이었으나
-        // 서로 다른 불투명 색(#e1e6ec / #dedfe2)으로 갈라짐(src/tokens.css 참고).
+        // P.V UI Kit Neutral 200(#e5e5e5) / Neutral 300(#d4d4d4)
         border: "rgb(var(--border) / <alpha-value>)",
         input: "rgb(var(--input) / <alpha-value>)",
         ring: "rgb(var(--ring) / <alpha-value>)",
         disabled: "rgb(var(--disabled) / <alpha-value>)",
-        // Dialog/Sheet/Drawer 백드롭 — Figma Overlay 토큰(#101012, 32% 알파는 사용처에서).
-        // ★ 이름을 `overlay` 로 두면 아래 boxShadow.overlay 와 충돌(shadow-overlay 가
-        //   그림자색으로 해석됨) → `backdrop` 으로 분리.
+        // Dialog/Sheet/Drawer 백드롭 — `overlay` 키는 boxShadow.overlay 와 충돌하므로 `backdrop` 으로 분리
         backdrop: "rgb(var(--backdrop) / <alpha-value>)",
-        // Tooltip 전용 배경(항상 다크 칩) — src/tokens.css 참고.
+        // Tooltip 전용 배경(항상 다크 칩) — src/tokens.css 참고
         tooltip: {
           DEFAULT: "rgb(var(--tooltip) / <alpha-value>)",
           foreground: "rgb(var(--tooltip-foreground) / <alpha-value>)",
+        },
+        // P.V UI Kit Sidebar 전용 시맨틱 팔레트 (Node 2047:13443)
+        sidebar: {
+          DEFAULT: "rgb(var(--sidebar) / <alpha-value>)",
+          foreground: "rgb(var(--sidebar-foreground) / <alpha-value>)",
+          primary: "rgb(var(--sidebar-primary) / <alpha-value>)",
+          "primary-foreground": "rgb(var(--sidebar-primary-foreground) / <alpha-value>)",
+          accent: "rgb(var(--sidebar-accent) / <alpha-value>)",
+          "accent-foreground": "rgb(var(--sidebar-accent-foreground) / <alpha-value>)",
+          border: "rgb(var(--sidebar-border) / <alpha-value>)",
+          ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
       },
       fontFamily: {
         sans: ["Pretendard", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       fontSize: {
-        // Figma typography 토큰 (size / lineHeight / letterSpacing)
+        // P.V UI Kit typography 토큰 (size / lineHeight / letterSpacing)
         xs: ["12px", { lineHeight: "14px", letterSpacing: "0.12px" }],
         sm: ["14px", { lineHeight: "20px" }],
         base: ["16px", { lineHeight: "24px" }],
       },
       borderRadius: {
-        // Figma radius 토큰 (네이밍 그대로)
+        // P.V UI Kit radius 토큰
         "radius-none": "0px",
         "radius-sm": "4px",
         "radius-lg": "8px",
@@ -94,15 +102,13 @@ export default {
         "radius-full": "9999px",
       },
       boxShadow: {
-        // tailwind-shadow/xs
+        // P.V UI Kit Shadows (Page 1953:8997) — shadow-xs
         xs: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
         // 채워진 버튼 전용: 하단 그림자 + 상단 내부 하이라이트
         btn: "0 1px 1px rgba(38, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
-        // 플로팅 패널(Select/Sheet/Toast/Tooltip/AlertDialog) — Figma shadow-lg, 검정 5%.
-        // ★ 키 이름을 `popover` 로 두면 colors.popover 와 충돌해 Tailwind 가 shadow-popover 를
-        //   "그림자색=popover(흰색)" 으로 해석·덮어써 그림자가 흰색이 된다 → `overlay` 로 분리.
+        // 플로팅 패널(Select/Sheet/Toast/Tooltip/Popover/Menu) — P.V UI Kit shadow-lg (10% 알파)
         overlay:
-          "0px 10px 15px -3px rgba(0, 0, 0, 0.05), 0px 4px 6px -4px rgba(0, 0, 0, 0.05)",
+          "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
     },
   },

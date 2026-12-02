@@ -9,7 +9,7 @@ const ITEMS = [
 
 export const accordionStory: Story = {
   name: "Accordion",
-  docs: "https://www.figma.com/design/LFA5EyNbUdPvi8Rbuf2tJC/BO-UI-Kit?node-id=1673-58",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-8999",
   controls: [
     { type: "select", name: "type", label: "type", options: ["single", "multiple"], default: "single" },
   ],
