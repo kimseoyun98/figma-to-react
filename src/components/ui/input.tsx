@@ -167,7 +167,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           onChange={handleChange}
           disabled={disabled}
           className={cn(
-            "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed",
+            "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
             className
           )}
           {...props}

@@ -58,11 +58,11 @@ const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
               )}
               {!isLast &&
                 (separator === "slash" ? (
-                  <span className="text-muted-foreground/60 select-none" aria-hidden>
+                  <span className="text-muted-foreground select-none" aria-hidden>
                     /
                   </span>
                 ) : (
-                  <ChevronRightIcon className="size-3 text-muted-foreground/60 select-none shrink-0" />
+                  <ChevronRightIcon className="size-3 text-muted-foreground select-none shrink-0" />
                 ))}
             </li>
           );

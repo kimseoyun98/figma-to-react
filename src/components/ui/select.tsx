@@ -215,7 +215,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             <span
               className={cn(
                 "truncate",
-                !selected && "text-muted-foreground/70"
+                !selected && "text-muted-foreground"
               )}
             >
               {selected ? selected.label : placeholder}
@@ -286,7 +286,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                   placeholder="검색..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground/60"
+                  className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </div>
             )}
