@@ -117,7 +117,7 @@ export const NavigationMenuContent = React.forwardRef<
       ref={ref}
       data-state={isOpen ? "open" : "closed"}
       className={cn(
-        "absolute top-full left-0 mt-1.5 min-w-[240px] overflow-hidden rounded-[12px] border border-border bg-popover p-2 text-popover-foreground shadow-lg backdrop-blur-xs transition-all duration-150 animate-in fade-in-0 zoom-in-95",
+        "absolute top-full left-0 z-50 mt-1.5 min-w-[240px] overflow-hidden rounded-[12px] border border-border bg-popover p-2 text-popover-foreground shadow-lg backdrop-blur-xs transition-all duration-150 animate-in fade-in-0 zoom-in-95",
         className
       )}
       {...props}

@@ -44,7 +44,7 @@ export const comboboxStory: Story = {
     { type: "boolean", name: "disabled", label: "disabled", default: false },
   ],
   render: (args, setArg) => (
-    <div className="w-[286px]">
+    <div className="min-h-[340px] w-[286px] pt-2">
       <ComboBox
         options={GROUPED}
         placeholder="Select an item…"

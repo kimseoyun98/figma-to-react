@@ -113,24 +113,25 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               : "border-input bg-card shadow-xs hover:border-neutral-400 dark:hover:border-neutral-600"
           )}
         >
-          {/* 체크 아이콘 (스케일 인 애니메이션) */}
+          {/* 체크 아이콘 (absolute 중앙 고정 + 스케일 인 애니메이션) */}
           <CheckIcon
             size={mobile ? 13 : 11}
             strokeWidth={3}
             className={cn(
-              "transition-transform duration-150 ease-out",
+              "absolute transition-transform duration-150 ease-out",
               showCheck ? "scale-100 opacity-100" : "scale-0 opacity-0"
             )}
           />
 
-          {/* 부분 선택 마이너스 아이콘 */}
-          {showMinus && (
-            <MinusIcon
-              size={mobile ? 13 : 11}
-              strokeWidth={3}
-              className="scale-100 text-primary-foreground"
-            />
-          )}
+          {/* 부분 선택 마이너스 아이콘 (absolute 중앙 고정) */}
+          <MinusIcon
+            size={mobile ? 13 : 11}
+            strokeWidth={3}
+            className={cn(
+              "absolute text-primary-foreground transition-transform duration-150 ease-out",
+              showMinus ? "scale-100 opacity-100" : "scale-0 opacity-0"
+            )}
+          />
         </span>
 
         {/* 텍스트 라벨 & 설명 슬롯 */}

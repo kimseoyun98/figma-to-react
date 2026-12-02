@@ -21,10 +21,10 @@ export function Playground({ story }: { story: Story }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-px overflow-hidden rounded-radius-xl border border-border bg-border lg:grid-cols-[1fr_300px]">
-        {/* 미리보기 캔버스 */}
+      <div className="grid gap-px rounded-radius-xl border border-border bg-border lg:grid-cols-[1fr_300px]">
+        {/* 미리보기 캔버스 (드롭다운·팝오버가 잘리지 않도록 overflow-visible 유지) */}
         <div
-          className="flex min-h-[320px] items-center justify-center bg-background p-8"
+          className="relative z-10 flex min-h-[360px] items-center justify-center rounded-t-radius-xl bg-background p-8 lg:rounded-l-radius-xl lg:rounded-tr-none"
           style={{
             backgroundImage:
               "radial-gradient(rgb(var(--foreground) / 0.06) 1px, transparent 1px)",
@@ -35,7 +35,7 @@ export function Playground({ story }: { story: Story }) {
         </div>
 
         {/* 컨트롤 패널 */}
-        <aside className="bg-card p-5">
+        <aside className="rounded-b-radius-xl bg-card p-5 lg:rounded-r-radius-xl lg:rounded-bl-none">
           <Controls controls={story.controls} args={args} onChange={onChange} />
         </aside>
       </div>

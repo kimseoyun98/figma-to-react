@@ -24,7 +24,7 @@ function InteractiveNavMenu() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div className="flex min-h-[320px] flex-col items-start gap-6 p-4">
       <NavigationMenu>
         <NavigationMenuList>
           {/* Item 1: Dropdown */}

@@ -222,7 +222,7 @@ export const MenubarContent = React.forwardRef<HTMLDivElement, MenubarContentPro
         aria-orientation="vertical"
         data-node-id="2047:14246"
         className={cn(
-          "absolute z-50 min-w-[12rem] overflow-hidden rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+          "absolute z-50 min-w-[12rem] rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           "animate-in fade-in-0 zoom-in-95",
           align === "start" && "left-0",
           align === "center" && "left-1/2 -translate-x-1/2",

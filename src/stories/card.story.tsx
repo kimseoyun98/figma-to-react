@@ -41,7 +41,7 @@ export const cardStory: Story = {
             </div>
           </CardSection>
         )}
-        <CardFooter className="justify-end gap-2 border-t border-border pt-3">
+        <CardFooter className="justify-end gap-2 border-t border-border">
           <Button size="sm" variant="outline">취소</Button>
           <Button size="sm" variant="primary" icon={<CheckIcon className="size-4" />}>
             만들기

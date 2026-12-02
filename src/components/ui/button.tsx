@@ -35,8 +35,8 @@ const buttonVariants = cva(
           "border-transparent bg-transparent text-foreground underline-offset-4 hover:underline",
       },
       size: {
-        xs: "h-[22px] min-w-[22px] rounded-radius-lg px-2 text-xs gap-1.5 [&_svg]:size-3.5",
-        sm: "h-7 min-w-7 rounded-radius-lg px-2.5 text-sm gap-1.5 [&_svg]:size-4",
+        xs: "h-[22px] min-w-[22px] rounded-radius-md px-2 text-xs gap-1.5 [&_svg]:size-3.5",
+        sm: "h-7 min-w-7 rounded-radius-md px-2.5 text-sm gap-1.5 [&_svg]:size-4",
         default: "h-8 min-w-8 rounded-radius px-2.5 text-sm gap-1.5 [&_svg]:size-4",
         md: "h-8 min-w-8 rounded-radius px-2.5 text-sm gap-1.5 [&_svg]:size-4",
         lg: "h-9 min-w-9 rounded-radius px-3 text-sm gap-1.5 [&_svg]:size-4",
@@ -113,9 +113,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           <span className="inline-flex shrink-0 opacity-80">{icon}</span>
         ) : null}
         {children != null ? (
-          <span data-label className="truncate">
-            {children}
-          </span>
+          typeof children === "string" || typeof children === "number" ? (
+            <span data-label className="truncate">
+              {children}
+            </span>
+          ) : (
+            children
+          )
         ) : null}
         {rightIcon && !showSpinner ? (
           <span className="inline-flex shrink-0 opacity-80">{rightIcon}</span>

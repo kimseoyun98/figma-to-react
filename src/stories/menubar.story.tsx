@@ -23,7 +23,7 @@ function InteractiveMenubar() {
   const [profile, setProfile] = React.useState("pedro");
 
   return (
-    <div className="flex flex-col gap-8 p-4">
+    <div className="flex min-h-[360px] flex-col justify-between gap-8 p-4 pb-6">
       <div>
         <h3 className="mb-2 text-sm font-semibold text-foreground">
           데스크톱 앱 메뉴바 (Menubar)

@@ -27,7 +27,7 @@ Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex flex-col gap-1 p-6 pb-3", className)} {...props} />
+    <div ref={ref} className={cn("flex flex-col gap-1 px-5 pt-5 pb-3", className)} {...props} />
   )
 );
 CardHeader.displayName = "CardHeader";
@@ -53,14 +53,14 @@ CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-6 pt-1 text-sm text-foreground", className)} {...props} />
+    <div ref={ref} className={cn("px-5 pb-5 pt-1 text-sm text-foreground", className)} {...props} />
   )
 );
 CardContent.displayName = "CardContent";
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex items-center p-6 pt-2", className)} {...props} />
+    <div ref={ref} className={cn("flex items-center px-5 py-3.5", className)} {...props} />
   )
 );
 CardFooter.displayName = "CardFooter";
@@ -72,8 +72,8 @@ const CardSection = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "border-t border-border p-4 text-xs",
-      background && "bg-secondary/40",
+      "border-t border-border px-5 py-3.5 text-xs",
+      background && "bg-secondary",
       className
     )}
     {...props}

@@ -38,7 +38,7 @@ export const selectStory: Story = {
   ],
   render: (args) => {
     return (
-      <div className="w-[320px] p-4">
+      <div className="min-h-[340px] w-[320px] p-4 pt-2">
         <Select
           {...args}
           options={OPTIONS}

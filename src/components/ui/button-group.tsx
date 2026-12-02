@@ -172,7 +172,7 @@ const ButtonGroupItem = React.forwardRef<HTMLButtonElement, ButtonGroupItemProps
         {...props}
       >
         {icon ? <span className="inline-flex shrink-0">{icon}</span> : null}
-        {children != null ? <span className="truncate">{children}</span> : null}
+        {children != null ? (typeof children === "string" || typeof children === "number" ? <span className="truncate">{children}</span> : children) : null}
         {rightIcon ? <span className="inline-flex shrink-0">{rightIcon}</span> : null}
       </button>
     );
