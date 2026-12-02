@@ -58,14 +58,15 @@ export default {
           DEFAULT: "rgb(var(--info) / <alpha-value>)",
           foreground: "rgb(var(--info-foreground) / <alpha-value>)",
         },
-        // P.V UI Kit Neutral 200(#e5e5e5) / Neutral 300(#d4d4d4)
+        // P.V UI Kit Border & Input (Neutral 200 #e5e5e5) / Focus Ring (Neutral 300 #d4d4d4)
         border: "rgb(var(--border) / <alpha-value>)",
         input: "rgb(var(--input) / <alpha-value>)",
         ring: "rgb(var(--ring) / <alpha-value>)",
+        "ring-destructive": "rgb(var(--ring-destructive) / <alpha-value>)",
         disabled: "rgb(var(--disabled) / <alpha-value>)",
         // Dialog/Sheet/Drawer 백드롭 — `overlay` 키는 boxShadow.overlay 와 충돌하므로 `backdrop` 으로 분리
         backdrop: "rgb(var(--backdrop) / <alpha-value>)",
-        // Tooltip 전용 배경(항상 다크 칩) — src/tokens.css 참고
+        // Tooltip 전용 배경(항상 다크 칩 — P.V UI Kit #000000)
         tooltip: {
           DEFAULT: "rgb(var(--tooltip) / <alpha-value>)",
           foreground: "rgb(var(--tooltip-foreground) / <alpha-value>)",
@@ -83,32 +84,44 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Pretendard", "ui-sans-serif", "system-ui", "sans-serif"],
+        // P.V UI Kit Typography (Page 1953:8995) — Pretendard Variable + Geist Mono
+        sans: ["Pretendard", "Pretendard Variable", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       fontSize: {
-        // P.V UI Kit typography 토큰 (size / lineHeight / letterSpacing)
-        xs: ["12px", { lineHeight: "14px", letterSpacing: "0.12px" }],
-        sm: ["14px", { lineHeight: "20px" }],
-        base: ["16px", { lineHeight: "24px" }],
+        // P.V UI Kit Typography (Page 1953:8995)
+        xs: ["12px", { lineHeight: "16px", letterSpacing: "0px" }],
+        caption: ["13px", { lineHeight: "20.5px", letterSpacing: "1px" }],
+        sm: ["14px", { lineHeight: "20px", letterSpacing: "0px" }],
+        base: ["16px", { lineHeight: "24px", letterSpacing: "0px" }],
       },
       borderRadius: {
-        // P.V UI Kit radius 토큰
+        // P.V UI Kit Radius (Page 4098:25)
         "radius-none": "0px",
-        "radius-sm": "4px",
-        "radius-lg": "8px",
+        "radius-sm": "6px",
+        "radius-md": "8px",
+        "radius-lg": "10px",
         radius: "10px",
-        "radius-xl": "12px",
+        "radius-xl": "14px",
         "radius-2xl": "16px",
+        "radius-3xl": "22px",
+        "radius-4xl": "26px",
         "radius-full": "9999px",
       },
       boxShadow: {
-        // P.V UI Kit Shadows (Page 1953:8997) — shadow-xs
+        // P.V UI Kit Shadows (Page 1953:8997)
+        "2xs": "0 1px 0 0 rgba(0, 0, 0, 0.05)",
         xs: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        sm: "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+        md: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
+        lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
+        xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+        "2xl": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
         // 채워진 버튼 전용: 하단 그림자 + 상단 내부 하이라이트
         btn: "0 1px 1px rgba(38, 38, 38, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
-        // 플로팅 패널(Select/Sheet/Toast/Tooltip/Popover/Menu) — P.V UI Kit shadow-lg (10% 알파)
+        // 플로팅 패널(Select/Sheet/Toast/Tooltip/Popover/Menu) — P.V UI Kit shadow-lg
         overlay:
-          "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1)",
+          "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
     },
   },

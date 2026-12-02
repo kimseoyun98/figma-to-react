@@ -77,7 +77,7 @@ export const NavigationMenuTrigger = React.forwardRef<
         aria-expanded={isOpen}
         data-state={isOpen ? "open" : "closed"}
         className={cn(
-          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           isOpen && "bg-muted",
           className
         )}
@@ -189,7 +189,7 @@ export const NavigationMenuLink = React.forwardRef<
         ref={ref}
         data-active={active}
         className={cn(
-          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           active && "bg-muted font-semibold text-primary",
           className
         )}

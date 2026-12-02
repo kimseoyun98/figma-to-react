@@ -275,7 +275,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
 
     const miniSelectClass =
       "h-8 w-[76px] cursor-pointer appearance-none rounded-[8px] border border-input bg-card py-1.5 pl-2 pr-7 text-sm font-medium text-foreground shadow-xs outline-none transition-colors " +
-      "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20";
+      "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
     return (
       <div
