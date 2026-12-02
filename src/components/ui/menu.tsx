@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { switchVariants } from "./switch";
-import { ChevronRightIcon } from "./icons";
+import { CheckIcon, ChevronRightIcon } from "./icons";
 
 /**
  * Menu — P.V UI Kit Dropdown Menu 컴포넌트 (Page 1953:9015, Node 1953:21361).
@@ -10,6 +10,13 @@ import { ChevronRightIcon } from "./icons";
  * 구성:
  *  - 패널(Menu): rounded-[10px], border border-border, bg-popover, shadow-md, p-1, gap-0.5.
  *  - 항목(MenuItem): 3종 사이즈(sm: 28px, default/md: 32px, lg: 36px), rounded-[6px], SEED 150ms 햅틱 축소.
+ *  - 좌측 장식(.Dropdown Menu Item Left Decoration, Node 1953:21749):
+ *    | selected | icon | inset | 좌측 렌더 결과 |
+ *    |----------|------|-------|----------------|
+ *    | true     | any  | any   | CheckIcon (✓) 표시 (Type=Radio) |
+ *    | false/-  | 있음 | any   | 커스텀 icon 표시 (Type=Icon) |
+ *    | false/-  | 없음 | true  | 16px 빈 여백 유지 (Type=Blank) |
+ *    | false/-  | 없음 | false | 좌측 슬롯 없음 |
  *  - 그룹 라벨(MenuGroupTitle / MenuLabel), 구분선(MenuSeparator), 단축키(MenuShortcut).
  */
 const menuItemVariants = cva(
@@ -98,7 +105,10 @@ export interface MenuItemProps
     VariantProps<typeof menuItemVariants> {
   /** 좌측 아이콘 */
   icon?: React.ReactNode;
+  /** 선택 상태 — true 시 좌측에 CheckIcon(✓) 표시 (Figma Left Decoration Type=Radio) */
   selected?: boolean;
+  /** 아이콘/선택 없을 때 좌측 16px 들여쓰기 여백 유지 (Figma Left Decoration Type=Blank) */
+  inset?: boolean;
   /** 우측 화살표 표시 */
   showRightIcon?: boolean;
   /** 우측 커스텀 아이콘 */
@@ -118,7 +128,8 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
       size,
       type,
       icon,
-      selected = false,
+      selected,
+      inset = false,
       showRightIcon = false,
       rightIcon,
       shortcut,
@@ -133,14 +144,16 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
     ref
   ) => {
     const isDisabled = disabled || type === "disabled";
+    const isCheckable = showSwitch || selected !== undefined;
     return (
       <button
         ref={ref}
         type="button"
-        role={showSwitch ? "menuitemcheckbox" : "menuitem"}
-        aria-checked={showSwitch ? switchChecked : undefined}
+        role={isCheckable ? "menuitemcheckbox" : "menuitem"}
+        aria-checked={showSwitch ? switchChecked : selected}
         disabled={isDisabled}
         data-menu-item=""
+        data-selected={selected ? "true" : undefined}
         data-node-id="1953:21361"
         className={cn(
           menuItemVariants({ size, type: isDisabled ? "disabled" : type }),
@@ -154,11 +167,19 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
         {...props}
       >
         {selected ? (
-          <span className="size-4 shrink-0" aria-hidden />
+          <span
+            data-menu-check=""
+            className="mr-1 inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-4"
+            aria-hidden
+          >
+            <CheckIcon className="size-4" />
+          </span>
         ) : icon ? (
-          <span className="inline-flex size-4 shrink-0 items-center justify-center opacity-80 [&_svg]:size-4 mr-1">
+          <span className="mr-1 inline-flex size-4 shrink-0 items-center justify-center opacity-80 [&_svg]:size-4">
             {icon}
           </span>
+        ) : inset ? (
+          <span className="mr-1 inline-flex size-4 shrink-0" aria-hidden />
         ) : null}
         <span className="min-w-0 flex-1 truncate px-1">{children}</span>
         {showSwitch ? (

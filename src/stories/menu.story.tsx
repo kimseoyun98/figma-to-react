@@ -34,18 +34,19 @@ export const menuStory: Story = {
         </MenuItem>
         <MenuSeparator />
         <MenuItem
+          inset
           selected={Boolean(args.shuffleSelected)}
           onClick={() => setArg("shuffleSelected", !args.shuffleSelected)}
         >
           Shuffle
         </MenuItem>
-        <MenuItem selected>Repeat</MenuItem>
-        <MenuItem type="disabled" selected>
+        <MenuItem inset>Repeat</MenuItem>
+        <MenuItem type="disabled" inset>
           Enhanced Audio
         </MenuItem>
         <MenuGroupTitle separator>Options</MenuGroupTitle>
         <MenuItem
-          selected
+          inset
           showSwitch
           switchChecked={Boolean(args.autoSave)}
           onSwitchChange={(v) => setArg("autoSave", v)}
@@ -53,7 +54,7 @@ export const menuStory: Story = {
           Auto save
         </MenuItem>
         <MenuSeparator />
-        <MenuItem selected showRightIcon rightIcon={<ChevronRightIcon className="size-4" />}>
+        <MenuItem inset showRightIcon rightIcon={<ChevronRightIcon className="size-4" />}>
           Add to Playlist
         </MenuItem>
         <MenuSeparator />
@@ -76,7 +77,7 @@ function MenuGallery() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <span className="text-xs text-muted-foreground">
-          P.V UI Kit Dropdown Menu Item (Type × Size)
+          P.V UI Kit Dropdown Menu Item (Type × Left Decoration: Icon / Selected / Blank)
         </span>
         {types.map((t) => (
           <div key={t} className="flex items-start gap-4">
@@ -95,7 +96,14 @@ function MenuGallery() {
             <div className="w-[180px]">
               <Menu>
                 <MenuItem type={t} selected showRightIcon>
-                  Label
+                  Selected
+                </MenuItem>
+              </Menu>
+            </div>
+            <div className="w-[180px]">
+              <Menu>
+                <MenuItem type={t} inset showRightIcon>
+                  Inset
                 </MenuItem>
               </Menu>
             </div>
@@ -103,21 +111,25 @@ function MenuGallery() {
         ))}
       </div>
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-muted-foreground">부속: 스위치 / 단축키 / 그룹 타이틀·구분선</span>
+        <span className="text-xs text-muted-foreground">부속: 체크 선택 / 스위치 / 단축키 / 그룹 타이틀·구분선</span>
         <div className="w-[220px]">
           <Menu>
             <MenuGroupTitle>Group</MenuGroupTitle>
             <MenuItem icon={<PlayIcon className="size-4" />} shortcut="⌘K">
               Shortcut
             </MenuItem>
-            <MenuItem selected showSwitch switchChecked>
+            <MenuItem inset selected>
+              Selected item
+            </MenuItem>
+            <MenuItem inset>Unselected item</MenuItem>
+            <MenuItem inset showSwitch switchChecked>
               Switch on
             </MenuItem>
-            <MenuItem selected showSwitch>
+            <MenuItem inset showSwitch>
               Switch off
             </MenuItem>
             <MenuGroupTitle separator>Titled group</MenuGroupTitle>
-            <MenuItem selected showRightIcon>
+            <MenuItem inset showRightIcon>
               Submenu
             </MenuItem>
             <MenuSeparator />
