@@ -1,76 +1,130 @@
 import { Alert } from "../components/ui/alert";
 import type { AlertProps } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
+import { CheckIcon, InfoIcon, AlertCircleIcon } from "../components/ui/icons";
 import type { Story } from "../playground/types";
 
-const TYPES: NonNullable<AlertProps["type"]>[] = [
-  "neutral",
-  "error",
-  "success",
-  "warning",
-  "info",
-];
+const TYPES: NonNullable<AlertProps["type"]>[] = ["neutral", "error"];
 
 export const alertStory: Story = {
   name: "Alert",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-32858",
   controls: [
-    { type: "select", name: "type", label: "type", options: TYPES, default: "neutral" },
-    { type: "text", name: "title", label: "title", default: "공지사항" },
-    { type: "text", name: "description", label: "description", default: "새로운 버전 2.4.0이 출시되었습니다. 지금 업데이트를 확인해 보세요." },
-    { type: "boolean", name: "hasAction", label: "has action", default: true },
-    { type: "boolean", name: "hasClose", label: "has close", default: true },
+    { type: "select", name: "type", label: "Type", options: TYPES, default: "neutral" },
+    { type: "boolean", name: "showTitle", label: "Show Title", default: true },
+    { type: "text", name: "title", label: "Title", default: "Title" },
+    { type: "boolean", name: "showDescription", label: "Show Description", default: false },
+    {
+      type: "text",
+      name: "description",
+      label: "Description",
+      default: "This is an alert with icon, title and description.",
+    },
+    { type: "boolean", name: "showButton", label: "Show Button", default: false },
+    { type: "boolean", name: "showIcon", label: "Show Icon", default: true },
   ],
   render: (args) => (
-    <div className="w-[420px]">
+    <div className="w-[400px]">
       <Alert
         type={args.type as AlertProps["type"]}
-        title={String(args.title)}
-        description={String(args.description)}
+        title={args.showTitle ? String(args.title) : undefined}
+        description={args.showDescription ? String(args.description) : undefined}
+        icon={args.showIcon ? undefined : false}
         action={
-          args.hasAction ? (
-            <Button size="sm" variant="outline">
-              자세히
+          args.showButton ? (
+            <Button size="xs" variant="outline">
+              Label
             </Button>
           ) : undefined
         }
-        onClose={args.hasClose ? () => {} : undefined}
       />
     </div>
   ),
   gallery: (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          P.V UI Kit 상태별 알림 (Neutral / Error / Success / Warning / Info)
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Component Variants — Type (Neutral / Error) × Combinations
         </span>
-        <div className="flex flex-col gap-3 max-w-lg">
+        <div className="flex max-w-[400px] flex-col gap-3">
+          <Alert type="neutral" title="Title" />
+          <Alert type="error" title="Title" />
+          <Alert type="neutral" title="Title" description="Description" />
+          <Alert type="error" title="Title" description="Description" />
           <Alert
             type="neutral"
-            title="정기 점검 예정 안내"
-            description="오늘 밤 02:00 ~ 04:00 사이에 서버 정기 점검이 진행됩니다."
-            action={<Button size="sm" variant="outline">확인</Button>}
-            onClose={() => {}}
+            title="Title"
+            action={
+              <Button size="xs" variant="outline">
+                Label
+              </Button>
+            }
           />
           <Alert
             type="error"
-            title="결제 처리 중 오류 발생"
-            description="카드 한도 초과로 결제가 승인되지 않았습니다. 다른 결제 수단을 이용해 주세요."
-            action={<Button size="sm" variant="destructive">다시 시도</Button>}
-            onClose={() => {}}
+            title="Title"
+            action={
+              <Button size="xs" variant="outline">
+                Label
+              </Button>
+            }
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Figma Examples (Node 1953:32877)
+        </span>
+        <div className="flex max-w-[400px] flex-col gap-3">
+          <Alert
+            type="neutral"
+            icon={<CheckIcon className="size-4" />}
+            title="Payment successful"
           />
           <Alert
-            type="success"
-            title="데이터 동기화 완료"
-            description="최신 34개의 파일이 성공적으로 동기화되었습니다."
-            onClose={() => {}}
+            type="neutral"
+            icon={<InfoIcon className="size-4" />}
+            description={
+              <>
+                This one has an icon and a description only. No title. But it{" "}
+                <a href="#link-1" onClick={(e) => e.preventDefault()}>
+                  has a link
+                </a>{" "}
+                and{" "}
+                <a href="#link-2" onClick={(e) => e.preventDefault()}>
+                  a second link
+                </a>
+                .
+              </>
+            }
           />
           <Alert
-            type="warning"
-            title="세션 만료 예정"
-            description="5분 동안 활동이 없어 자동으로 로그아웃될 예정입니다."
-            action={<Button size="sm" variant="secondary">연장하기</Button>}
-            onClose={() => {}}
+            type="error"
+            icon={<AlertCircleIcon className="size-4" />}
+            title="Please check the marked fields"
+            description="There was a problem, please check the indicated fields."
+          />
+          <Alert
+            type="error"
+            icon={<AlertCircleIcon className="size-4" />}
+            title="Error! API call failed"
+          />
+          <Alert
+            type="neutral"
+            icon={<CheckIcon className="size-4" />}
+            title="Item added succesfully"
+            action={
+              <Button size="xs" variant="outline">
+                Label
+              </Button>
+            }
+          />
+          <Alert
+            type="neutral"
+            icon={<CheckIcon className="size-4" />}
+            title="Item added succesfully"
+            description="This is an alert with icon, title and description."
           />
         </div>
       </div>

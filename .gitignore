@@ -43,4 +43,4 @@ Thumbs.db
 
 # npm auth token (인증 토큰 커밋 금지)
 .npmrc
-.vite-dev.log
+.vite-dev*.log
