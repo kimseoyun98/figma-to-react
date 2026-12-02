@@ -5,7 +5,7 @@ import type { Story } from "../playground/types";
 const FIGMA_DATE = new Date(2026, 1, 18);
 
 export const datePickerStory: Story = {
-  name: "DatePicker",
+  name: "Date Picker",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1999-6891",
   controls: [
     { type: "boolean", name: "withPresets", label: "WithPresets", default: true },

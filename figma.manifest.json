@@ -491,7 +491,7 @@
       "figmaPage": "1953:9000"
     },
     {
-      "name": "Toast",
+      "name": "Sonner",
       "file": "src/components/ui/toast.tsx",
       "story": "src/stories/toast.story.tsx",
       "figmaNodeId": "2047:14610",
@@ -721,7 +721,7 @@
       "figmaPage": "1953:9022"
     },
     {
-      "name": "Menu",
+      "name": "Dropdown Menu",
       "file": "src/components/ui/menu.tsx",
       "story": "src/stories/menu.story.tsx",
       "figmaNodeId": "1953:21361",
@@ -729,7 +729,7 @@
       "figmaPage": "1953:9015"
     },
     {
-      "name": "ComboBox",
+      "name": "Combobox",
       "file": "src/components/ui/combobox.tsx",
       "story": "src/stories/combobox.story.tsx",
       "figmaNodeId": "1953:13582",
@@ -751,7 +751,7 @@
       "figmaPage": "1999:6574"
     },
     {
-      "name": "DatePicker",
+      "name": "Date Picker",
       "file": "src/components/ui/date-picker.tsx",
       "story": "src/stories/date-picker.story.tsx",
       "figmaNodeId": "1999:6891",
@@ -796,7 +796,7 @@
       "figmaPage": "1953:8999"
     },
     {
-      "name": "File Input",
+      "name": "Input File",
       "file": "src/components/ui/file-input.tsx",
       "story": "src/stories/file-input.story.tsx",
       "figmaNodeId": "1953:18656",

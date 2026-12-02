@@ -54,13 +54,13 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 | Input / Input Group | `Input`, `InputGroup`, `InputGroupKbd` |
 | Input OTP | `InputOTP`, `InputOTPSlot`, `InputOTPSeparator` |
 | Textarea | `Textarea` |
-| File Input | `FileInput` |
+| Input File | `InputFile`, `FileInput` |
 | Checkbox / Checkbox Group | `Checkbox`, `CheckboxGroup` |
 | Radio Group | `RadioGroup`, `RadioGroupItem` |
 | Switch | `Switch` |
 | Slider | `Slider` |
 | Select | `Select` |
-| Combobox | `Combobox` |
+| Combobox | `Combobox`, `ComboBox` |
 | Calendar / Date Picker | `Calendar`, `DatePicker` |
 | Field / Label | `Field`, `Label` |
 
@@ -124,7 +124,7 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 | Dropdown Menu | `Menu`, `MenuItem`, `MenuGroupTitle`, `MenuSeparator` |
 | Context Menu | `ContextMenu`, `ContextMenuTrigger`, `ContextMenuContent`, `ContextMenuItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent`, `ContextMenuLabel`, `ContextMenuSeparator`, `ContextMenuShortcut` |
 | Alert | `Alert` |
-| Toast | `Toast` |
+| Sonner | `Sonner`, `Toast` |
 | Progress | `Progress` |
 | Spinner / Skeleton | `Spinner`, `Skeleton` |
 

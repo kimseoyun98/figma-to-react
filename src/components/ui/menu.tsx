@@ -242,12 +242,21 @@ const MenuSeparator = React.forwardRef<
 ));
 MenuSeparator.displayName = "MenuSeparator";
 
+export type DropdownMenuProps = MenuProps;
+export type DropdownMenuItemProps = MenuItemProps;
+export type DropdownMenuGroupTitleProps = MenuGroupTitleProps;
 export {
   Menu,
+  Menu as DropdownMenu,
   MenuItem,
+  MenuItem as DropdownMenuItem,
   MenuGroupTitle,
   MenuGroupTitle as MenuLabel,
+  MenuGroupTitle as DropdownMenuGroupTitle,
+  MenuGroupTitle as DropdownMenuLabel,
   MenuSeparator,
+  MenuSeparator as DropdownMenuSeparator,
   MenuShortcut,
+  MenuShortcut as DropdownMenuShortcut,
   menuItemVariants,
 };

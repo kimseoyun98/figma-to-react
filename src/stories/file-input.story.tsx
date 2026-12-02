@@ -4,7 +4,7 @@ import type { Story } from "../playground/types";
 const SIZES = ["sm", "md", "lg"] as const;
 
 export const fileInputStory: Story = {
-  name: "File Input",
+  name: "Input File",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-18656",
   controls: [
     { type: "select", name: "inputSize", label: "inputSize", options: [...SIZES], default: "md" },

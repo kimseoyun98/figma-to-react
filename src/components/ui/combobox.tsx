@@ -348,4 +348,5 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
 );
 ComboBox.displayName = "ComboBox";
 
-export { ComboBox };
+export type ComboboxProps = ComboBoxProps;
+export { ComboBox, ComboBox as Combobox };

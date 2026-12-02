@@ -8,7 +8,7 @@ import type { Story } from "../playground/types";
 import { PlayIcon, PauseIcon, TrashIcon, ChevronRightIcon } from "../components/ui/icons";
 
 export const menuStory: Story = {
-  name: "Menu",
+  name: "Dropdown Menu",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-21361",
   controls: [
     { type: "boolean", name: "autoSave", label: "Auto save (switch)", default: false },

@@ -354,4 +354,4 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
 
 Select.displayName = "Select";
 
-export { Select, Select as Combobox, Select as SelectAndCombobox, selectTriggerVariants };
+export { Select, Select as SelectAndCombobox, selectTriggerVariants };

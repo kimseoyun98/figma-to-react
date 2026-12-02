@@ -91,4 +91,5 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
 );
 FileInput.displayName = "FileInput";
 
-export { FileInput };
+export type InputFileProps = FileInputProps;
+export { FileInput, FileInput as InputFile };

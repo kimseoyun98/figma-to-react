@@ -13,7 +13,7 @@ const TYPES: NonNullable<ToastProps["type"]>[] = [
 ];
 
 export const toastStory: Story = {
-  name: "Toast",
+  name: "Sonner",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=2047-14610",
   controls: [
     { type: "select", name: "type", label: "type", options: TYPES, default: "success" },

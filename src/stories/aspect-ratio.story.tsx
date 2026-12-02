@@ -24,7 +24,7 @@ function Placeholder({ label }: { label: string }) {
 }
 
 export const aspectRatioStory: Story = {
-  name: "AspectRatio",
+  name: "Aspect Ratio",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-31310",
   controls: [
     {
