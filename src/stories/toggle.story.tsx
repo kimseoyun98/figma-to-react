@@ -3,25 +3,24 @@ import { Toggle } from "../components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import type { ToggleProps } from "../components/ui/toggle";
 import type { Story } from "../playground/types";
-import { PlusIcon } from "./icons";
+import { Bold, Italic, Underline, Bookmark, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 
-const VARIANTS: NonNullable<ToggleProps["variant"]>[] = ["default", "outline"];
-const SIZES: NonNullable<ToggleProps["size"]>[] = ["sm", "md", "lg"];
-const ITEMS = ["Left", "Center", "Right"];
+const VARIANTS: NonNullable<ToggleProps["variant"]>[] = ["ghost", "outline"];
+const SIZES: NonNullable<ToggleProps["size"]>[] = ["xs", "sm", "default", "lg"];
 
 export const toggleStory: Story = {
   name: "Toggle & Toggle Group",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1999-10837",
   controls: [
-    { type: "select", name: "variant", label: "variant", options: VARIANTS, default: "default" },
-    { type: "select", name: "size", label: "size", options: SIZES, default: "md" },
+    { type: "select", name: "variant", label: "variant", options: VARIANTS, default: "outline" },
+    { type: "select", name: "size", label: "size", options: SIZES, default: "default" },
     { type: "boolean", name: "iconOnly", label: "icon only", default: false },
     { type: "boolean", name: "pressed", label: "pressed", default: false },
     { type: "boolean", name: "disabled", label: "disabled", default: false },
-    { type: "text", name: "label", label: "label", default: "Label" },
+    { type: "text", name: "label", label: "label", default: "Bookmark" },
   ],
   render: (args, setArg) => (
-    <div className="p-4">
+    <div className="p-md">
       <Toggle
         variant={args.variant as ToggleProps["variant"]}
         size={args.size as ToggleProps["size"]}
@@ -29,8 +28,10 @@ export const toggleStory: Story = {
         pressed={Boolean(args.pressed)}
         onPressedChange={(v) => setArg("pressed", v)}
         disabled={Boolean(args.disabled)}
+        aria-label={args.iconOnly ? String(args.label) : undefined}
       >
-        {args.iconOnly ? <PlusIcon /> : String(args.label)}
+        <Bookmark />
+        {!args.iconOnly && String(args.label)}
       </Toggle>
     </div>
   ),
@@ -38,86 +39,148 @@ export const toggleStory: Story = {
 };
 
 function ToggleCombinedGallery() {
-  const [single, setSingle] = React.useState("Left");
-  const [multi, setMulti] = React.useState<string[]>(["Left", "Right"]);
+  const [formatting, setFormatting] = React.useState<string[]>(["bold"]);
+  const [filter, setFilter] = React.useState("all");
+  const [range, setRange] = React.useState("24h");
+  const [align, setAlign] = React.useState("left");
 
   return (
-    <div className="flex max-w-[500px] flex-col gap-8 p-2">
-      {/* 단일 토글 버튼 */}
-      <div className="flex flex-col gap-4">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          단일 토글 (Single Toggle)
+    <div className="flex flex-col gap-2xl">
+      {/* 1. Single Toggle — 4 Exact Figma Sizes × 2 Skins */}
+      <div className="flex flex-col gap-md">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Toggle — 4 Sizes (xs 22px · sm 28px · default 32px · lg 36px) × Ghost / Outline
         </span>
         {VARIANTS.map((variant) => (
-          <div key={variant} className="flex flex-col gap-2">
-            <span className="text-xs text-muted-foreground">variant: {variant}</span>
-            <div className="flex flex-wrap items-center gap-3">
-              {(
-                [
-                  { label: "Default", props: {} },
-                  { label: "Pressed", props: { defaultPressed: true } },
-                  { label: "Disabled", props: { disabled: true } },
-                ] as const
-              ).map((s) => (
-                <Toggle key={s.label} variant={variant} {...s.props}>
-                  {s.label}
+          <div key={variant} className="flex flex-col gap-sm">
+            <span className="text-xs font-medium text-muted-foreground">Skin: {variant}</span>
+            <div className="flex flex-wrap items-center gap-sm">
+              {SIZES.map((sz) => (
+                <Toggle key={`off-${sz}`} variant={variant} size={sz}>
+                  <Bookmark />
+                  {sz}
                 </Toggle>
               ))}
               {SIZES.map((sz) => (
-                <Toggle key={sz} variant={variant} size={sz} iconOnly aria-label="추가">
-                  <PlusIcon />
+                <Toggle key={`on-${sz}`} variant={variant} size={sz} defaultPressed>
+                  <Bookmark />
+                  {sz}
                 </Toggle>
               ))}
+              <Toggle variant={variant} size="default" visualState="focus" defaultPressed>
+                Focus
+              </Toggle>
+              <Toggle variant={variant} size="default" disabled>
+                Disabled
+              </Toggle>
             </div>
           </div>
         ))}
       </div>
 
-      {/* 토글 그룹 */}
-      <div className="flex flex-col gap-4 border-t border-border pt-6">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          연결형 토글 그룹 (Toggle Group)
+      {/* 2. Toggle Icon Button (Node 1999:11751) */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Toggle Icon Button (22×22 · 28×28 · 32×32 · 36×36)
         </span>
-        {VARIANTS.map((variant) => (
-          <div key={variant} className="flex flex-col gap-2">
-            <span className="text-xs text-muted-foreground">variant: {variant}</span>
-            <div className="flex flex-wrap items-start gap-4">
+        <div className="flex flex-wrap items-center gap-md">
+          {VARIANTS.map((variant) => (
+            <div key={variant} className="flex items-center gap-xs">
+              <span className="w-12 text-xs text-muted-foreground">{variant}</span>
               {SIZES.map((sz) => (
-                <ToggleGroup
-                  key={sz}
-                  type="single"
+                <Toggle
+                  key={`${variant}-${sz}`}
                   variant={variant}
                   size={sz}
-                  value={single}
-                  onValueChange={(v) => v && setSingle(v)}
+                  iconOnly
+                  defaultPressed={sz === "default"}
+                  aria-label={`Bold ${sz}`}
                 >
-                  {ITEMS.map((v) => (
-                    <ToggleGroupItem key={v} value={v}>
-                      {v}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
+                  <Bold />
+                </Toggle>
               ))}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+      </div>
 
-        <div className="flex flex-col gap-2 pt-2">
-          <span className="text-xs text-muted-foreground">Multiple (세로 정렬)</span>
-          <ToggleGroup
-            type="multiple"
-            variant="outline"
-            orientation="vertical"
-            value={multi}
-            onValueChange={setMulti}
-            className="w-fit"
-          >
-            {ITEMS.map((v) => (
-              <ToggleGroupItem key={v} value={v}>
-                {v}
+      {/* 3. Toggle Group Examples (Figma Examples) */}
+      <div className="flex flex-col gap-md border-t border-border pt-lg">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Toggle Group (Toolbar · Segmented Filter · Vertical)
+        </span>
+
+        <div className="flex flex-wrap items-center gap-lg">
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">Rich Text (Multiple · Outline)</span>
+            <ToggleGroup
+              type="multiple"
+              variant="outline"
+              size="default"
+              value={formatting}
+              onValueChange={setFormatting}
+            >
+              <ToggleGroupItem value="bold" iconOnly aria-label="Bold">
+                <Bold />
               </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+              <ToggleGroupItem value="italic" iconOnly aria-label="Italic">
+                <Italic />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="underline" iconOnly aria-label="Underline">
+                <Underline />
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">Filter (Single · Outline · sm)</span>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              value={filter}
+              onValueChange={(v) => v && setFilter(v)}
+            >
+              <ToggleGroupItem value="all">All</ToggleGroupItem>
+              <ToggleGroupItem value="missed">Missed</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">Time Range (Single · Outline · xs)</span>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="xs"
+              value={range}
+              onValueChange={(v) => v && setRange(v)}
+            >
+              <ToggleGroupItem value="24h">Last 24 hours</ToggleGroupItem>
+              <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">Align (Ghost · Vertical)</span>
+            <ToggleGroup
+              type="single"
+              variant="ghost"
+              size="sm"
+              orientation="vertical"
+              value={align}
+              onValueChange={(v) => v && setAlign(v)}
+            >
+              <ToggleGroupItem value="left" iconOnly aria-label="Align left">
+                <AlignLeft />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="center" iconOnly aria-label="Align center">
+                <AlignCenter />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="right" iconOnly aria-label="Align right">
+                <AlignRight />
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
         </div>
       </div>
     </div>

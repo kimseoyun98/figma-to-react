@@ -5,11 +5,11 @@ import { toggleVariants, type ToggleProps } from "./toggle";
 /**
  * ToggleGroup / ToggleGroupItem — P.V UI Kit Toggle Group (Node 1999:10837 & 1999:11751, Page 1999:10681).
  *
- * P.V UI Kit 스펙:
+ * P.V UI Kit 1:1 스펙:
  * - 연결형 토글 그룹 (세그먼트 / 툴바 버튼 그룹)
- * - Outline / Ghost 변형 및 Horizontal / Vertical 방향 지원
- * - type="single" (라디오식 단일 선택) 또는 type="multiple" (체크박스식 다중 선택)
- * - 인접 테두리 연결 (-ml-px / -mt-px) 및 rounded-radius-md
+ * - Outline / Ghost 변형, 4종 규격(xs 22px / sm 28px / default 32px / lg 36px), Horizontal / Vertical 방향
+ * - 외곽 라운드: xs/sm → rounded-radius-md(8px), default/md/lg → rounded-radius(10px)
+ * - 인접 테두리 병합 (-ml-px / -mt-px), 포커스 링 클리핑 방지를 위해 개별 아이템 양끝 라운딩 적용
  */
 type Orientation = "horizontal" | "vertical";
 
@@ -91,6 +91,8 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
       }
     };
 
+    const isCompactRadius = size === "xs" || size === "sm";
+
     return (
       <ToggleGroupContext.Provider
         value={{ value, toggle, variant, size, orientation }}
@@ -98,12 +100,24 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
         <div
           ref={ref}
           role="group"
+          data-slot="toggle-group"
+          data-orientation={orientation}
           data-node-id="1999:10837"
           className={cn(
-            "inline-flex w-fit overflow-hidden rounded-radius-md",
+            "inline-flex w-fit items-center",
             orientation === "vertical"
-              ? "flex-col [&>*:not(:first-child)]:-mt-px"
-              : "flex-row [&>*:not(:first-child)]:-ml-px",
+              ? cn(
+                  "flex-col [&>*:not(:first-child)]:-mt-px [&>*]:w-full [&>*]:rounded-none",
+                  isCompactRadius
+                    ? "[&>*:first-child]:rounded-t-radius-md [&>*:last-child]:rounded-b-radius-md"
+                    : "[&>*:first-child]:rounded-t-radius [&>*:last-child]:rounded-b-radius"
+                )
+              : cn(
+                  "flex-row [&>*:not(:first-child)]:-ml-px [&>*]:rounded-none",
+                  isCompactRadius
+                    ? "[&>*:first-child]:rounded-l-radius-md [&>*:last-child]:rounded-r-radius-md"
+                    : "[&>*:first-child]:rounded-l-radius [&>*:last-child]:rounded-r-radius"
+                ),
             className
           )}
         >
@@ -132,10 +146,11 @@ const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps
         ref={ref}
         type="button"
         aria-pressed={isOn}
+        data-slot="toggle-group-item"
         data-state={isOn ? "on" : "off"}
         className={cn(
           toggleVariants({ variant: ctx.variant, size: ctx.size, iconOnly }),
-          "!rounded-none focus-visible:z-10",
+          "focus-visible:z-10",
           className
         )}
         onClick={(e) => {

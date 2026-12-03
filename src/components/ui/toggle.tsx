@@ -3,50 +3,64 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 /**
- * Toggle — P.V UI Kit Toggle (Node 1999:10837, Page 1999:10681).
+ * Toggle — P.V UI Kit Toggle (Node 1999:10837) & Toggle Icon Button (Node 1999:11751), Page 1999:10681.
  *
- * P.V UI Kit 스펙:
- * - 2-state 온/오프 토글 버튼
- * - Variant: Ghost (기본) / Outline (테두리형)
- * - Size: sm (32px) / md (36px) / lg (44px)
- * - SEED 150ms cubic-bezier(0.2, 0, 0, 1) 인터랙션 및 햅틱 축소 (active:scale-[0.96])
- * - WAI-ARIA aria-pressed 및 data-state 지원
+ * P.V UI Kit 1:1 스펙:
+ * - 4종 규격:
+ *   - xs (Extra small): h-[22px], px-xs(8px), gap-1.5, rounded-radius-md(8px), 12/16px w500, icon 12×12 (iconOnly 22×22)
+ *   - sm (Small):       h-7(28px), px-2.5(10px), gap-1.5, rounded-radius-md(8px), 14/20px w500, icon 16×16 (iconOnly 28×28)
+ *   - default / md:     h-2xl(32px), px-2.5(10px), gap-xs(8px), rounded-radius(10px), 14/20px w500, icon 16×16 (iconOnly 32×32)
+ *   - lg (Large):       h-9(36px), px-2.5(10px), gap-xs(8px), rounded-radius(10px), 14/20px w500, icon 16×16 (iconOnly 36×36)
+ * - 2종 스킨: Ghost (기본, active bg-foreground/5) / Outline (border-border bg-background, active bg-foreground/5)
+ * - Focus: ring-2 ring-ring (#d4d4d4), Disabled: opacity-50
  */
 const toggleVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-radius-md text-sm font-medium transition-all outline-none select-none " +
-    "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1 focus-visible:ring-offset-background " +
-    "disabled:pointer-events-none disabled:opacity-40 " +
-    "active:scale-[0.96]",
+  "inline-flex shrink-0 items-center justify-center font-medium outline-none select-none " +
+    "transition-[color,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
+    "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring " +
+    "disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground data-[state=on]:bg-secondary data-[state=on]:text-foreground data-[state=on]:font-semibold",
+          "bg-transparent text-foreground hover:bg-foreground/5 data-[state=on]:bg-foreground/5",
         ghost:
-          "bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground data-[state=on]:bg-secondary data-[state=on]:text-foreground data-[state=on]:font-semibold",
+          "bg-transparent text-foreground hover:bg-foreground/5 data-[state=on]:bg-foreground/5",
         outline:
-          "border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground data-[state=on]:border-primary/50 data-[state=on]:bg-primary/[0.04] data-[state=on]:text-primary dark:data-[state=on]:bg-primary/[0.1] shadow-xs",
+          "border border-border bg-background text-foreground hover:bg-foreground/5 " +
+          "data-[state=on]:bg-foreground/5 focus-visible:border-foreground/20",
       },
       size: {
-        xs: "h-[26px] px-2 text-xs",
-        sm: "h-8 px-2.5 text-xs",
-        default: "h-9 px-3 text-sm",
-        md: "h-9 px-3 text-sm",
-        lg: "h-11 px-4 text-base",
+        xs: "h-[22px] gap-1.5 rounded-radius-md px-xs text-xs leading-4 [&_svg]:size-sm",
+        sm: "h-7 gap-1.5 rounded-radius-md px-2.5 text-sm leading-5 [&_svg]:size-md",
+        default: "h-2xl gap-xs rounded-radius px-2.5 text-sm leading-5 [&_svg]:size-md",
+        md: "h-2xl gap-xs rounded-radius px-2.5 text-sm leading-5 [&_svg]:size-md",
+        lg: "h-9 gap-xs rounded-radius px-2.5 text-sm leading-5 [&_svg]:size-md",
       },
       iconOnly: {
         true: "px-0",
         false: "",
       },
+      position: {
+        single: "",
+        left: "rounded-r-none",
+        middle: "rounded-none",
+        right: "rounded-l-none",
+      },
     },
     compoundVariants: [
-      { iconOnly: true, size: "xs", class: "w-[26px]" },
-      { iconOnly: true, size: "sm", class: "w-8" },
-      { iconOnly: true, size: "default", class: "w-9" },
-      { iconOnly: true, size: "md", class: "w-9" },
-      { iconOnly: true, size: "lg", class: "w-11" },
+      { iconOnly: true, size: "xs", class: "w-[22px]" },
+      { iconOnly: true, size: "sm", class: "w-7" },
+      { iconOnly: true, size: "default", class: "w-2xl" },
+      { iconOnly: true, size: "md", class: "w-2xl" },
+      { iconOnly: true, size: "lg", class: "w-9" },
     ],
-    defaultVariants: { variant: "ghost", size: "default", iconOnly: false },
+    defaultVariants: {
+      variant: "ghost",
+      size: "default",
+      iconOnly: false,
+      position: "single",
+    },
   }
 );
 
@@ -56,6 +70,8 @@ export interface ToggleProps
   pressed?: boolean;
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean) => void;
+  /** 갤러리/테스트용 강제 시각 상태 */
+  visualState?: "default" | "focus";
 }
 
 const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
@@ -65,10 +81,12 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
       variant,
       size,
       iconOnly,
+      position,
       pressed,
       defaultPressed = false,
       onPressedChange,
       onClick,
+      visualState = "default",
       ...props
     },
     ref
@@ -82,9 +100,17 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
         ref={ref}
         type="button"
         aria-pressed={isOn}
+        data-slot="toggle"
         data-state={isOn ? "on" : "off"}
-        data-node-id="1999:10837"
-        className={cn(toggleVariants({ variant, size, iconOnly }), className)}
+        data-node-id={iconOnly ? "1999:11751" : "1999:10837"}
+        className={cn(
+          toggleVariants({ variant, size, iconOnly, position }),
+          visualState === "focus" &&
+            (variant === "outline"
+              ? "z-10 border-foreground/20 ring-2 ring-ring"
+              : "z-10 ring-2 ring-ring"),
+          className
+        )}
         onClick={(e) => {
           if (!isControlled) setInternal((v) => !v);
           onPressedChange?.(!isOn);
