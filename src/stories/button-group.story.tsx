@@ -3,6 +3,7 @@ import {
   ButtonGroup,
   ButtonGroupItem,
   ButtonGroupText,
+  type ButtonGroupItemState,
   type ButtonGroupOrientation,
   type ButtonGroupSize,
   type ButtonGroupVariant,
@@ -23,15 +24,16 @@ import type { Story } from "../playground/types";
 const ORIENTATIONS: ButtonGroupOrientation[] = ["horizontal", "vertical"];
 const VARIANTS: ButtonGroupVariant[] = ["outline", "ghost"];
 const SIZES: ButtonGroupSize[] = ["xs", "sm", "default", "lg"];
+const STATES: ButtonGroupItemState[] = ["default", "hover", "focus", "disabled"];
 
 export const buttonGroupStory: Story = {
   name: "Button Group",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9006",
   controls: [
-    { type: "select", name: "orientation", label: "orientation", options: ORIENTATIONS, default: "horizontal" },
-    { type: "select", name: "variant", label: "variant", options: VARIANTS, default: "outline" },
-    { type: "select", name: "size", label: "size", options: SIZES, default: "default" },
-    { type: "boolean", name: "disabled", label: "disabled", default: false },
+    { type: "select", name: "orientation", label: "Orientation", options: ORIENTATIONS, default: "horizontal" },
+    { type: "select", name: "variant", label: "Variant", options: VARIANTS, default: "outline" },
+    { type: "select", name: "size", label: "Size", options: SIZES, default: "default" },
+    { type: "select", name: "state", label: "State", options: STATES, default: "default" },
   ],
   render: (args) => (
     <ButtonGroup
@@ -39,11 +41,36 @@ export const buttonGroupStory: Story = {
       variant={args.variant as ButtonGroupVariant}
       size={args.size as ButtonGroupSize}
     >
-      <ButtonGroupItem disabled={Boolean(args.disabled)}>Archive</ButtonGroupItem>
-      <ButtonGroupItem disabled={Boolean(args.disabled)}>Report</ButtonGroupItem>
-      <ButtonGroupItem disabled={Boolean(args.disabled)}>Snooze</ButtonGroupItem>
+      <ButtonGroupItem state={args.state as ButtonGroupItemState}>Archive</ButtonGroupItem>
+      <ButtonGroupItem state={args.state as ButtonGroupItemState}>Report</ButtonGroupItem>
+      <ButtonGroupItem state={args.state as ButtonGroupItemState}>Snooze</ButtonGroupItem>
     </ButtonGroup>
   ),
+  code: (args) => {
+    const props = [
+      args.orientation !== "horizontal" ? `orientation="${String(args.orientation)}"` : "",
+      args.variant !== "outline" ? `variant="${String(args.variant)}"` : "",
+      args.size !== "default" ? `size="${String(args.size)}"` : "",
+    ].filter(Boolean);
+    const itemAttr =
+      args.state === "disabled"
+        ? " disabled"
+        : args.state !== "default"
+          ? ` state="${String(args.state)}"`
+          : "";
+
+    return `import { ButtonGroup, ButtonGroupItem } from "pv-ui-kit";
+
+export function ButtonGroupDemo() {
+  return (
+    <ButtonGroup${props.length ? ` ${props.join(" ")}` : ""}>
+      <ButtonGroupItem${itemAttr}>Archive</ButtonGroupItem>
+      <ButtonGroupItem${itemAttr}>Report</ButtonGroupItem>
+      <ButtonGroupItem${itemAttr}>Snooze</ButtonGroupItem>
+    </ButtonGroup>
+  );
+}`;
+  },
   gallery: <ButtonGroupGallery />,
 };
 
@@ -52,32 +79,70 @@ function ButtonGroupGallery() {
   const [count, setCount] = React.useState(3);
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* 1. Sizes (Figma Button Group Examples) */}
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2xl">
+      {/* 1. Figma Sizes & Variants (Node 1953:27724) */}
+      <div className="flex flex-col gap-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Sizes (Extra Small / Small / Default / Large)
+          Sizes — Extra Small (22px) / Small (28px) / Default (32px) / Large (36px)
         </span>
-        <div className="flex flex-col items-start gap-3">
+        <div className="flex flex-col items-start gap-sm">
           {SIZES.map((size) => (
-            <div key={size} className="flex items-center gap-4">
+            <div key={size} className="flex items-center gap-md">
               <span className="w-16 font-mono text-xs text-muted-foreground">{size}</span>
               <ButtonGroup size={size}>
-                <ButtonGroupItem>Left</ButtonGroupItem>
-                <ButtonGroupItem>Middle</ButtonGroupItem>
-                <ButtonGroupItem>Right</ButtonGroupItem>
+                <ButtonGroupItem>Default</ButtonGroupItem>
+                <ButtonGroupItem>Button</ButtonGroupItem>
+                <ButtonGroupItem>Group</ButtonGroupItem>
+                <ButtonGroupItem iconOnly icon={<PlusIcon />} aria-label="Add" />
               </ButtonGroup>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 2. Interactive Active Group & Split Action */}
-      <div className="flex flex-col gap-3">
+      {/* 2. Button Group Item States (Default / Hover / Focus / Disabled) */}
+      <div className="flex flex-col gap-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Interactive Selection & Split Actions
+          States — Outline &amp; Ghost × Default / Hover / Focus / Disabled (Nodes 1953:27724 &amp; 1953:28598)
         </span>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-col gap-sm">
+          {VARIANTS.map((variant) => (
+            <div key={`bg-st-${variant}`} className="flex flex-wrap items-center gap-md">
+              <span className="w-16 font-mono text-xs text-muted-foreground">{variant}</span>
+              {STATES.map((st) => (
+                <div key={`${variant}-${st}`} className="flex items-center gap-xs">
+                  <ButtonGroup variant={variant}>
+                    <ButtonGroupItem state={st}>Label</ButtonGroupItem>
+                    <ButtonGroupItem state={st} iconOnly icon={<PlusIcon />} aria-label={st} />
+                  </ButtonGroup>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Figma Examples — Toolbar, Interactive Selection & Stepper */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Figma Examples — Toolbar, Split Actions &amp; Stepper
+        </span>
+        <div className="flex flex-wrap items-center gap-md">
+          {/* Figma Toolbar Example: [<-] [Archive | Report] [Snooze | ...] */}
+          <div className="flex items-center gap-xs">
+            <ButtonGroup>
+              <ButtonGroupItem iconOnly icon={<ArrowLeftIcon />} aria-label="Back" />
+            </ButtonGroup>
+            <ButtonGroup>
+              <ButtonGroupItem>Archive</ButtonGroupItem>
+              <ButtonGroupItem>Report</ButtonGroupItem>
+            </ButtonGroup>
+            <ButtonGroup>
+              <ButtonGroupItem>Snooze</ButtonGroupItem>
+              <ButtonGroupItem iconOnly icon={<MoreHorizontalIcon />} aria-label="More" />
+            </ButtonGroup>
+          </div>
+
           <ButtonGroup>
             <ButtonGroupItem active={view === "day"} onClick={() => setView("day")}>
               Day
@@ -102,7 +167,7 @@ function ButtonGroupGallery() {
               aria-label="Decrease"
               onClick={() => setCount((c) => Math.max(0, c - 1))}
             />
-            <ButtonGroupText className="min-w-[40px] justify-center tabular-nums">
+            <ButtonGroupText className="min-w-3xl justify-center tabular-nums">
               {count}
             </ButtonGroupText>
             <ButtonGroupItem
@@ -115,12 +180,12 @@ function ButtonGroupGallery() {
         </div>
       </div>
 
-      {/* 3. Icon Button Group & Ghost Variant */}
-      <div className="flex flex-col gap-3">
+      {/* 4. Icon Button Groups & Vertical Orientation */}
+      <div className="flex flex-col gap-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Icon Button Group (Outline / Ghost)
+          Icon Button Groups &amp; Vertical Orientation
         </span>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-start gap-xl">
           <ButtonGroup variant="outline">
             <ButtonGroupItem iconOnly icon={<ArrowLeftIcon />} aria-label="Previous" />
             <ButtonGroupItem iconOnly icon={<SearchIcon />} aria-label="Search" />
@@ -133,19 +198,10 @@ function ButtonGroupGallery() {
             <ButtonGroupItem iconOnly icon={<DownloadIcon />} aria-label="Download" />
             <ButtonGroupItem iconOnly icon={<TrashIcon />} aria-label="Delete" />
           </ButtonGroup>
-        </div>
-      </div>
 
-      {/* 4. Vertical Button Group (Text & Icon) */}
-      <div className="flex flex-col gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Vertical Button Group (Text & Icon)
-        </span>
-        <div className="flex items-start gap-6">
           <ButtonGroup orientation="vertical">
-            <ButtonGroupItem>Top</ButtonGroupItem>
-            <ButtonGroupItem>Middle</ButtonGroupItem>
-            <ButtonGroupItem>Bottom</ButtonGroupItem>
+            <ButtonGroupItem>Archive</ButtonGroupItem>
+            <ButtonGroupItem>Report</ButtonGroupItem>
           </ButtonGroup>
 
           <ButtonGroup orientation="vertical">
@@ -157,3 +213,4 @@ function ButtonGroupGallery() {
     </div>
   );
 }
+
