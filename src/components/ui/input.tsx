@@ -12,39 +12,48 @@ import { CloseIcon } from "./icons";
  *   - 선명하고 깔끔한 원터치 클리어 버튼 (active:scale-90 햅틱 피드백)
  *   - Zero layout shift 슬롯 (Prefix / Suffix / LeftIcon / RightIcon)
  * - P.V UI Kit 스펙:
- *   - Sizes: xsmall (28px) / small (32px) / medium (36px) / large (44px)
- *   - Position: default / left / right / middle (그룹 연결형)
+ *   - Sizes: xsmall (28px, 8px radius) / small (32px, 8px radius) / medium (36px, 10px radius) / large (44px, 10px radius)
+ *   - Position (Figma 1953:18886 1:1):
+ *     - default: 전체 라운딩 + 4면 보더
+ *     - left: 좌측 라운딩, 우측 0px + 우측 보더 제거 (border-r-0)
+ *     - middle: 4모서리 0px (rounded-none) + 좌우 보더 제거 (border-x-0)
+ *     - right: 우측 라운딩, 좌측 0px + 좌측 보더 제거 (border-l-0)
  *   - State: default / focus / invalid / disabled
  *   - Icons: P.V 공식 Lucide 아이콘 시스템 연동
  */
 const inputContainerVariants = cva(
-  "group relative flex w-full items-center border bg-card text-foreground shadow-xs " +
+  "group relative flex w-full min-w-0 items-center border bg-card text-foreground shadow-xs " +
     "transition-[border-color,box-shadow,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
-    "focus-within:ring-2 focus-within:ring-offset-0 " +
+    "focus-within:z-10 focus-within:ring-2 focus-within:ring-offset-0 " +
     "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:disabled]:bg-muted/40",
   {
     variants: {
       inputSize: {
-        xsmall: "h-7 px-2 text-xs gap-1 rounded-radius",
-        small: "h-8 px-2.5 text-xs gap-1.5 rounded-radius",
-        medium: "h-9 px-3 text-sm gap-2 rounded-radius",
-        large: "h-11 px-3.5 text-base gap-2.5 rounded-radius",
+        xsmall: "h-7 px-2 text-xs gap-1",
+        small: "h-8 px-2.5 text-xs gap-1.5",
+        medium: "h-9 px-3 text-sm gap-2",
+        large: "h-11 px-3.5 text-base gap-2.5",
         // 레거시 호환용 alias
-        sm: "h-7 px-2 text-xs gap-1 rounded-radius",
-        md: "h-9 px-3 text-sm gap-2 rounded-radius",
-        lg: "h-11 px-3.5 text-base gap-2.5 rounded-radius",
+        sm: "h-7 px-2 text-xs gap-1",
+        md: "h-9 px-3 text-sm gap-2",
+        lg: "h-11 px-3.5 text-base gap-2.5",
       },
       position: {
         default: "rounded-radius",
-        left: "rounded-r-none border-r-0",
-        right: "rounded-l-none",
-        middle: "rounded-none border-r-0",
+        left: "rounded-l-radius rounded-r-none border-r-0",
+        right: "rounded-r-radius rounded-l-none border-l-0",
+        middle: "rounded-none border-x-0",
       },
       invalid: {
         true: "border-destructive focus-within:border-destructive focus-within:ring-destructive/20",
         false: "border-input focus-within:border-primary focus-within:ring-primary/20",
       },
     },
+    compoundVariants: [
+      { inputSize: ["xsmall", "small", "sm"], position: "default", className: "rounded-radius-md" },
+      { inputSize: ["xsmall", "small", "sm"], position: "left", className: "rounded-l-radius-md rounded-r-none" },
+      { inputSize: ["xsmall", "small", "sm"], position: "right", className: "rounded-r-radius-md rounded-l-none" },
+    ],
     defaultVariants: {
       inputSize: "medium",
       position: "default",
@@ -147,6 +156,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           containerClassName
         )}
         data-node-id="1953:18886"
+        data-position={position}
       >
         {leftIcon ? (
           <span className="inline-flex shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4">
@@ -166,6 +176,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           value={value !== undefined ? value : innerVal}
           onChange={handleChange}
           disabled={disabled}
+          aria-invalid={invalid || undefined}
           className={cn(
             "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed",
             className

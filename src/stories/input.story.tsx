@@ -121,6 +121,7 @@ export const inputStory: Story = {
 
 function InputCombinedGallery() {
   const [val, setVal] = React.useState("https://google");
+  const [count, setCount] = React.useState(0);
 
   return (
     <div className="flex max-w-[400px] flex-col gap-8 p-2">
@@ -172,12 +173,51 @@ function InputCombinedGallery() {
         <Input inputSize="large" placeholder="Large (44px)" />
       </div>
 
-      {/* 연결형 Position */}
+      {/* 연결형 Position (Figma 1953:18886 & Examples 1953:19936) */}
       <div className="flex flex-col gap-3">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           연결형 인풋 그룹 (Attached Position)
         </span>
+        <div className="flex w-40">
+          <Button
+            variant="outline"
+            size="lg"
+            className="rounded-r-none px-3"
+            onClick={() => setCount((c) => c - 1)}
+          >
+            -
+          </Button>
+          <Input
+            position="middle"
+            value={String(count)}
+            onChange={(e) => {
+              const n = Number(e.target.value);
+              if (!Number.isNaN(n)) setCount(n);
+            }}
+            className="text-center"
+          />
+          <Button
+            variant="outline"
+            size="lg"
+            className="rounded-l-none px-3"
+            onClick={() => setCount((c) => c + 1)}
+          >
+            +
+          </Button>
+        </div>
         <div className="flex">
+          <Input position="left" placeholder="Email address" />
+          <Button variant="secondary" size="lg" className="rounded-l-none border-border">
+            Subscribe
+          </Button>
+        </div>
+        <div className="flex">
+          <Button variant="secondary" size="lg" className="rounded-r-none border-border">
+            Search
+          </Button>
+          <Input position="right" placeholder="Search..." />
+        </div>
+        <div className="flex [&>*+*]:border-l">
           <Input position="left" placeholder="Left" />
           <Input position="middle" placeholder="Middle" />
           <Input position="right" placeholder="Right" />
