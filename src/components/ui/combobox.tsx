@@ -1,22 +1,143 @@
 import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Input } from "./input";
-import { selectTriggerVariants } from "./select";
-import type { VariantProps } from "class-variance-authority";
-import { ChevronDownIcon, CheckIcon, SearchIcon } from "./icons";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  CloseIcon,
+  SearchIcon,
+} from "./icons";
 
 /**
- * ComboBox — P.V UI Kit Select & Combobox (Node 1953:13582, Page 1953:9034).
+ * ComboBox / MultiComboBox / MultiComboBoxTag — P.V UI Kit Combobox
  *
- * P.V UI Kit & SEED Design 인터랙션:
- * - 4종 사이즈(xsmall, small, medium/default, large)와 SEED 150ms cubic-bezier(0.2, 0, 0, 1) 트랜지션
- * - 실시간 검색 Input 및 하이라이트/선택 WAI-ARIA combobox/listbox 패턴 완벽 지원
- * - 공식 Lucide 모듈러 아이콘(ChevronDownIcon, CheckIcon, SearchIcon) 연동
- * - rounded-radius 플로팅 패널 및 shadow-overlay
+ * - Figma Pages: `1953:9011` ("Combobox" → "Select & Combobox" 안내) & `1953:9034` ("Select & Combobox")
+ * - ComponentSets:
+ *   - `Select & Combobox` (`1953:13582`): Size (`Extra small` | `Small` | `Default` | `Large`) × State (`Placeholder` | `Default` | `Focus` | `Error focus` | `Error` | `Disabled`) × Lines (`1 Line` | `2 Lines` | `2 Lines Alt`)
+ *   - `.Select & Combobox Right Decoration` (`1953:14073`): `Type=Combobox` (`ChevronsUpDown`, 16×16) | `Type=Select` (`ChevronDown`, 16×16)
+ *   - `Multi Combobox` (`1953:14098`): Size (`Extra small` | `Small` | `Default` | `Large`) × State (`Empty` | `Focus` | `Focus Items` | `Items`)
+ *   - `Multi Combobox Tag` (`1953:14176`): State (`Default` | `Hover`)
+ *
+ * ### 상태 진리표 (Trigger Truth Table — `1953:13582`)
+ * | Size        | Height | Padding (T R B L) | Gap | Radius              | Font      |
+ * |-------------|--------|-------------------|-----|---------------------|-----------|
+ * | xs / xsmall | 22px   | 3 6 3 8           | 4px | `rounded-radius-md` | 12/16 w400 |
+ * | sm / small  | 28px   | 4 8 4 10          | 6px | `rounded-radius-md` | 14/20 w400 |
+ * | default/md  | 32px   | 6 8 6 10          | 6px | `rounded-radius`    | 14/20 w400 |
+ * | lg / large  | 36px   | 8 8 8 10          | 6px | `rounded-radius`    | 14/20 w400 |
+ *
+ * | State       | Background      | Border               | Focus Ring (3px)           | Text / Opacity        |
+ * |-------------|-----------------|----------------------|----------------------------|-----------------------|
+ * | Placeholder | transparent/card | `border-border`     | -                          | `text-muted-foreground` |
+ * | Default     | transparent/card | `border-border`     | -                          | `text-foreground`     |
+ * | Focus       | `bg-background` | `border-foreground`  | `ring-ring` (#d4d4d4)      | `text-foreground`     |
+ * | Error       | transparent/card | `border-destructive`| -                          | `text-foreground`     |
+ * | Error focus | `bg-background` | `border-destructive` | `ring-ring-destructive`    | `text-foreground`     |
+ * | Disabled    | transparent/card | `border-border`     | -                          | `opacity-50`          |
  */
+
+export const comboboxTriggerVariants = cva(
+  "group flex w-full select-none items-center justify-between border bg-card text-left text-foreground " +
+    "transition-[border-color,box-shadow,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
+    "outline-none disabled:cursor-not-allowed disabled:opacity-50",
+  {
+    variants: {
+      inputSize: {
+        xs: "min-h-[22px] py-3xs pl-xs pr-1.5 gap-2xs rounded-radius-md text-xs",
+        xsmall: "min-h-[22px] py-3xs pl-xs pr-1.5 gap-2xs rounded-radius-md text-xs",
+        sm: "min-h-7 py-[3px] pl-2.5 pr-xs gap-1.5 rounded-radius-md text-sm",
+        small: "min-h-7 py-[3px] pl-2.5 pr-xs gap-1.5 rounded-radius-md text-sm",
+        default: "min-h-2xl py-[5px] pl-2.5 pr-xs gap-1.5 rounded-radius text-sm",
+        md: "min-h-2xl py-[5px] pl-2.5 pr-xs gap-1.5 rounded-radius text-sm",
+        medium: "min-h-2xl py-[5px] pl-2.5 pr-xs gap-1.5 rounded-radius text-sm",
+        lg: "min-h-9 py-[7px] pl-2.5 pr-xs gap-1.5 rounded-radius text-sm",
+        large: "min-h-9 py-[7px] pl-2.5 pr-xs gap-1.5 rounded-radius text-sm",
+      },
+      invalid: {
+        true: "border-destructive focus-visible:bg-background focus-visible:border-destructive focus-visible:ring-[3px] focus-visible:ring-ring-destructive",
+        false: "border-border focus-visible:bg-background focus-visible:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring",
+      },
+      focused: {
+        true: "",
+        false: "",
+      },
+    },
+    compoundVariants: [
+      {
+        focused: true,
+        invalid: false,
+        className: "bg-background border-foreground ring-[3px] ring-ring",
+      },
+      {
+        focused: true,
+        invalid: true,
+        className: "bg-background border-destructive ring-[3px] ring-ring-destructive",
+      },
+    ],
+    defaultVariants: {
+      inputSize: "default",
+      invalid: false,
+      focused: false,
+    },
+  }
+);
+
+export const multiComboboxTriggerVariants = cva(
+  "group flex w-full select-none items-center justify-between border bg-card text-left text-foreground " +
+    "transition-[border-color,box-shadow,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
+    "outline-none disabled:cursor-not-allowed disabled:opacity-50",
+  {
+    variants: {
+      inputSize: {
+        xs: "min-h-[26px] py-3xs pl-xs pr-2xs gap-1.5 rounded-radius-md text-xs",
+        xsmall: "min-h-[26px] py-3xs pl-xs pr-2xs gap-1.5 rounded-radius-md text-xs",
+        sm: "min-h-7 py-[3px] pl-2.5 pr-1.5 gap-xs rounded-radius-md text-sm",
+        small: "min-h-7 py-[3px] pl-2.5 pr-1.5 gap-xs rounded-radius-md text-sm",
+        default: "min-h-2xl py-[5px] pl-2.5 pr-1.5 gap-xs rounded-radius text-sm",
+        md: "min-h-2xl py-[5px] pl-2.5 pr-1.5 gap-xs rounded-radius text-sm",
+        medium: "min-h-2xl py-[5px] pl-2.5 pr-1.5 gap-xs rounded-radius text-sm",
+        lg: "min-h-9 py-[7px] pl-2.5 pr-1.5 gap-xs rounded-radius text-sm",
+        large: "min-h-9 py-[7px] pl-2.5 pr-1.5 gap-xs rounded-radius text-sm",
+      },
+      invalid: {
+        true: "border-destructive focus-within:bg-background focus-within:border-destructive focus-within:ring-[3px] focus-within:ring-ring-destructive",
+        false: "border-border focus-within:bg-background focus-within:border-foreground focus-within:ring-[3px] focus-within:ring-ring",
+      },
+      focused: {
+        true: "",
+        false: "",
+      },
+    },
+    compoundVariants: [
+      {
+        focused: true,
+        invalid: false,
+        className: "bg-background border-foreground ring-[3px] ring-ring",
+      },
+      {
+        focused: true,
+        invalid: true,
+        className: "bg-background border-destructive ring-[3px] ring-ring-destructive",
+      },
+    ],
+    defaultVariants: {
+      inputSize: "default",
+      invalid: false,
+      focused: false,
+    },
+  }
+);
+
+export type ComboBoxLines = "single" | "two-line" | "two-line-alt";
+export type ComboBoxIndicator = "combobox" | "select";
+
 export interface ComboBoxOption {
   value: string;
   label: React.ReactNode;
+  /** 2 Lines 모드 상단 소제목 또는 2 Lines Alt 모드 하단 보조 설명 */
+  description?: React.ReactNode;
   disabled?: boolean;
 }
 
@@ -26,7 +147,7 @@ export interface ComboBoxOptionGroup {
 }
 
 export interface ComboBoxProps
-  extends VariantProps<typeof selectTriggerVariants> {
+  extends VariantProps<typeof comboboxTriggerVariants> {
   options: (ComboBoxOption | ComboBoxOptionGroup)[];
   /** 제어 값 */
   value?: string;
@@ -35,6 +156,12 @@ export interface ComboBoxProps
   onValueChange?: (value: string) => void;
   /** 트리거 placeholder */
   placeholder?: React.ReactNode;
+  /** 2 Lines(상단) 또는 2 Lines Alt(하단) 보조 텍스트 (옵션에 description이 없을 때 폴백) */
+  sublabel?: React.ReactNode;
+  /** Figma Lines 변형 (`single` | `two-line` | `two-line-alt`) */
+  lines?: ComboBoxLines;
+  /** Figma Right Decoration 아이콘 (`combobox`: ChevronsUpDown | `select`: ChevronDown) */
+  indicator?: ComboBoxIndicator;
   /** 검색 Input placeholder */
   searchPlaceholder?: string;
   /** 결과 없음 문구 */
@@ -65,14 +192,18 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
       value,
       defaultValue,
       onValueChange,
-      placeholder = "선택해 주세요…",
+      placeholder = "Select an item",
+      sublabel,
+      lines = "single",
+      indicator = "combobox",
       searchPlaceholder = "검색…",
       emptyText = "결과가 없습니다.",
       showInsideInput = true,
       fadeBottom = true,
       disabled = false,
-      inputSize,
-      invalid,
+      inputSize = "default",
+      invalid = false,
+      focused = false,
       className,
       contentClassName,
       id,
@@ -133,7 +264,6 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
       if (refocus) triggerRef.current?.focus();
     };
 
-    // 바깥 클릭으로 닫기
     React.useEffect(() => {
       if (!open) return;
       const onPointerDown = (e: MouseEvent) => {
@@ -145,7 +275,6 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
       return () => document.removeEventListener("mousedown", onPointerDown);
     }, [open]);
 
-    // 열릴 때 검색 Input 포커스
     React.useEffect(() => {
       if (open && showInsideInput) searchRef.current?.focus();
     }, [open, showInsideInput]);
@@ -185,8 +314,12 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
     const optionId = (idx: number) => `${listboxId}-opt-${idx}`;
     let flatIdx = -1;
 
+    const resolvedSecondary = selected?.description ?? sublabel;
+    const isFocused = Boolean(focused || open);
+    const RightIcon = indicator === "select" ? ChevronDownIcon : ChevronsUpDownIcon;
+
     return (
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="relative w-full">
         <button
           ref={triggerRef}
           type="button"
@@ -196,8 +329,13 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listboxId}
+          aria-invalid={invalid || undefined}
           data-node-id="1953:13582"
-          className={cn(selectTriggerVariants({ inputSize, invalid }), className)}
+          data-state={open ? "open" : "closed"}
+          className={cn(
+            comboboxTriggerVariants({ inputSize, invalid, focused: isFocused }),
+            className
+          )}
           onClick={() => (open ? close() : openPanel())}
           onKeyDown={(e) => {
             if (!open) {
@@ -210,14 +348,54 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
             if (!showInsideInput) onNavKeyDown(e);
           }}
         >
-          <span className={cn("truncate", !selected && "text-muted-foreground")}>
-            {selected ? selected.label : placeholder}
-          </span>
-          <ChevronDownIcon
+          {lines === "two-line" ? (
+            <span className="flex min-w-0 flex-1 flex-col">
+              {resolvedSecondary != null && (
+                <span className="truncate text-xs font-semibold text-muted-foreground">
+                  {resolvedSecondary}
+                </span>
+              )}
+              <span
+                className={cn(
+                  "truncate font-normal",
+                  !selected && "text-muted-foreground"
+                )}
+              >
+                {selected ? selected.label : placeholder}
+              </span>
+            </span>
+          ) : lines === "two-line-alt" ? (
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span
+                className={cn(
+                  "truncate",
+                  selected ? "font-medium text-foreground" : "font-normal text-muted-foreground"
+                )}
+              >
+                {selected ? selected.label : placeholder}
+              </span>
+              {resolvedSecondary != null && (
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {resolvedSecondary}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate font-normal",
+                !selected && "text-muted-foreground"
+              )}
+            >
+              {selected ? selected.label : placeholder}
+            </span>
+          )}
+
+          <RightIcon
             size={16}
             className={cn(
-              "shrink-0 opacity-50 transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-              open && "rotate-180"
+              "shrink-0 text-muted-foreground transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              indicator === "select" && open && "rotate-180"
             )}
           />
         </button>
@@ -229,13 +407,13 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
         {open && (
           <div
             className={cn(
-              "absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col overflow-hidden rounded-radius border border-border bg-popover shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              "absolute left-0 top-full z-50 mt-2xs flex w-full flex-col overflow-hidden rounded-radius border border-border bg-popover shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
               contentClassName
             )}
             data-node-id="1953:13582"
           >
             {showInsideInput && (
-              <div className="border-b border-border p-2">
+              <div className="border-b border-border p-xs">
                 <Input
                   ref={searchRef}
                   inputSize="sm"
@@ -263,7 +441,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
               <div
                 role="listbox"
                 id={listboxId}
-                className="flex items-center justify-center p-3 text-xs text-muted-foreground"
+                className="flex items-center justify-center p-sm text-sm text-muted-foreground"
               >
                 <span>{emptyText}</span>
               </div>
@@ -273,21 +451,21 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                   role="listbox"
                   id={listboxId}
                   aria-label={typeof placeholder === "string" ? placeholder : undefined}
-                  className="flex max-h-64 flex-col gap-0.5 overflow-auto p-1.5"
+                  className="flex max-h-64 flex-col gap-3xs overflow-auto p-2xs"
                 >
                   {filtered.map((group, gi) => (
                     <React.Fragment key={gi}>
                       {group.label != null && (
                         <div
                           role="presentation"
-                          className="flex flex-col gap-0.5 px-2"
+                          className="flex flex-col gap-3xs px-xs"
                         >
                           {gi > 0 && (
-                            <div className="py-1" role="separator">
+                            <div className="py-2xs" role="separator">
                               <div className="border-t border-border" />
                             </div>
                           )}
-                          <div className="flex h-6 items-center text-xs font-semibold text-muted-foreground">
+                          <div className="flex h-xl items-center text-xs font-medium text-muted-foreground">
                             <span className="min-w-0 flex-1 truncate">
                               {group.label}
                             </span>
@@ -309,22 +487,23 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                             disabled={opt.disabled}
                             tabIndex={-1}
                             className={cn(
-                              "flex h-8 w-full items-center gap-1.5 rounded-radius-sm px-2 text-left text-xs font-medium outline-none transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+                              "flex min-h-2xl w-full items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
                               "disabled:pointer-events-none disabled:opacity-50",
-                              isSelected
-                                ? "bg-primary/10 text-primary font-semibold"
-                                : isHighlighted
-                                ? "bg-secondary text-foreground"
-                                : "text-foreground hover:bg-secondary/60"
+                              isHighlighted
+                                ? "bg-accent text-accent-foreground"
+                                : "text-foreground hover:bg-accent/60",
+                              isSelected ? "font-medium" : "font-normal"
                             )}
                             onMouseEnter={() => setHighlight(idx)}
                             onClick={() => choose(opt.value)}
                           >
-                            <span className="flex size-4 shrink-0 items-center justify-center">
-                              {isSelected ? <CheckIcon size={14} className="text-primary" /> : null}
-                            </span>
                             <span className="min-w-0 flex-1 truncate">
                               {opt.label}
+                            </span>
+                            <span className="flex size-4 shrink-0 items-center justify-center">
+                              {isSelected ? (
+                                <CheckIcon size={14} className="text-foreground" />
+                              ) : null}
                             </span>
                           </button>
                         );
@@ -348,5 +527,336 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
 );
 ComboBox.displayName = "ComboBox";
 
+/**
+ * MultiComboBoxTag — Figma Multi Combobox Tag (`1953:14176`)
+ *
+ * - Size: height `20px` (`h-lg`), padding `py-3xs pl-xs pr-0.5`, radius `rounded-radius-sm` (`6px`)
+ * - Fill: `bg-muted` (`#f5f5f5`), Text: `text-xs font-medium text-foreground` (`12/16 w500`)
+ * - Remove button: `20×20` (`size-lg`), `CloseIcon` 12×12 (`text-muted-foreground`, hover `text-foreground rounded-radius-sm`)
+ */
+export interface MultiComboBoxTagProps
+  extends React.HTMLAttributes<HTMLSpanElement> {
+  label: React.ReactNode;
+  onRemove?: () => void;
+  disabled?: boolean;
+  /** Hover 시각 상태 강제 프리뷰 */
+  hovered?: boolean;
+}
+
+const MultiComboBoxTag = React.forwardRef<HTMLSpanElement, MultiComboBoxTagProps>(
+  ({ label, onRemove, disabled = false, hovered = false, className, ...props }, ref) => (
+    <span
+      ref={ref}
+      data-node-id="1953:14176"
+      className={cn(
+        "inline-flex h-lg max-w-full shrink-0 items-center rounded-radius-sm bg-muted py-3xs pl-xs pr-0.5 text-xs font-medium text-foreground",
+        className
+      )}
+      {...props}
+    >
+      <span className="truncate">{label}</span>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={typeof label === "string" ? `${label} 제거` : "항목 제거"}
+        onClick={(e) => {
+          e.stopPropagation();
+          onRemove?.();
+        }}
+        className={cn(
+          "flex size-lg shrink-0 items-center justify-center rounded-radius-full p-2xs text-muted-foreground transition-colors",
+          "hover:rounded-radius-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+          "disabled:pointer-events-none disabled:opacity-50",
+          hovered && "rounded-radius-sm text-foreground"
+        )}
+      >
+        <CloseIcon size={12} />
+      </button>
+    </span>
+  )
+);
+MultiComboBoxTag.displayName = "MultiComboBoxTag";
+
+/**
+ * MultiComboBox — Figma Multi Combobox (`1953:14098`)
+ *
+ * 다중 선택 콤보박스. 선택된 항목을 `MultiComboBoxTag` 칩으로 표시하고 검색/선택/제거를 지원한다.
+ */
+export interface MultiComboBoxProps
+  extends VariantProps<typeof multiComboboxTriggerVariants> {
+  options: (ComboBoxOption | ComboBoxOptionGroup)[];
+  /** 제어 모드 선택값 배열 */
+  value?: string[];
+  /** 비제어 모드 초기 선택값 배열 */
+  defaultValue?: string[];
+  onValueChange?: (value: string[]) => void;
+  placeholder?: React.ReactNode;
+  searchPlaceholder?: string;
+  emptyText?: React.ReactNode;
+  showInsideInput?: boolean;
+  disabled?: boolean;
+  className?: string;
+  contentClassName?: string;
+  id?: string;
+  name?: string;
+}
+
+const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
+  (
+    {
+      options,
+      value,
+      defaultValue,
+      onValueChange,
+      placeholder = "",
+      searchPlaceholder = "검색…",
+      emptyText = "결과가 없습니다.",
+      showInsideInput = true,
+      disabled = false,
+      inputSize = "default",
+      invalid = false,
+      focused = false,
+      className,
+      contentClassName,
+      id,
+      name,
+    },
+    ref
+  ) => {
+    const isControlled = value !== undefined;
+    const [internal, setInternal] = React.useState<string[]>(defaultValue ?? []);
+    const current = isControlled ? value : internal;
+
+    const [open, setOpen] = React.useState(false);
+    const [query, setQuery] = React.useState("");
+    const [highlight, setHighlight] = React.useState(0);
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
+    const searchRef = React.useRef<HTMLInputElement>(null);
+    const listboxId = React.useId();
+
+    const flatAll = React.useMemo(
+      () => options.flatMap((e) => (isGroup(e) ? e.options : [e])),
+      [options]
+    );
+    const selectedOptions = current
+      .map((v) => flatAll.find((o) => o.value === v))
+      .filter((o): o is ComboBoxOption => Boolean(o));
+
+    const match = (o: ComboBoxOption) =>
+      query.trim() === "" ||
+      String(typeof o.label === "string" ? o.label : o.value)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase());
+
+    const filtered = React.useMemo(() => {
+      return options
+        .map((e) =>
+          isGroup(e)
+            ? { label: e.label as React.ReactNode | null, options: e.options.filter(match) }
+            : { label: null, options: [e].filter(match) }
+        )
+        .filter((g) => g.options.length > 0);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [options, query]);
+
+    const flat = filtered.flatMap((g) => g.options);
+
+    React.useEffect(() => {
+      if (!open) return;
+      const onPointerDown = (e: MouseEvent) => {
+        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+          setOpen(false);
+        }
+      };
+      document.addEventListener("mousedown", onPointerDown);
+      return () => document.removeEventListener("mousedown", onPointerDown);
+    }, [open]);
+
+    React.useEffect(() => {
+      if (open && showInsideInput) searchRef.current?.focus();
+    }, [open, showInsideInput]);
+
+    const toggleValue = (v: string) => {
+      const next = current.includes(v)
+        ? current.filter((item) => item !== v)
+        : [...current, v];
+      if (!isControlled) setInternal(next);
+      onValueChange?.(next);
+    };
+
+    const isFocused = Boolean(focused || open);
+    let flatIdx = -1;
+
+    return (
+      <div ref={rootRef} className="relative w-full">
+        <div
+          id={id}
+          role="combobox"
+          tabIndex={disabled ? -1 : 0}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          aria-disabled={disabled || undefined}
+          aria-invalid={invalid || undefined}
+          data-node-id="1953:14098"
+          data-state={open ? "open" : "closed"}
+          onClick={() => {
+            if (disabled) return;
+            setQuery("");
+            setOpen((v) => !v);
+          }}
+          onKeyDown={(e) => {
+            if (disabled) return;
+            if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+              e.preventDefault();
+              setOpen(true);
+            } else if (e.key === "Escape") {
+              setOpen(false);
+            }
+          }}
+          className={cn(
+            multiComboboxTriggerVariants({ inputSize, invalid, focused: isFocused }),
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+            className
+          )}
+        >
+          <div className="flex min-h-lg min-w-0 flex-1 flex-wrap items-center gap-xs">
+            {selectedOptions.length > 0 ? (
+              selectedOptions.map((opt) => (
+                <MultiComboBoxTag
+                  key={opt.value}
+                  label={opt.label}
+                  disabled={disabled}
+                  onRemove={() => toggleValue(opt.value)}
+                />
+              ))
+            ) : placeholder ? (
+              <span className="truncate text-muted-foreground">{placeholder}</span>
+            ) : null}
+          </div>
+          <ChevronDownIcon
+            size={16}
+            className={cn(
+              "shrink-0 text-muted-foreground transition-transform duration-150",
+              open && "rotate-180"
+            )}
+          />
+        </div>
+
+        {name != null &&
+          current.map((val) => (
+            <input key={val} type="hidden" name={name} value={val} />
+          ))}
+
+        {open && (
+          <div
+            className={cn(
+              "absolute left-0 top-full z-50 mt-2xs flex w-full flex-col overflow-hidden rounded-radius border border-border bg-popover shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150",
+              contentClassName
+            )}
+            data-node-id="1953:14098"
+          >
+            {showInsideInput && (
+              <div className="border-b border-border p-xs">
+                <Input
+                  ref={searchRef}
+                  inputSize="sm"
+                  containerClassName="border-border"
+                  leftIcon={<SearchIcon size={14} className="text-muted-foreground" />}
+                  placeholder={searchPlaceholder}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setHighlight(0);
+                  }}
+                />
+              </div>
+            )}
+
+            {flat.length === 0 ? (
+              <div
+                role="listbox"
+                id={listboxId}
+                aria-multiselectable="true"
+                className="flex items-center justify-center p-sm text-sm text-muted-foreground"
+              >
+                <span>{emptyText}</span>
+              </div>
+            ) : (
+              <div
+                role="listbox"
+                id={listboxId}
+                aria-multiselectable="true"
+                className="flex max-h-64 flex-col gap-3xs overflow-auto p-2xs"
+              >
+                {filtered.map((group, gi) => (
+                  <React.Fragment key={gi}>
+                    {group.label != null && (
+                      <div role="presentation" className="flex flex-col gap-3xs px-xs">
+                        {gi > 0 && (
+                          <div className="py-2xs" role="separator">
+                            <div className="border-t border-border" />
+                          </div>
+                        )}
+                        <div className="flex h-xl items-center text-xs font-medium text-muted-foreground">
+                          <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                        </div>
+                      </div>
+                    )}
+                    {group.options.map((opt) => {
+                      flatIdx += 1;
+                      const idx = flatIdx;
+                      const isSelected = current.includes(opt.value);
+                      const isHighlighted = idx === highlight;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          disabled={opt.disabled}
+                          tabIndex={-1}
+                          className={cn(
+                            "flex min-h-2xl w-full items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
+                            "disabled:pointer-events-none disabled:opacity-50",
+                            isHighlighted
+                              ? "bg-accent text-accent-foreground"
+                              : "text-foreground hover:bg-accent/60",
+                            isSelected ? "font-medium" : "font-normal"
+                          )}
+                          onMouseEnter={() => setHighlight(idx)}
+                          onClick={() => toggleValue(opt.value)}
+                        >
+                          <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                          <span className="flex size-4 shrink-0 items-center justify-center">
+                            {isSelected ? (
+                              <CheckIcon size={14} className="text-foreground" />
+                            ) : null}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+);
+MultiComboBox.displayName = "MultiComboBox";
+
 export type ComboboxProps = ComboBoxProps;
-export { ComboBox, ComboBox as Combobox };
+export type MultiComboboxProps = MultiComboBoxProps;
+export type MultiComboboxTagProps = MultiComboBoxTagProps;
+export {
+  ComboBox,
+  ComboBox as Combobox,
+  MultiComboBox,
+  MultiComboBox as MultiCombobox,
+  MultiComboBoxTag,
+  MultiComboBoxTag as MultiComboboxTag,
+};
