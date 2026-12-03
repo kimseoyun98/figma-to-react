@@ -3,18 +3,25 @@ import { cn } from "../../lib/utils";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "./icons";
 
 /**
- * Table — P.V UI Kit Table 컴포넌트 (Page 1953:9036, Node 1953:12834)
+ * Table — P.V UI Kit Table & Data Table 프리미티브 (Data Table Page `1999:6573` / Table Page `1953:9036`)
  *
- * 구성:
- * - Table: 반응형 가로 스크롤 래퍼 + 테이블 요소 (14px Pretendard, border-collapse)
- * - TableHeader: 상단 헤더 그룹 (`thead`, `border-b border-border`)
- * - TableBody: 본문 행 그룹 (`tbody`)
- * - TableFooter: 합계/요약 푸터 (`tfoot`, `bg-muted/50 font-medium border-t`)
- * - TableRow: 행 요소 (`tr`, 호버 및 `data-[state=selected]` 하이라이트, SEED 150ms 트랜지션)
- * - TableHead: 헤더 셀 (`th`, 36px 높이, 8px 패딩, 정렬 버튼 및 방향 아이콘 지원)
- * - TableCell: 데이터 셀 (`td`, 35~36px 기본 높이 / 2줄 텍스트 지원, align 옵션)
- * - TableCaption: 테이블 설명 캡션
+ * - ComponentSets (`1999:6573` Data Table):
+ *   - `Table Header` (`1999:9215` / `1999:9233`): `Content` (`Text` | `Sortable` | `Checkbox` | `Empty`) × `Alignment` (`Left` | `Right`) × `State` (`Default` | `Hover` | `Active`)
+ *     - Height `36px` (`h-9`), Padding `p-xs` (8px; Checkbox `px-xs py-2.5` 32×36), Gap `gap-xs` (8px), Font `text-sm font-medium text-foreground` (14/20 w500 `#000000`)
+ *     - Sort icon: `ArrowUpDownIcon` (`16×16` `text-foreground/50`) → 정렬 시 `ArrowUpIcon` / `ArrowDownIcon` (`text-foreground`)
+ *   - `Table Cell` (`1999:9349` / `1999:9350`): `Content` (`Text 1 Line` | `Text 2 Lines` | `Checkbox` | `Slot`) × `Alignment` (`Left` | `Right`) × `State` (`Default` | `Hover` | `Active`)
+ *     - 1 Line: `min-h-[35px] px-xs py-[7.5px]`, `text-sm font-normal text-foreground` (14/20 w400 `#000000`)
+ *     - 2 Lines: `min-h-[60px] px-xs py-[7.5px]`, Line 1 `text-sm font-normal text-foreground` + Line 2 `text-xs font-normal text-muted-foreground` (12/16 w400 `#737373`)
+ *
+ * ### 상태 진리표 (Header & Cell Truth Table)
+ * | State   | Background              | Text               | Border          |
+ * |---------|-------------------------|--------------------|-----------------|
+ * | Default | transparent             | `text-foreground`  | `border-border` |
+ * | Hover   | `bg-muted` (#f5f5f5)    | `text-foreground`  | `border-border` |
+ * | Active  | `bg-foreground/[0.08]`  | `text-foreground`  | `border-border` |
  */
+
+export type TableCellVisualState = "default" | "hover" | "active";
 
 export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   /** 외곽 보더 및 라운드 컨테이너 래핑 여부 */
@@ -32,7 +39,10 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     >
       <table
         ref={ref}
-        className={cn("w-full caption-bottom text-sm border-collapse", className)}
+        className={cn(
+          "w-full caption-bottom border-collapse text-sm text-foreground",
+          className
+        )}
         {...props}
       />
     </div>
@@ -71,7 +81,7 @@ export const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-t border-border bg-secondary/50 font-medium text-foreground [&>tr]:last:border-b-0",
+      "border-t border-border bg-muted/50 font-medium text-foreground [&>tr]:last:border-b-0",
       className
     )}
     {...props}
@@ -82,16 +92,19 @@ TableFooter.displayName = "TableFooter";
 export interface TableRowProps
   extends React.HTMLAttributes<HTMLTableRowElement> {
   selected?: boolean;
+  /** Figma 행 하단 보더 표시 여부 (기본 true) */
+  showBorder?: boolean;
 }
 
 export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
-  ({ className, selected, ...props }, ref) => (
+  ({ className, selected, showBorder = true, ...props }, ref) => (
     <tr
       ref={ref}
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "border-b border-border transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-        "hover:bg-secondary/60 data-[state=selected]:bg-secondary",
+        showBorder && "border-b border-border",
+        "transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+        "hover:bg-muted data-[state=selected]:bg-foreground/[0.08]",
         className
       )}
       {...props}
@@ -108,6 +121,8 @@ export interface TableHeadProps
   sortable?: boolean;
   sortDirection?: TableSortDirection;
   onSort?: () => void;
+  /** 시각 상태 프리뷰 강제 지정 (Figma State: Default | Hover | Active) */
+  state?: TableCellVisualState;
 }
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
@@ -118,6 +133,7 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
       sortable = false,
       sortDirection = false,
       onSort,
+      state,
       children,
       ...props
     },
@@ -130,11 +146,19 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         ? "text-center"
         : "text-left";
 
+    const stateBgClass =
+      state === "active"
+        ? "bg-foreground/[0.08]"
+        : state === "hover"
+        ? "bg-muted"
+        : undefined;
+
     if (sortable) {
       return (
         <th
           ref={ref}
           data-node-id="1999:9233"
+          data-state={state ?? (sortDirection ? "active" : "default")}
           aria-sort={
             sortDirection === "asc"
               ? "ascending"
@@ -143,8 +167,9 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
               : "none"
           }
           className={cn(
-            "h-9 px-2 align-middle text-sm font-medium text-muted-foreground select-none",
+            "h-9 select-none p-0 align-middle text-sm font-medium text-foreground",
             alignClass,
+            stateBgClass,
             className
           )}
           {...props}
@@ -153,19 +178,23 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
             type="button"
             onClick={onSort}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 -mx-1.5 text-sm font-medium transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
-              "hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              sortDirection && "text-foreground bg-secondary/80",
-              align === "right" && "flex-row-reverse ml-auto"
+              "flex h-9 w-full items-center gap-xs p-xs text-sm font-medium text-foreground outline-none transition-colors duration-150",
+              "hover:bg-muted active:bg-foreground/[0.08] focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
+              sortDirection && "bg-foreground/[0.08]",
+              align === "right" && "justify-end",
+              align === "center" && "justify-center"
             )}
           >
             <span>{children}</span>
             {sortDirection === "asc" ? (
-              <ArrowUpIcon className="size-3.5 text-foreground" />
+              <ArrowUpIcon size={16} className="shrink-0 text-foreground" />
             ) : sortDirection === "desc" ? (
-              <ArrowDownIcon className="size-3.5 text-foreground" />
+              <ArrowDownIcon size={16} className="shrink-0 text-foreground" />
             ) : (
-              <ArrowUpDownIcon className="size-3.5 text-muted-foreground opacity-60" />
+              <ArrowUpDownIcon
+                size={16}
+                className="shrink-0 text-foreground/50"
+              />
             )}
           </button>
         </th>
@@ -175,10 +204,12 @@ export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
     return (
       <th
         ref={ref}
-        data-node-id="1999:9233"
+        data-node-id="1999:9215"
+        data-state={state ?? "default"}
         className={cn(
-          "h-9 px-2 align-middle text-sm font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+          "h-9 p-xs align-middle text-sm font-medium text-foreground transition-colors duration-150",
           alignClass,
+          stateBgClass,
           className
         )}
         {...props}
@@ -193,28 +224,41 @@ TableHead.displayName = "TableHead";
 export interface TableCellProps
   extends Omit<React.TdHTMLAttributes<HTMLTableCellElement>, "align"> {
   align?: "left" | "center" | "right";
-  /** 보조 설명(2줄 셀) 표시 시 사용 */
+  /** 보조 설명(Figma Content: Text 2 Lines) 표시 시 사용 */
   description?: React.ReactNode;
+  /** 시각 상태 프리뷰 강제 지정 (Figma State: Default | Hover | Active) */
+  state?: TableCellVisualState;
 }
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, align = "left", description, children, ...props }, ref) => (
+  ({ className, align = "left", description, state, children, ...props }, ref) => (
     <td
       ref={ref}
       data-node-id="1999:9350"
+      data-state={state ?? "default"}
       className={cn(
-        "px-2 py-2 align-middle text-sm text-foreground [&:has([role=checkbox])]:pr-0",
+        "px-xs py-[7.5px] align-middle text-sm font-normal text-foreground transition-colors duration-150",
         align === "right" && "text-right",
         align === "center" && "text-center",
         align === "left" && "text-left",
+        state === "hover" && "bg-muted",
+        state === "active" && "bg-foreground/[0.08]",
         className
       )}
       {...props}
     >
-      {description ? (
-        <div className="flex flex-col gap-0.5 leading-snug">
-          <div className="font-medium text-foreground">{children}</div>
-          <div className="text-xs text-muted-foreground">{description}</div>
+      {description != null ? (
+        <div
+          className={cn(
+            "flex min-h-[45px] flex-col justify-center",
+            align === "right" && "items-end",
+            align === "center" && "items-center"
+          )}
+        >
+          <div className="text-sm font-normal text-foreground">{children}</div>
+          <div className="text-xs font-normal text-muted-foreground">
+            {description}
+          </div>
         </div>
       ) : (
         children
@@ -230,7 +274,7 @@ export const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-3 text-xs text-muted-foreground", className)}
+    className={cn("mt-sm text-xs text-muted-foreground", className)}
     {...props}
   />
 ));

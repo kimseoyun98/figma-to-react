@@ -19,15 +19,18 @@ import {
 } from "./icons";
 
 /**
- * DataTable — P.V UI Kit Data Table 컴포넌트 (Page 1999:6573, Node 1999:9149)
+ * DataTable — P.V UI Kit Data Table 컴포넌트 (Page `1999:6573`, Frame `1999:9149`)
  *
- * 기능:
- * - 컬럼 기반 선언형 렌더링 (`columns`, `data`, `getRowId`)
- * - 내장 컬럼 정렬 (오름차순 / 내림차순 / 해제)
- * - 행 다중 선택 (전체 선택 / 부분 선택 indeterminate / 개별 선택)
- * - 키워드 검색 필터링 툴바 + 커스텀 우측 액션 슬롯
- * - 내장 클라이언트 페이지네이션 (선택 건수 및 페이지 이동 표시)
- * - 빈 상태(Empty) 및 로딩 스켈레톤 지원
+ * - ComponentSets:
+ *   - `Table Header` (`1999:9215` / `1999:9233`): Text / Sortable / Checkbox / Empty × Left / Right × Default / Hover / Active
+ *   - `Table Cell` (`1999:9349` / `1999:9350`): Text (1 Line) / Text (2 Lines) / Checkbox / Slot × Left / Right × Default / Hover / Active
+ * - 기능:
+ *   - 컬럼 기반 선언형 렌더링 (`columns`, `data`, `getRowId`, `descriptionAccessor`)
+ *   - 내장 컬럼 정렬 (오름차순 / 내림차순 / 해제)
+ *   - 행 다중 선택 (전체 선택 / 부분 선택 indeterminate / 개별 선택)
+ *   - 키워드 검색 필터링 툴바 + 커스텀 우측 액션 슬롯
+ *   - 내장 클라이언트 페이지네이션, 빈 상태(Empty), 로딩 스켈레톤
+ *   - `bordered` 외곽 보더 토글 및 `showRowBorder` 행 구분선 제어
  */
 
 export interface DataTableColumn<T> {
@@ -38,11 +41,13 @@ export interface DataTableColumn<T> {
   /** 데이터 접근자 키 또는 함수 */
   accessorKey?: keyof T;
   accessorFn?: (row: T) => unknown;
+  /** 2줄 셀 보조 설명 접근자 (Figma Content: Text 2 Lines) */
+  descriptionFn?: (row: T) => React.ReactNode;
   /** 셀 커스텀 렌더러 */
   cell?: (row: T, index: number) => React.ReactNode;
   /** 정렬 가능 여부 */
   sortable?: boolean;
-  /** 정렬 정렬 기준 함수 (없으면 accessor 값으로 기본 비교) */
+  /** 정렬 기준 함수 (없으면 accessor 값으로 기본 비교) */
   sortFn?: (a: T, b: T) => number;
   /** 정렬 방향 */
   align?: "left" | "center" | "right";
@@ -59,6 +64,10 @@ export interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   /** 행 고유 ID 추출 함수 (기본: `row.id` 또는 인덱스) */
   getRowId?: (row: T, index: number) => string;
+  /** 외곽 보더 및 라운드 래퍼 표시 (기본 true; Figma borderless 예제는 false) */
+  bordered?: boolean;
+  /** 행 하단 구분선 표시 (Figma Show border, 기본 true) */
+  showRowBorder?: boolean;
   /** 체크박스 행 선택 기능 활성화 */
   selectable?: boolean;
   /** 제어형 선택 행 ID 목록 */
@@ -90,6 +99,8 @@ export function DataTable<T extends Record<string, unknown>>({
   data,
   columns,
   getRowId,
+  bordered = true,
+  showRowBorder = true,
   selectable = false,
   selectedIds: controlledSelectedIds,
   onSelectedIdsChange,
@@ -181,7 +192,6 @@ export function DataTable<T extends Record<string, unknown>>({
     });
   }, [filteredData, sortState, columns]);
 
-  // 검색/데이터 변경 시 첫 페이지로 리셋
   React.useEffect(() => {
     setPage(1);
   }, [searchQuery, data.length]);
@@ -235,11 +245,11 @@ export function DataTable<T extends Record<string, unknown>>({
   return (
     <div
       data-node-id="1999:9149"
-      className={cn("flex w-full flex-col gap-3", className)}
+      className={cn("flex w-full flex-col gap-sm", className)}
     >
       {/* 상단 툴바 */}
       {(searchable || toolbarActions) && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-xs">
           {searchable ? (
             <div className="w-full max-w-xs">
               <Input
@@ -247,7 +257,7 @@ export function DataTable<T extends Record<string, unknown>>({
                 placeholder={searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                leftIcon={<SearchIcon className="size-3.5 text-muted-foreground" />}
+                leftIcon={<SearchIcon size={14} className="text-muted-foreground" />}
                 clearable
                 onClear={() => setSearchQuery("")}
               />
@@ -256,23 +266,25 @@ export function DataTable<T extends Record<string, unknown>>({
             <div />
           )}
           {toolbarActions && (
-            <div className="flex items-center gap-2">{toolbarActions}</div>
+            <div className="flex items-center gap-xs">{toolbarActions}</div>
           )}
         </div>
       )}
 
       {/* 테이블 본체 */}
-      <Table bordered>
+      <Table bordered={bordered}>
         <TableHeader>
-          <TableRow className="hover:bg-transparent">
+          <TableRow showBorder={showRowBorder} className="hover:bg-transparent">
             {selectable && (
-              <TableHead className="w-10 px-3">
-                <Checkbox
-                  aria-label="전체 행 선택"
-                  checked={allVisibleSelected}
-                  indeterminate={someVisibleSelected}
-                  onCheckedChange={handleToggleAll}
-                />
+              <TableHead className="w-2xl px-xs py-0 leading-none">
+                <div className="flex items-center">
+                  <Checkbox
+                    aria-label="전체 행 선택"
+                    checked={allVisibleSelected}
+                    indeterminate={someVisibleSelected}
+                    onCheckedChange={handleToggleAll}
+                  />
+                </div>
               </TableHead>
             )}
             {columns.map((col) => (
@@ -296,19 +308,23 @@ export function DataTable<T extends Record<string, unknown>>({
         <TableBody>
           {loading ? (
             Array.from({ length: Math.min(pageSize, 5) }).map((_, rowIdx) => (
-              <TableRow key={`skeleton-${rowIdx}`} className="hover:bg-transparent">
+              <TableRow
+                key={`skeleton-${rowIdx}`}
+                showBorder={showRowBorder}
+                className="hover:bg-transparent"
+              >
                 {Array.from({ length: colSpanCount }).map((__, cellIdx) => (
                   <TableCell key={`sk-${rowIdx}-${cellIdx}`}>
-                    <div className="h-4 w-full animate-pulse rounded bg-secondary" />
+                    <div className="h-4 w-full animate-pulse rounded bg-muted" />
                   </TableCell>
                 ))}
               </TableRow>
             ))
           ) : visibleRows.length === 0 ? (
-            <TableRow className="hover:bg-transparent">
+            <TableRow showBorder={false} className="hover:bg-transparent">
               <TableCell
                 colSpan={colSpanCount}
-                className="h-24 text-center text-xs text-muted-foreground"
+                className="h-24 text-center text-sm text-muted-foreground"
               >
                 {emptyMessage}
               </TableCell>
@@ -322,21 +338,24 @@ export function DataTable<T extends Record<string, unknown>>({
                 <TableRow
                   key={rowId}
                   selected={isSelected}
+                  showBorder={showRowBorder}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={cn(onRowClick && "cursor-pointer")}
                 >
                   {selectable && (
                     <TableCell
-                      className="w-10 px-3"
+                      className="w-2xl px-xs py-0 leading-none"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <Checkbox
-                        aria-label={`행 ${rowId} 선택`}
-                        checked={isSelected}
-                        onCheckedChange={(checked) =>
-                          handleToggleRow(rowId, checked)
-                        }
-                      />
+                      <div className="flex items-center">
+                        <Checkbox
+                          aria-label={`행 ${rowId} 선택`}
+                          checked={isSelected}
+                          onCheckedChange={(checked) =>
+                            handleToggleRow(rowId, checked)
+                          }
+                        />
+                      </div>
                     </TableCell>
                   )}
                   {columns.map((col) => {
@@ -347,11 +366,15 @@ export function DataTable<T extends Record<string, unknown>>({
                       : col.accessorKey
                       ? (row[col.accessorKey] as React.ReactNode)
                       : null;
+                    const description = col.descriptionFn
+                      ? col.descriptionFn(row)
+                      : undefined;
 
                     return (
                       <TableCell
                         key={col.id}
                         align={col.align}
+                        description={description}
                         className={col.className}
                       >
                         {value}
@@ -367,34 +390,33 @@ export function DataTable<T extends Record<string, unknown>>({
 
       {/* 하단 푸터 (선택 상태 & 페이지네이션) */}
       {(selectable || paginated) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-xs px-2xs text-xs text-muted-foreground">
           <div>
             {selectable ? (
               <span>
-                총 <strong className="text-foreground">{sortedData.length}</strong>건 중{" "}
-                <strong className="text-foreground">{selectedIds.length}</strong>건 선택됨
+                총 <strong className="font-medium text-foreground">{sortedData.length}</strong>건 중{" "}
+                <strong className="font-medium text-foreground">{selectedIds.length}</strong>건 선택됨
               </span>
             ) : (
               <span>
-                총 <strong className="text-foreground">{sortedData.length}</strong>건
+                총 <strong className="font-medium text-foreground">{sortedData.length}</strong>건
               </span>
             )}
           </div>
 
           {paginated && (
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px]">
+            <div className="flex items-center gap-xs">
+              <span className="font-mono text-xs">
                 {safePage} / {totalPages} 페이지
               </span>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2xs">
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-7 px-2"
                 >
-                  <ChevronLeftIcon className="size-3.5" />
+                  <ChevronLeftIcon size={14} />
                   이전
                 </Button>
                 <Button
@@ -402,10 +424,9 @@ export function DataTable<T extends Record<string, unknown>>({
                   size="sm"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="h-7 px-2"
                 >
                   다음
-                  <ChevronRightIcon className="size-3.5" />
+                  <ChevronRightIcon size={14} />
                 </Button>
               </div>
             </div>

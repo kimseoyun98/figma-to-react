@@ -163,6 +163,7 @@ export type {
   TableHeadProps,
   TableCellProps,
   TableSortDirection,
+  TableCellVisualState,
 } from "./table";
 export { DataTable } from "./data-table";
 export type { DataTableProps, DataTableColumn } from "./data-table";
@@ -172,6 +173,7 @@ export {
   CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandGroupLabel,
   CommandItem,
   CommandSeparator,
   CommandShortcut,
@@ -181,7 +183,10 @@ export type {
   CommandProps,
   CommandInputProps,
   CommandGroupProps,
+  CommandGroupLabelProps,
+  CommandGroupLabelSize,
   CommandItemProps,
+  CommandItemVisualState,
   CommandDialogProps,
 } from "./command";
 export {
@@ -207,6 +212,7 @@ export type {
   ContextMenuCheckboxItemProps,
   ContextMenuRadioGroupProps,
   ContextMenuRadioItemProps,
+  ContextMenuSubProps,
   ContextMenuSubTriggerProps,
   ContextMenuLabelProps,
 } from "./context-menu";
