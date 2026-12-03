@@ -144,6 +144,7 @@ export {
   SidebarGroupLabel,
   SidebarGroupAction,
   SidebarGroupContent,
+  SidebarMiniButton,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -159,7 +160,9 @@ export type {
   SidebarProviderProps,
   SidebarTriggerProps,
   SidebarGroupLabelProps,
+  SidebarMiniButtonProps,
   SidebarMenuButtonProps,
+  SidebarMenuBadgeProps,
   SidebarMenuSubButtonProps,
 } from "./sidebar";
 export {
