@@ -1,27 +1,33 @@
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "./icons";
 
 /**
- * Pagination — P.V UI Kit Pagination (Node 1953:17986, Page 1953:9022).
+ * Pagination — P.V UI Kit Pagination 컴포넌트 (Page `1953:9022`, Node `1962:14050`).
  *
- * P.V UI Kit 스펙:
- * - 36×36px 셀 (rounded-radius-md), gap-1.5
- * - 활성 셀: bg-primary + text-primary-foreground (고대비 가독성 확보)
- * - 비활성 셀: hover:bg-secondary + text-foreground, active:scale-95
- * - ChevronLeftIcon, ChevronRightIcon Lucide 아이콘 연동
- * - WAI-ARIA nav, aria-label, aria-current="page" 완전 지원
+ * Figma 스펙:
+ * - `Pagination` (`1962:14050`): 가로 플렉스, `gap-xs` (8px), Prev/Next 고스트 버튼(`36×28` / `h-2xl`, `rounded-radius` 10px)
+ * - `Pagination Number Button` (`1953:17986`): `h-2xl min-w-2xl` (32×32px), `px-2.5`, `rounded-radius` (10px), `text-sm font-medium leading-5` (14/20px w500)
+ *   - `Active: On` (`1953:17987`): `border border-border bg-background text-foreground` (`1px #e5e5e5`, `#ffffff`)
+ *   - `Active: Off` (`1953:17989`): 테두리 없는 투명 고스트(`hover:bg-muted`)
+ * - `Pagination Ellipsis` (`1957:49237`): `size-2xl` (32×32px), `rounded-radius` (10px), `MoreHorizontalIcon` (16×16)
+ *
+ * ### 상태 진리표 (Pagination Number Button Truth Table)
+ * | Active | Border          | Background      | Text              |
+ * |--------|-----------------|-----------------|-------------------|
+ * | `true` | `border-border` | `bg-background` | `text-foreground` |
+ * | `false`| transparent     | transparent (`hover:bg-muted`) | `text-foreground` |
  */
 const paginationItemVariants = cva(
-  "inline-flex size-9 shrink-0 select-none items-center justify-center rounded-radius-md text-sm font-medium transition-all outline-none " +
-    "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1 focus-visible:ring-offset-background " +
+  "inline-flex h-2xl min-w-2xl shrink-0 cursor-pointer select-none items-center justify-center rounded-radius px-2.5 text-sm font-medium leading-5 text-foreground outline-none transition-colors duration-150 " +
+    "focus-visible:ring-2 focus-visible:ring-ring " +
     "disabled:pointer-events-none disabled:opacity-40",
   {
     variants: {
       active: {
-        true: "bg-primary text-primary-foreground font-semibold shadow-xs",
-        false: "border border-border bg-card text-foreground hover:bg-secondary active:scale-95",
+        true: "border border-border bg-background text-foreground",
+        false: "border border-transparent bg-transparent text-foreground hover:bg-muted",
       },
     },
     defaultVariants: { active: false },
@@ -56,6 +62,49 @@ export function getPaginationItems(
   return items;
 }
 
+export interface PaginationButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  active?: boolean;
+}
+
+/** 단일 페이지 번호 버튼 (Figma `Pagination Number Button` `1953:17986`) */
+const PaginationButton = React.forwardRef<HTMLButtonElement, PaginationButtonProps>(
+  ({ className, active = false, ...props }, ref) => (
+    <button
+      ref={ref}
+      type="button"
+      aria-current={active ? "page" : undefined}
+      data-slot="pagination-button"
+      data-active={active}
+      data-node-id="1953:17986"
+      className={cn(paginationItemVariants({ active }), className)}
+      {...props}
+    />
+  )
+);
+PaginationButton.displayName = "PaginationButton";
+
+/** 생략 기호 (Figma `Pagination Ellipsis` `1957:49237`) */
+const PaginationEllipsis = React.forwardRef<
+  HTMLSpanElement,
+  React.HTMLAttributes<HTMLSpanElement>
+>(({ className, ...props }, ref) => (
+  <span
+    ref={ref}
+    aria-hidden="true"
+    data-slot="pagination-ellipsis"
+    data-node-id="1957:49237"
+    className={cn(
+      "inline-flex size-2xl shrink-0 select-none items-center justify-center rounded-radius text-foreground",
+      className
+    )}
+    {...props}
+  >
+    <MoreHorizontalIcon size={16} />
+  </span>
+));
+PaginationEllipsis.displayName = "PaginationEllipsis";
+
 export interface PaginationProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
   pageCount: number;
@@ -64,6 +113,8 @@ export interface PaginationProps
   onPageChange?: (page: number) => void;
   siblingCount?: number;
   boundaryCount?: number;
+  /** 이전/다음 화살표 버튼 표시 여부 (기본 true) */
+  showControls?: boolean;
 }
 
 const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
@@ -75,6 +126,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
       onPageChange,
       siblingCount = 1,
       boundaryCount = 1,
+      showControls = true,
       className,
       ...props
     },
@@ -96,56 +148,63 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
       <nav
         ref={ref}
         aria-label="페이지네이션"
-        data-node-id="1953:17986"
-        className={cn("flex items-center justify-center gap-1.5", className)}
+        data-slot="pagination"
+        data-node-id="1962:14050"
+        className={cn("inline-flex items-center gap-xs", className)}
         {...props}
       >
-        <button
-          type="button"
-          aria-label="이전 페이지"
-          disabled={current <= 1}
-          onClick={() => go(current - 1)}
-          className={cn(paginationItemVariants({ active: false }), "p-0")}
-        >
-          <ChevronLeftIcon className="size-4" />
-        </button>
-
-        {items.map((item, i) =>
-          item === "ellipsis" ? (
-            <span
-              key={`e-${i}`}
-              aria-hidden
-              className="inline-flex size-9 items-center justify-center text-muted-foreground select-none"
-            >
-              …
-            </span>
-          ) : (
-            <button
-              key={item}
-              type="button"
-              aria-current={item === current ? "page" : undefined}
-              aria-label={`${item} 페이지`}
-              onClick={() => go(item)}
-              className={paginationItemVariants({ active: item === current })}
-            >
-              {item}
-            </button>
-          )
+        {showControls && (
+          <button
+            type="button"
+            aria-label="이전 페이지"
+            disabled={current <= 1}
+            onClick={() => go(current - 1)}
+            data-slot="pagination-previous"
+            className={cn(
+              "inline-flex h-7 w-9 shrink-0 cursor-pointer items-center justify-center rounded-radius bg-transparent text-foreground outline-none transition-colors duration-150",
+              "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            )}
+          >
+            <ChevronLeftIcon size={16} />
+          </button>
         )}
 
-        <button
-          type="button"
-          aria-label="다음 페이지"
-          disabled={current >= pageCount}
-          onClick={() => go(current + 1)}
-          className={cn(paginationItemVariants({ active: false }), "p-0")}
-        >
-          <ChevronRightIcon className="size-4" />
-        </button>
+        <div className="flex items-center gap-xs">
+          {items.map((item, i) =>
+            item === "ellipsis" ? (
+              <PaginationEllipsis key={`e-${i}`} />
+            ) : (
+              <PaginationButton
+                key={item}
+                active={item === current}
+                aria-label={`${item} 페이지`}
+                onClick={() => go(item)}
+              >
+                {item}
+              </PaginationButton>
+            )
+          )}
+        </div>
+
+        {showControls && (
+          <button
+            type="button"
+            aria-label="다음 페이지"
+            disabled={current >= pageCount}
+            onClick={() => go(current + 1)}
+            data-slot="pagination-next"
+            className={cn(
+              "inline-flex h-7 w-9 shrink-0 cursor-pointer items-center justify-center rounded-radius bg-transparent text-foreground outline-none transition-colors duration-150",
+              "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            )}
+          >
+            <ChevronRightIcon size={16} />
+          </button>
+        )}
       </nav>
     );
   }
 );
 Pagination.displayName = "Pagination";
 
-export { Pagination, paginationItemVariants };
+export { Pagination, PaginationButton, PaginationEllipsis, paginationItemVariants };
