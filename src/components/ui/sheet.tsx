@@ -11,14 +11,16 @@ import {
 import { CloseIcon } from "./icons";
 
 /**
- * Sheet — P.V UI Kit Sheet (Node 1953:14738, Page 1953:9029).
+ * Sheet — P.V UI Kit Sheet (Node `1953:14738`, Page `1953:9029`).
  *
- * P.V UI Kit 스펙:
- * - 화면 가장자리 슬라이드 패널 (Drawer/Sheet)
- * - 4개 방향: Right (기본 342px) / Left / Top / Bottom
- * - Scrollable / Non-scrollable 내부 본문 영역 지원
- * - SEED Design 200ms cubic-bezier(0.2, 0, 0, 1) 슬라이드 모션 & 딤드 블러 백드롭
- * - WAI-ARIA role="dialog", 포커스 트랩 및 ESC 닫기 완전 지원
+ * Figma 스펙:
+ * - 너비: 기본 `342px` (`max-w-[342px]`), 배경 `bg-background` (`#ffffff`), 그림자 `shadow-lg` (`0 10px 15px -3px / 0 4px 6px -4px`)
+ * - `Scrollable=True` (`1953:14739`):
+ *   - `.Dialog Header` (`1953:14740`): `p-md` (16px), 우측 상단 닫기 `Lucide / x` (`16×16`, `size-md`)
+ *   - `Slot` (`1953:14741`): `flex-1 overflow-y-auto p-xs` 스크롤 본문
+ *   - `.Dialog Footer` (`1953:14743`): `p-md` (16px), `gap-xs` (8px), `bg-muted` (`#f5f5f5`), `border-t border-border` (`#e5e5e5`)
+ * - `Scrollable=False` (`1953:14744`): 헤더/푸터 구분 없는 단순 컨테이너 (`gap-xl`, `overflow-hidden`)
+ * - 4방향 (`right` | `left` | `top` | `bottom`) + `inset` 플로팅 옵션 + 포커스 트랩 / ESC 닫기
  */
 interface SheetCtx {
   open: boolean;
@@ -45,23 +47,49 @@ export interface SheetProps {
 function Sheet({ open, defaultOpen = false, onOpenChange, children }: SheetProps) {
   const [value, setValue] = useControllableOpen(open, defaultOpen, onOpenChange);
   const a11y = useA11yIds();
-  return <Ctx.Provider value={{ open: value, setOpen: setValue, ...a11y }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ open: value, setOpen: setValue, ...a11y }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
-const SheetTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ onClick, ...props }, ref) => {
-    const { setOpen } = useSheet();
-    return <button ref={ref} type="button" onClick={(e) => { setOpen(true); onClick?.(e); }} {...props} />;
-  }
-);
+const SheetTrigger = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ onClick, ...props }, ref) => {
+  const { setOpen } = useSheet();
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={(e) => {
+        setOpen(true);
+        onClick?.(e);
+      }}
+      {...props}
+    />
+  );
+});
 SheetTrigger.displayName = "SheetTrigger";
 
-const SheetClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ onClick, ...props }, ref) => {
-    const { setOpen } = useSheet();
-    return <button ref={ref} type="button" onClick={(e) => { setOpen(false); onClick?.(e); }} {...props} />;
-  }
-);
+const SheetClose = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ onClick, ...props }, ref) => {
+  const { setOpen } = useSheet();
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={(e) => {
+        setOpen(false);
+        onClick?.(e);
+      }}
+      {...props}
+    />
+  );
+});
 SheetClose.displayName = "SheetClose";
 
 type Side = "left" | "right" | "top" | "bottom";
@@ -72,20 +100,33 @@ const flush: Record<Side, string> = {
   bottom: "inset-x-0 bottom-0 w-full max-h-[80vh] border-t border-border",
 };
 const insetPos: Record<Side, string> = {
-  right: "inset-y-4 right-4 w-full max-w-[342px] rounded-radius border border-border shadow-2xl",
-  left: "inset-y-4 left-4 w-full max-w-[342px] rounded-radius border border-border shadow-2xl",
-  top: "inset-x-4 top-4 max-h-[80vh] rounded-radius border border-border shadow-2xl",
-  bottom: "inset-x-4 bottom-4 max-h-[80vh] rounded-radius border border-border shadow-2xl",
+  right: "inset-y-md right-md w-full max-w-[342px] rounded-radius border border-border",
+  left: "inset-y-md left-md w-full max-w-[342px] rounded-radius border border-border",
+  top: "inset-x-md top-md max-h-[80vh] rounded-radius border border-border",
+  bottom: "inset-x-md bottom-md max-h-[80vh] rounded-radius border border-border",
 };
 
 export interface SheetContentProps extends React.HTMLAttributes<HTMLDivElement> {
   side?: Side;
   /** 여백 있는 플로팅 패널 */
   inset?: boolean;
+  /** 본문 스크롤 레이아웃 (Figma `Scrollable: True / False`) */
+  scrollable?: boolean;
   showClose?: boolean;
 }
 const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
-  ({ className, side = "right", inset = false, showClose = true, children, ...props }, ref) => {
+  (
+    {
+      className,
+      side = "right",
+      inset = false,
+      scrollable = true,
+      showClose = true,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const { open, setOpen, labelProps } = useSheet();
     const panelRef = React.useRef<HTMLDivElement | null>(null);
     const mergeRef = React.useCallback(
@@ -102,19 +143,24 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
     return (
       <Portal>
         <div
-          className="fixed inset-0 z-50 flex bg-backdrop/50 backdrop-blur-sm transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+          data-slot="sheet-overlay"
+          className="fixed inset-0 z-50 flex bg-backdrop/50 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
           onClick={() => setOpen(false)}
         >
           <div
             ref={mergeRef}
             role="dialog"
-            aria-modal
+            aria-modal="true"
             tabIndex={-1}
-            data-node-id="1953:14738"
+            data-slot="sheet-content"
+            data-side={side}
+            data-scrollable={scrollable ? "true" : "false"}
+            data-node-id={scrollable ? "1953:14739" : "1953:14744"}
             {...labelProps}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "fixed flex flex-col overflow-auto bg-card shadow-2xl outline-none",
+              "fixed flex flex-col bg-background text-foreground shadow-lg outline-none",
+              scrollable ? "overflow-hidden" : "overflow-auto gap-xl",
               "transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
               inset ? insetPos[side] : flush[side],
               className
@@ -125,10 +171,11 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
               <button
                 type="button"
                 aria-label="닫기"
+                data-slot="sheet-close"
                 onClick={() => setOpen(false)}
-                className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-all hover:bg-secondary hover:text-foreground active:scale-90"
+                className="absolute right-md top-md z-10 inline-flex size-xl items-center justify-center rounded-radius-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <CloseIcon className="size-4" />
+                <CloseIcon className="size-md" />
               </button>
             )}
             {children}
@@ -140,27 +187,86 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
 );
 SheetContent.displayName = "SheetContent";
 
-const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-1 p-6 pb-4", className)} {...props} />
+const SheetHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="sheet-header"
+      data-node-id="1953:14740"
+      className={cn("flex shrink-0 flex-col gap-2xs p-md pr-3xl", className)}
+      {...props}
+    />
+  )
 );
+SheetHeader.displayName = "SheetHeader";
+
+const SheetBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="sheet-body"
+      data-node-id="1953:14741"
+      className={cn("flex-1 overflow-y-auto px-md py-xs", className)}
+      {...props}
+    />
+  )
+);
+SheetBody.displayName = "SheetBody";
+
 const SheetTitle = ({ className, id, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
   const { titleId, setHasTitle } = useSheet();
   useRegisterPresence(setHasTitle);
   return (
     <h2
       id={id ?? titleId}
-      className={cn("text-lg font-semibold leading-6 text-foreground", className)}
+      data-slot="sheet-title"
+      className={cn("text-base font-semibold leading-6 text-foreground", className)}
       {...props}
     />
   );
 };
-const SheetDescription = ({ className, id, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => {
+
+const SheetDescription = ({
+  className,
+  id,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement>) => {
   const { descId, setHasDesc } = useSheet();
   useRegisterPresence(setHasDesc);
-  return <p id={id ?? descId} className={cn("text-xs leading-normal text-muted-foreground", className)} {...props} />;
+  return (
+    <p
+      id={id ?? descId}
+      data-slot="sheet-description"
+      className={cn("text-sm leading-5 text-muted-foreground", className)}
+      {...props}
+    />
+  );
 };
-const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("mt-auto flex items-center justify-end gap-2.5 border-t border-border bg-secondary/30 px-6 py-4", className)} {...props} />
-);
 
-export { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose };
+const SheetFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      data-slot="sheet-footer"
+      data-node-id="1953:14743"
+      className={cn(
+        "mt-auto flex shrink-0 items-center justify-end gap-xs border-t border-border bg-muted p-md",
+        className
+      )}
+      {...props}
+    />
+  )
+);
+SheetFooter.displayName = "SheetFooter";
+
+export {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetBody,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+  SheetClose,
+};
