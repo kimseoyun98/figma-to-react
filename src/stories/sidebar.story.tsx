@@ -221,10 +221,10 @@ function InteractiveSidebarDemo() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-sm font-medium leading-5 text-foreground">
-                  김서윤
+                  김서연
                 </span>
                 <span className="truncate text-xs leading-4 text-muted-foreground">
-                  seoyun@payverse.io
+                  seoyeon@payverse.io
                 </span>
               </div>
               <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
