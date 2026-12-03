@@ -3,19 +3,22 @@ import { cn } from "../../lib/utils";
 import { CloseIcon, SearchIcon } from "./icons";
 
 /**
- * Command — P.V UI Kit Command 컴포넌트 (Page 1999:14964, Node 1999:15000)
+ * Command — P.V UI Kit Command 컴포넌트 (Page `1999:14964`)
  *
- * 구성:
- * - Command: 루트 팔레트 컨테이너 (rounded-radius-xl, border, bg-popover, p-1, shadow-md)
- *   - 실시간 검색어 필터링 및 키보드 화살표(↑/↓)/Enter 네비게이션 내장
- * - CommandInput: 상단 검색 입력창 (SearchIcon, clear 버튼, rounded-lg)
- * - CommandList: 스크롤 가능한 결과 목록 영역
- * - CommandEmpty: 검색 결과 없음 안내
- * - CommandGroup: 그룹 헤더 및 항목 래퍼 (필터링 후 자식 항목 없으면 자동 숨김 가능)
- * - CommandItem: 실행 가능한 명령 항목 (아이콘, 라벨, 단축키, SEED 150ms 모션)
- * - CommandSeparator: 그룹 구분선
- * - CommandShortcut: 우측 정렬 키보드 단축키
- * - CommandDialog: ⌘K / Ctrl+K 모달형 커맨드 팔레트
+ * - Component Nodes:
+ *   - `Command` (`1999:15000`): `rounded-radius-xl` (14px), `border-border`, `bg-popover`, `p-2xs` (4px), `shadow-md`
+ *   - `.Command Search Input` (`1999:15018`): `h-7` (28px), `rounded-radius-md` (8px), `px-2.5 py-2xs`, `gap-1.5`, `bg-foreground/[0.05]`, `border-border`, `text-sm` (14/20 w400)
+ *   - `Command Group` (`1999:15022`): `p-2xs` (4px)
+ *   - `Command Group Label` (`1999:15041`): `Type` (`small` 32px 12/16 w500 | `regular` 36px 14/20 w500) × `Indented?` (`false` | `true` `pl-3xl` 40px)
+ *   - `Command Item` (`1999:15083`): `min-h-9` (36px), `p-xs` (8px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm` (14/20 w400), 선택적 `description` (Line 2: `text-xs` 12/16 w400), `icon` (16×16), `CommandShortcut` (`text-sm` 14/20 w400 `text-muted-foreground`)
+ *
+ * ### 상태 진리표 (Command Item Truth Table — `1999:15083`)
+ * | State    | Background            | Text / Icon        | Opacity |
+ * |----------|-----------------------|--------------------|---------|
+ * | Default  | transparent           | `text-foreground`  | 1       |
+ * | Hover    | `bg-muted` (#f5f5f5)  | `text-foreground`  | 1       |
+ * | Active   | `bg-foreground/[0.08]`| `text-foreground`  | 1       |
+ * | Disabled | transparent           | `text-foreground`  | 0.5     |
  */
 
 interface CommandContextValue {
@@ -149,25 +152,36 @@ export const Command = React.forwardRef<HTMLDivElement, CommandProps>(
       onKeyDown?.(e);
     };
 
+    const contextValue = React.useMemo<CommandContextValue>(
+      () => ({
+        search,
+        setSearch,
+        selectedValue,
+        setSelectedValue,
+        registerItem,
+        unregisterItem,
+        matchesSearch,
+        filteredCount,
+      }),
+      [
+        search,
+        setSearch,
+        selectedValue,
+        registerItem,
+        unregisterItem,
+        matchesSearch,
+        filteredCount,
+      ]
+    );
+
     return (
-      <CommandContext.Provider
-        value={{
-          search,
-          setSearch,
-          selectedValue,
-          setSelectedValue,
-          registerItem,
-          unregisterItem,
-          matchesSearch,
-          filteredCount,
-        }}
-      >
+      <CommandContext.Provider value={contextValue}>
         <div
           ref={containerRef}
           data-node-id="1999:15000"
           onKeyDown={handleKeyDown}
           className={cn(
-            "flex w-full flex-col overflow-hidden rounded-radius-xl border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "flex w-full flex-col overflow-hidden rounded-radius-xl border border-border bg-popover p-2xs text-popover-foreground shadow-md",
             className
           )}
           {...props}
@@ -188,7 +202,16 @@ export interface CommandInputProps
 }
 
 export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps>(
-  ({ className, value, onValueChange, placeholder = "명령어 또는 메뉴 검색...", ...props }, ref) => {
+  (
+    {
+      className,
+      value,
+      onValueChange,
+      placeholder = "Type a command or search...",
+      ...props
+    },
+    ref
+  ) => {
     const ctx = useCommandContext();
     const currentValue = value !== undefined ? value : ctx.search;
 
@@ -199,12 +222,11 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
     };
 
     return (
-      <div
-        data-node-id="1999:15018"
-        className="p-1 pb-0"
-      >
-        <div className="flex h-8 items-center gap-2 rounded-lg border border-input bg-background px-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-          <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      <div data-node-id="1999:15018" className="p-2xs pb-0">
+        <div className="flex h-7 items-center gap-1.5 rounded-radius-md border border-border bg-foreground/[0.05] px-2.5 transition-colors focus-within:border-foreground focus-within:bg-background focus-within:ring-[3px] focus-within:ring-ring">
+          <span className="flex size-lg shrink-0 items-center justify-center p-3xs text-muted-foreground">
+            <SearchIcon size={16} />
+          </span>
           <input
             ref={ref}
             type="text"
@@ -214,7 +236,7 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
             onChange={handleChange}
             placeholder={placeholder}
             className={cn(
-              "flex h-full w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-full w-full bg-transparent text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
               className
             )}
             {...props}
@@ -227,9 +249,9 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
                 onValueChange?.("");
               }}
               aria-label="검색어 지우기"
-              className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex size-lg shrink-0 items-center justify-center rounded-radius-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <CloseIcon className="size-3" />
+              <CloseIcon size={12} />
             </button>
           )}
         </div>
@@ -247,10 +269,7 @@ export const CommandList = React.forwardRef<
   <div
     ref={ref}
     role="listbox"
-    className={cn(
-      "max-h-[300px] overflow-y-auto overflow-x-hidden py-1",
-      className
-    )}
+    className={cn("max-h-[340px] overflow-y-auto overflow-x-hidden", className)}
     {...props}
   />
 ));
@@ -267,10 +286,7 @@ export const CommandEmpty = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn(
-        "py-8 text-center text-xs text-muted-foreground",
-        className
-      )}
+      className={cn("py-xl text-center text-sm text-muted-foreground", className)}
       {...props}
     >
       {children}
@@ -279,30 +295,72 @@ export const CommandEmpty = React.forwardRef<
 });
 CommandEmpty.displayName = "CommandEmpty";
 
+// ================= CommandGroupLabel =================
+export type CommandGroupLabelSize = "small" | "regular";
+
+export interface CommandGroupLabelProps
+  extends React.HTMLAttributes<HTMLDivElement> {
+  /** Figma Command Group Label Type (`small`: 32px 12/16 w500 | `regular`: 36px 14/20 w500) */
+  size?: CommandGroupLabelSize;
+  /** Figma Indented? (`pl-3xl` 40px) */
+  indented?: boolean;
+}
+
+export const CommandGroupLabel = React.forwardRef<
+  HTMLDivElement,
+  CommandGroupLabelProps
+>(({ className, size = "small", indented = false, ...props }, ref) => (
+  <div
+    ref={ref}
+    data-node-id="1999:15041"
+    className={cn(
+      "flex select-none items-center font-medium text-muted-foreground",
+      size === "regular"
+        ? "h-9 gap-sm px-sm text-sm"
+        : "h-2xl gap-xs px-xs text-xs",
+      indented && "pl-3xl",
+      className
+    )}
+    {...props}
+  />
+));
+CommandGroupLabel.displayName = "CommandGroupLabel";
+
 // ================= CommandGroup =================
 export interface CommandGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   heading?: React.ReactNode;
+  /** 그룹 라벨 크기 (`small` | `regular`) */
+  headingSize?: CommandGroupLabelSize;
+  /** 그룹 라벨 들여쓰기 여부 */
+  indented?: boolean;
 }
 
 export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
-  ({ className, heading, children, ...props }, ref) => {
+  (
+    {
+      className,
+      heading,
+      headingSize = "small",
+      indented = false,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     return (
       <div
         ref={ref}
         role="group"
         data-node-id="1999:15022"
-        className={cn("overflow-hidden p-1 text-foreground", className)}
+        className={cn("overflow-hidden p-2xs text-foreground", className)}
         {...props}
       >
         {heading && (
-          <div
-            data-node-id="1999:15041"
-            className="flex h-7 items-center px-2 text-xs font-medium text-muted-foreground select-none"
-          >
+          <CommandGroupLabel size={headingSize} indented={indented}>
             {heading}
-          </div>
+          </CommandGroupLabel>
         )}
-        <div className="flex flex-col gap-0.5">{children}</div>
+        <div className="flex flex-col">{children}</div>
       </div>
     );
   }
@@ -310,14 +368,22 @@ export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
 CommandGroup.displayName = "CommandGroup";
 
 // ================= CommandItem =================
+export type CommandItemVisualState = "default" | "hover" | "active" | "disabled";
+
 export interface CommandItemProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onSelect"> {
   /** 검색/식별용 고유 값 */
   value: string;
   /** 추가 검색 키워드 */
   keywords?: string;
-  /** 좌측 아이콘 */
+  /** 좌측 아이콘 (16×16) */
   icon?: React.ReactNode;
+  /** 2번째 줄 보조 설명 (Figma Show line 2) */
+  description?: React.ReactNode;
+  /** 우측 보조 텍스트/단축키 (Figma Show right decoration — 2줄 항목과 함께 사용 시 자동 우측 정렬) */
+  shortcut?: React.ReactNode;
+  /** 시각 상태 프리뷰 강제 지정 (Figma State: Default / Hover / Active / Disabled) */
+  state?: CommandItemVisualState;
   /** 항목 선택 시 콜백 */
   onSelect?: (value: string) => void;
 }
@@ -329,6 +395,9 @@ export const CommandItem = React.forwardRef<HTMLButtonElement, CommandItemProps>
       value,
       keywords,
       icon,
+      description,
+      shortcut,
+      state,
       disabled,
       onSelect,
       onClick,
@@ -338,51 +407,81 @@ export const CommandItem = React.forwardRef<HTMLButtonElement, CommandItemProps>
     },
     ref
   ) => {
-    const ctx = useCommandContext();
+    const ctx = React.useContext(CommandContext);
+    const registerItem = ctx?.registerItem;
+    const unregisterItem = ctx?.unregisterItem;
 
     React.useEffect(() => {
-      ctx.registerItem(value, keywords ?? "");
-      return () => ctx.unregisterItem(value);
-    }, [ctx, value, keywords]);
+      if (!registerItem || !unregisterItem) return;
+      registerItem(value, keywords ?? "");
+      return () => unregisterItem(value);
+    }, [registerItem, unregisterItem, value, keywords]);
 
-    if (!ctx.matchesSearch(value, keywords)) return null;
+    if (ctx && !ctx.matchesSearch(value, keywords)) return null;
 
-    const isSelected = ctx.selectedValue === value;
+    const isDisabled = Boolean(disabled || state === "disabled");
+    const isSelected = ctx?.selectedValue === value;
 
     return (
       <button
         ref={ref}
         type="button"
         role="option"
-        aria-selected={isSelected}
-        disabled={disabled}
+        aria-selected={isSelected || state === "active"}
+        disabled={isDisabled}
         data-command-item=""
         data-value={value}
         data-selected={isSelected ? "true" : undefined}
+        data-state={state ?? (isSelected ? "hover" : "default")}
         data-node-id="1999:15083"
         className={cn(
-          "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm font-normal text-foreground outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
-          "hover:bg-secondary focus-visible:bg-secondary data-[selected=true]:bg-secondary",
-          disabled && "pointer-events-none opacity-50",
+          "relative flex min-h-9 w-full cursor-pointer select-none items-start gap-xs rounded-radius-md p-xs text-left text-sm font-normal text-foreground outline-none transition-colors duration-150",
+          "hover:bg-muted focus-visible:bg-muted active:bg-foreground/[0.08] data-[selected=true]:bg-muted",
+          state === "hover" && "bg-muted",
+          state === "active" && "bg-foreground/[0.08]",
+          isDisabled && "pointer-events-none opacity-50",
           className
         )}
         onMouseEnter={(e) => {
-          ctx.setSelectedValue(value);
+          ctx?.setSelectedValue(value);
           onMouseEnter?.(e);
         }}
         onClick={(e) => {
-          if (disabled) return;
+          if (isDisabled) return;
           onSelect?.(value);
           onClick?.(e);
         }}
         {...props}
       >
         {icon && (
-          <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+          <span className="inline-flex size-4 shrink-0 items-center justify-center pt-3xs text-foreground">
             {icon}
           </span>
         )}
-        <span className="flex min-w-0 flex-1 items-center gap-2">{children}</span>
+        <span className="flex min-w-0 flex-1 items-start gap-xs">
+          {description != null ? (
+            <>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-sm font-normal text-foreground">
+                  {children}
+                </span>
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {description}
+                </span>
+              </span>
+              {shortcut != null && (
+                <CommandShortcut>{shortcut}</CommandShortcut>
+              )}
+            </>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center gap-xs">
+              {children}
+              {shortcut != null && (
+                <CommandShortcut>{shortcut}</CommandShortcut>
+              )}
+            </span>
+          )}
+        </span>
       </button>
     );
   }
@@ -397,7 +496,7 @@ export const CommandSeparator = React.forwardRef<
   <div
     ref={ref}
     role="separator"
-    className={cn("-mx-1 my-1 h-px bg-border", className)}
+    className={cn("-mx-2xs h-px bg-border", className)}
     {...props}
   />
 ));
@@ -411,7 +510,7 @@ export const CommandShortcut = React.forwardRef<
   <span
     ref={ref}
     className={cn(
-      "ml-auto shrink-0 font-mono text-[11px] tracking-widest text-muted-foreground",
+      "ml-auto shrink-0 text-sm font-normal text-muted-foreground",
       className
     )}
     {...props}
@@ -446,11 +545,12 @@ export function CommandDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-backdrop/40 pt-[12vh] backdrop-blur-[1px] animate-in fade-in-0"
+      data-node-id="1999:15136"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-backdrop/50 pt-[12vh] animate-in fade-in-0"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-lg px-4 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-[480px] px-md animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <Command className="shadow-overlay">{children}</Command>
