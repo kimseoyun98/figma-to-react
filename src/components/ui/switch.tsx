@@ -3,32 +3,35 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
 /**
- * Switch — P.V UI Kit Switch (Node 1953:13000, Page 1953:9035).
- * 
- * SEED Design 인터랙션:
- * - 200ms cubic-bezier(0.2, 0, 0, 1) 스프링 트랜지션
- * - 액티브 햅틱 피드백 (active:scale-[0.96])
- * - P.V UI Kit 2종 규격: Default (32×18, thumb 14px) / Small (24×14, thumb 10px) 및 확장 Large (44×24, thumb 20px)
- * - label / description 슬롯 및 완전한 접근성 (role="switch", aria-checked)
+ * Switch — P.V UI Kit Switch (Node 1953:13000), Switch Group (1953:13088),
+ * Rich Switch Container (1953:13164), Page 1953:9035.
+ *
+ * P.V UI Kit 1:1 스펙:
+ * - Default: 트랙 32×18px, 패딩 1px, 썸 16×16px (flat #ffffff, checked 이동 14px)
+ * - Small:   트랙 24×14px, 패딩 1px, 썸 12×12px (flat #ffffff, checked 이동 10px)
+ * - Unchecked bg: bg-foreground/20, Checked bg: bg-primary
+ * - Focus ring: ring-2 ring-ring (#d4d4d4), Disabled: opacity-30 (단독) / opacity-50 (그룹)
+ * - Switch Group: min-h-xl(24px), gap-xs(8px), layout inline/block, weight medium/normal
+ * - Rich Switch Container: p-sm(12px), gap-sm(12px), rounded-radius(10px),
+ *   checked border-primary/30 bg-primary/[0.05], flipped & children 슬롯 지원
  */
 const switchVariants = cva(
-  "group relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-[2px] outline-none " +
+  "group relative inline-flex shrink-0 cursor-pointer items-center rounded-radius-full p-px outline-none " +
     "transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] " +
-    "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
-    "disabled:cursor-not-allowed disabled:opacity-50 " +
-    "active:scale-[0.96]",
+    "focus-visible:ring-2 focus-visible:ring-ring " +
+    "disabled:cursor-not-allowed",
   {
     variants: {
       size: {
-        sm: "h-[14px] w-6",
-        small: "h-[14px] w-6",
-        md: "h-[18px] w-8",
-        default: "h-[18px] w-8",
-        lg: "h-6 w-11",
+        sm: "h-[14px] w-xl",
+        small: "h-[14px] w-xl",
+        md: "h-[18px] w-2xl",
+        default: "h-[18px] w-2xl",
+        lg: "h-xl w-[44px] p-3xs",
       },
       checked: {
         true: "bg-primary text-primary-foreground",
-        false: "bg-border",
+        false: "bg-foreground/20 dark:bg-foreground/25",
       },
     },
     defaultVariants: {
@@ -39,16 +42,16 @@ const switchVariants = cva(
 );
 
 const thumbVariants = cva(
-  "pointer-events-none block rounded-full bg-primary-foreground shadow-sm " +
+  "pointer-events-none block rounded-radius-full bg-primary-foreground " +
     "transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] will-change-transform",
   {
     variants: {
       size: {
-        sm: "size-[10px] data-[state=checked]:translate-x-[10px] data-[state=unchecked]:translate-x-0",
-        small: "size-[10px] data-[state=checked]:translate-x-[10px] data-[state=unchecked]:translate-x-0",
-        md: "size-[14px] data-[state=checked]:translate-x-[14px] data-[state=unchecked]:translate-x-0",
-        default: "size-[14px] data-[state=checked]:translate-x-[14px] data-[state=unchecked]:translate-x-0",
-        lg: "size-5 data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0",
+        sm: "size-sm data-[state=checked]:translate-x-[10px] data-[state=unchecked]:translate-x-0",
+        small: "size-sm data-[state=checked]:translate-x-[10px] data-[state=unchecked]:translate-x-0",
+        md: "size-md data-[state=checked]:translate-x-[14px] data-[state=unchecked]:translate-x-0",
+        default: "size-md data-[state=checked]:translate-x-[14px] data-[state=unchecked]:translate-x-0",
+        lg: "size-lg data-[state=checked]:translate-x-lg data-[state=unchecked]:translate-x-0",
       },
     },
     defaultVariants: {
@@ -66,10 +69,22 @@ export interface SwitchProps
   defaultChecked?: boolean;
   /** 상태 변경 콜백. */
   onCheckedChange?: (checked: boolean) => void;
-  /** 스위치 라벨 */
+  /** 스위치 라벨 (Switch Group / Rich Switch Container) */
   label?: React.ReactNode;
-  /** 보조 설명 */
+  /** 보조 설명 (Secondary text) */
   description?: React.ReactNode;
+  /** Switch Group 배치 (Inline / Block) */
+  layout?: "inline" | "block";
+  /** 라벨 폰트 굵기 (Medium / Normal) */
+  weight?: "medium" | "normal";
+  /** Rich Switch Container 카드 스타일 (Node 1953:13164) */
+  cardStyle?: boolean;
+  /** 카드 레이아웃 좌우 반전 (스위치 우측 배치) */
+  flipped?: boolean;
+  /** 갤러리/테스트용 강제 시각 상태 */
+  visualState?: "default" | "focus";
+  /** Rich Switch Container 하단 추가 슬롯 */
+  children?: React.ReactNode;
 }
 
 const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
@@ -84,6 +99,12 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       disabled,
       label,
       description,
+      layout = "inline",
+      weight = "medium",
+      cardStyle = false,
+      flipped = false,
+      visualState = "default",
+      children,
       id,
       ...props
     },
@@ -97,6 +118,15 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
     const generatedId = React.useId();
     const switchId = id ?? generatedId;
 
+    const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (disabled) return;
+      if (!isControlled) setInternal((v) => !v);
+      onCheckedChange?.(!isChecked);
+      onClick?.(e);
+    };
+
+    const isStandalone = !label && !description && !cardStyle;
+
     const button = (
       <button
         ref={ref}
@@ -105,34 +135,93 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
         role="switch"
         aria-checked={isChecked}
         disabled={disabled}
+        data-slot="switch"
         data-state={state}
-        className={cn(switchVariants({ size, checked: isChecked }), className)}
-        onClick={(e) => {
-          if (disabled) return;
-          if (!isControlled) setInternal((v) => !v);
-          onCheckedChange?.(!isChecked);
-          onClick?.(e);
-        }}
         data-node-id="1953:13000"
+        className={cn(
+          switchVariants({ size, checked: isChecked }),
+          visualState === "focus" && "ring-2 ring-ring",
+          isStandalone && disabled && "opacity-30",
+          isStandalone && className
+        )}
+        onClick={toggle}
         {...props}
       >
-        <span data-state={state} className={thumbVariants({ size })} />
+        <span data-slot="switch-thumb" data-state={state} className={thumbVariants({ size })} />
       </button>
     );
 
-    if (!label && !description) {
+    if (isStandalone) {
       return button;
     }
 
+    if (cardStyle) {
+      return (
+        <div
+          data-slot="rich-switch-container"
+          data-state={state}
+          data-flipped={flipped ? "true" : "false"}
+          data-node-id="1953:13164"
+          className={cn(
+            "flex items-start gap-sm rounded-radius border p-sm transition-colors duration-150",
+            isChecked
+              ? "border-primary/30 bg-primary/[0.05]"
+              : "border-border bg-background",
+            flipped && "flex-row-reverse justify-between",
+            disabled && "cursor-not-allowed opacity-50",
+            className
+          )}
+        >
+          <span className="inline-flex h-lg shrink-0 items-center pt-[1.5px]">
+            {button}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 select-none">
+            {label && (
+              <label
+                htmlFor={switchId}
+                className={cn(
+                  "text-sm leading-5 text-foreground",
+                  weight === "normal" ? "font-normal" : "font-medium",
+                  disabled ? "cursor-not-allowed" : "cursor-pointer"
+                )}
+              >
+                {label}
+              </label>
+            )}
+            {description && (
+              <p className="text-xs font-normal leading-4 text-muted-foreground">
+                {description}
+              </p>
+            )}
+            {children && <div className="pt-0.5">{children}</div>}
+          </div>
+        </div>
+      );
+    }
+
     return (
-      <div className={cn("inline-flex items-start gap-3", disabled && "cursor-not-allowed opacity-60")}>
-        {button}
-        <div className="flex flex-col gap-0.5 select-none">
+      <div
+        data-slot="switch-group"
+        data-layout={layout}
+        data-node-id="1953:13088"
+        className={cn(
+          "min-h-xl gap-xs",
+          layout === "block" ? "flex w-full" : "inline-flex",
+          description ? "items-start" : "items-center",
+          disabled && "cursor-not-allowed opacity-50",
+          className
+        )}
+      >
+        <span className={cn("inline-flex shrink-0 items-center", description && "mt-[1px]")}>
+          {button}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-2xs select-none">
           {label && (
             <label
               htmlFor={switchId}
               className={cn(
-                "text-sm font-medium leading-5 text-foreground",
+                "text-sm leading-5 text-foreground",
+                weight === "normal" ? "font-normal" : "font-medium",
                 disabled ? "cursor-not-allowed" : "cursor-pointer"
               )}
             >
@@ -140,7 +229,7 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
             </label>
           )}
           {description && (
-            <p className="text-xs text-muted-foreground leading-normal">
+            <p className="text-xs font-normal leading-4 text-muted-foreground">
               {description}
             </p>
           )}
