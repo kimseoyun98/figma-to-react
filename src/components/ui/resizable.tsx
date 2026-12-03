@@ -288,23 +288,25 @@ export const ResizableHandle = React.forwardRef<
       tabIndex={0}
       aria-orientation={direction === "horizontal" ? "vertical" : "horizontal"}
       aria-label="패널 크기 조절 핸들"
+      data-slot="resizable-handle"
       data-node-id="1953:15016"
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group relative flex shrink-0 select-none items-center justify-center bg-border transition-colors hover:bg-primary/40 focus-visible:bg-primary focus-visible:outline-none",
+        "group relative flex shrink-0 select-none items-center justify-center bg-border transition-colors hover:bg-ring focus-visible:bg-primary focus-visible:outline-none",
         direction === "horizontal"
-          ? "w-px cursor-col-resize after:absolute after:inset-y-0 after:left-1/2 after:w-3 after:-translate-x-1/2"
-          : "h-px w-full cursor-row-resize after:absolute after:inset-x-0 after:top-1/2 after:h-3 after:-translate-y-1/2",
+          ? "w-px cursor-col-resize after:absolute after:inset-y-0 after:left-1/2 after:w-sm after:-translate-x-1/2"
+          : "h-px w-full cursor-row-resize after:absolute after:inset-x-0 after:top-1/2 after:h-sm after:-translate-y-1/2",
         className
       )}
       {...props}
     >
       {withHandle && (
         <div
+          data-slot="resizable-handle-pill"
           className={cn(
-            "z-10 rounded-full border border-border bg-card shadow-xs transition-all duration-150 group-hover:border-primary/50 group-hover:bg-secondary",
-            direction === "horizontal" ? "h-6 w-1.5" : "h-1.5 w-6"
+            "z-10 shrink-0 rounded-radius-full bg-border transition-colors duration-150 group-hover:bg-ring group-focus-visible:bg-primary",
+            direction === "horizontal" ? "h-xl w-2xs" : "h-2xs w-xl"
           )}
         />
       )}

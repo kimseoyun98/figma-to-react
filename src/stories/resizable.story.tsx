@@ -16,7 +16,7 @@ function ResizableInteractiveDemo({
   const [sizes, setSizes] = useState<number[]>([35, 65]);
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
+    <div className="flex w-full max-w-2xl flex-col gap-sm">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>핸들을 드래그하거나 포커스 후 화살표 키로 비율을 조절하세요.</span>
         <span className="font-mono text-foreground">
@@ -27,11 +27,13 @@ function ResizableInteractiveDemo({
         key={direction}
         direction={direction}
         onLayout={setSizes}
-        className="h-64 rounded-xl border border-border bg-card shadow-xs"
+        className="h-64 rounded-radius border border-border bg-background"
       >
         <ResizablePanel defaultSize={35} minSize={20} maxSize={70}>
-          <div className="flex h-full flex-col items-center justify-center gap-1 p-4">
-            <span className="text-sm font-semibold text-foreground">패널 A</span>
+          <div className="flex h-full flex-col items-center justify-center gap-2xs p-md">
+            <span className="text-sm font-medium text-foreground">
+              {direction === "horizontal" ? "Sidebar" : "Header"}
+            </span>
             <span className="font-mono text-xs text-muted-foreground">
               {Math.round(sizes[0] ?? 35)}%
             </span>
@@ -39,8 +41,8 @@ function ResizableInteractiveDemo({
         </ResizablePanel>
         <ResizableHandle withHandle={withHandle} />
         <ResizablePanel defaultSize={65} minSize={30} maxSize={80}>
-          <div className="flex h-full flex-col items-center justify-center gap-1 bg-secondary/30 p-4">
-            <span className="text-sm font-semibold text-foreground">패널 B</span>
+          <div className="flex h-full flex-col items-center justify-center gap-2xs p-md">
+            <span className="text-sm font-medium text-foreground">Content</span>
             <span className="font-mono text-xs text-muted-foreground">
               {Math.round(sizes[1] ?? 65)}%
             </span>
@@ -65,12 +67,12 @@ export const resizableStory: Story = {
     {
       type: "boolean",
       name: "withHandle",
-      label: "withHandle",
+      label: "withHandle (4×24 Pill)",
       default: true,
     },
   ],
   render: (args) => (
-    <div className="flex w-full items-center justify-center p-4">
+    <div className="flex w-full items-center justify-center p-md">
       <ResizableInteractiveDemo
         direction={args.direction as "horizontal" | "vertical"}
         withHandle={Boolean(args.withHandle)}
@@ -78,42 +80,86 @@ export const resizableStory: Story = {
     </div>
   ),
   gallery: (
-    <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-semibold text-muted-foreground">
-          중첩 레이아웃 (좌측 사이드바 + 우측 상하 분할)
-        </h4>
+    <div className="flex flex-col gap-xl">
+      {/* 1. Figma Horizontal / Vertical Handle 비교 (1953:15016) */}
+      <div className="grid max-w-3xl grid-cols-1 gap-lg md:grid-cols-2">
+        <div className="flex flex-col gap-xs">
+          <span className="text-xs font-semibold text-muted-foreground">
+            Horizontal (Sidebar / Content)
+          </span>
+          <ResizablePanelGroup
+            direction="horizontal"
+            className="h-[180px] rounded-radius border border-border bg-background"
+          >
+            <ResizablePanel defaultSize={35} minSize={20}>
+              <div className="flex h-full items-center justify-center text-sm font-medium text-foreground">
+                Sidebar
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={65} minSize={30}>
+              <div className="flex h-full items-center justify-center text-sm font-medium text-foreground">
+                Content
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <span className="text-xs font-semibold text-muted-foreground">
+            Vertical (Header / Content)
+          </span>
+          <ResizablePanelGroup
+            direction="vertical"
+            className="h-[180px] rounded-radius border border-border bg-background"
+          >
+            <ResizablePanel defaultSize={35} minSize={20}>
+              <div className="flex h-full items-center justify-center text-sm font-medium text-foreground">
+                Header
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={65} minSize={30}>
+              <div className="flex h-full items-center justify-center text-sm font-medium text-foreground">
+                Content
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+      </div>
+
+      {/* 2. 중첩 레이아웃 */}
+      <div className="flex flex-col gap-xs">
+        <span className="text-xs font-semibold text-muted-foreground">
+          Nested Layout (Sidebar + Two / Three)
+        </span>
         <ResizablePanelGroup
           direction="horizontal"
-          className="h-72 max-w-2xl rounded-xl border border-border bg-card shadow-xs"
+          className="h-64 max-w-3xl rounded-radius border border-border bg-background"
         >
-          <ResizablePanel defaultSize={28} minSize={20} maxSize={45}>
-            <div className="flex h-full flex-col justify-between p-4">
+          <ResizablePanel defaultSize={30} minSize={20} maxSize={45}>
+            <div className="flex h-full flex-col justify-between p-md">
               <div>
-                <p className="text-xs font-semibold text-foreground">가맹점 목록</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  총 128건 필터링됨
-                </p>
+                <p className="text-sm font-medium text-foreground">가맹점 목록</p>
+                <p className="mt-2xs text-xs text-muted-foreground">총 128건 필터링됨</p>
               </div>
-              <span className="text-[11px] text-muted-foreground">Sidebar Pane</span>
+              <span className="text-xs text-muted-foreground">One</span>
             </div>
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={72}>
+          <ResizablePanel defaultSize={70}>
             <ResizablePanelGroup direction="vertical">
-              <ResizablePanel defaultSize={60} minSize={30}>
-                <div className="flex h-full flex-col justify-center bg-secondary/20 p-4">
-                  <p className="text-xs font-semibold text-foreground">거래 상세 내역</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    상단 메인 컨텐츠 영역 (기본 60%)
-                  </p>
+              <ResizablePanel defaultSize={55} minSize={25}>
+                <div className="flex h-full flex-col justify-center bg-muted/40 p-md">
+                  <p className="text-sm font-medium text-foreground">거래 상세 내역</p>
+                  <p className="mt-2xs text-xs text-muted-foreground">상단 메인 컨텐츠 영역</p>
                 </div>
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={40} minSize={25}>
-                <div className="flex h-full flex-col justify-center p-4">
-                  <p className="text-xs font-semibold text-foreground">웹훅 / 로그 콘솔</p>
-                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              <ResizablePanel defaultSize={45} minSize={25}>
+                <div className="flex h-full flex-col justify-center p-md">
+                  <p className="text-sm font-medium text-foreground">웹훅 / 로그 콘솔</p>
+                  <p className="mt-2xs font-mono text-xs text-muted-foreground">
                     [200 OK] POST /v1/settlements/dispatch
                   </p>
                 </div>
