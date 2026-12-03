@@ -96,11 +96,11 @@ export function Playground({ story }: { story: Story }) {
         </div>
       </div>
 
-      {/* 정적 갤러리(기존 매트릭스 유지) */}
+      {/* Example 섹션 */}
       {story.gallery && (
         <section>
           <h2 className="mb-4 text-sm font-semibold text-foreground">
-            전체 변형 갤러리
+            Example
           </h2>
           {story.gallery}
         </section>
