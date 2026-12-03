@@ -27,11 +27,24 @@
         "required": ["name", "file", "figmaNodeId"],
         "properties": {
           "name": { "type": "string" },
+          "storyName": {
+            "type": "string",
+            "description": "Playground(src/App.tsx) 및 visual.spec.ts 에 표시되는 스토리 탭 이름 (name 과 다를 때 매칭용)"
+          },
           "file": { "type": "string", "description": "컴포넌트 소스 경로" },
           "story": { "type": ["string", "null"] },
           "figmaPage": { "type": "string" },
-          "figmaNodeId": { "type": "string", "description": "Figma 노드 id (component set)" },
+          "figmaNodeId": { "type": "string", "description": "대표 Figma 노드 id (component set)" },
+          "figmaNodeIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "페이지 내 추가 추적 Figma 노드 id 목록 (멀티 Component Set / 서브 컴포넌트 감시용)"
+          },
           "variants": { "type": "object" },
+          "variantCoverage": {
+            "type": "object",
+            "description": "특정 variant 의 구현 위치 또는 n/a 사유 선언"
+          },
           "notes": { "type": "string" }
         }
       }

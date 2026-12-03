@@ -59,17 +59,30 @@ const token = process.env.FIGMA_TOKEN;
 if (!token) fail("FIGMA_TOKEN 환경변수가 없습니다.");
 
 const pinned = argOf("--version");
-const ids = components.map((c) => c.figmaNodeId);
-const url =
-  `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(ids.join(","))}` +
-  `&depth=2${pinned ? `&version=${encodeURIComponent(pinned)}` : ""}`;
+const idsSet = new Set();
+for (const c of components) {
+  if (c.figmaNodeId) idsSet.add(c.figmaNodeId);
+  for (const extra of c.figmaNodeIds || []) {
+    if (extra) idsSet.add(extra);
+  }
+}
+const allIds = [...idsSet];
+const nodesMap = {};
+const BATCH_SIZE = 40;
+for (let i = 0; i < allIds.length; i += BATCH_SIZE) {
+  const batch = allIds.slice(i, i + BATCH_SIZE);
+  const url =
+    `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(batch.join(","))}` +
+    `&depth=2${pinned ? `&version=${encodeURIComponent(pinned)}` : ""}`;
 
-const res = await fetch(url, { headers: { "X-Figma-Token": token } }).catch((e) =>
-  fail(`네트워크 오류: ${e.message}`)
-);
-if (res.status === 429) fail("429 rate limited — 자동 재시도 안 함.");
-if (!res.ok) fail(`Figma API ${res.status} ${res.statusText}`);
-const data = await res.json();
+  const res = await fetch(url, { headers: { "X-Figma-Token": token } }).catch((e) =>
+    fail(`네트워크 오류: ${e.message}`)
+  );
+  if (res.status === 429) fail("429 rate limited — 자동 재시도 안 함.");
+  if (!res.ok) fail(`Figma API ${res.status} ${res.statusText}`);
+  const data = await res.json();
+  Object.assign(nodesMap, data.nodes || {});
+}
 
 /** "Type=File, Size=Default" → { Type: "File", Size: "Default" } */
 const parseVariantName = (name) =>
@@ -96,22 +109,29 @@ const report = [];
 const liveByComponent = {};
 
 for (const c of components) {
-  const doc = data.nodes?.[c.figmaNodeId]?.document;
-  if (!doc) {
-    report.push({ name: c.name, kind: "노드없음", detail: `${c.figmaNodeId} 응답에 없음(삭제/이름변경?)` });
-    continue;
-  }
-  if (doc.type !== "COMPONENT_SET") continue; // 단일 컴포넌트는 variant 축이 없다
-
-  // live 축 수집
+  const cIds = [c.figmaNodeId, ...(c.figmaNodeIds || [])].filter(Boolean);
   const axes = {};
-  for (const child of doc.children || []) {
-    for (const [k, v] of Object.entries(parseVariantName(child.name))) {
-      (axes[axisKey(k)] ||= new Set()).add(v);
+  let hasComponentSet = false;
+
+  for (const id of cIds) {
+    const doc = nodesMap?.[id]?.document;
+    if (!doc) {
+      report.push({ name: c.name, kind: "노드없음", detail: `${id} 응답에 없음(삭제/이름변경?)` });
+      continue;
+    }
+    if (doc.type !== "COMPONENT_SET") continue;
+    hasComponentSet = true;
+    for (const child of doc.children || []) {
+      for (const [k, v] of Object.entries(parseVariantName(child.name))) {
+        (axes[axisKey(k)] ||= new Set()).add(v);
+      }
     }
   }
+
+  if (!hasComponentSet) continue; // 단일 컴포넌트만 있으면 variant 축이 없다
+
   const live = Object.fromEntries(Object.entries(axes).map(([k, s]) => [k, [...s]]));
-  liveByComponent[c.figmaNodeId] = live;
+  liveByComponent[c.name] = live;
 
   const recorded = c.variants || {};
   const coverage = c.variantCoverage || {};
@@ -147,7 +167,7 @@ for (const c of components) {
 if (has("--record")) {
   let n = 0;
   for (const c of components) {
-    const live = liveByComponent[c.figmaNodeId];
+    const live = liveByComponent[c.name];
     if (!live || !Object.keys(live).length) continue;
     c.variants = live;
     n++;

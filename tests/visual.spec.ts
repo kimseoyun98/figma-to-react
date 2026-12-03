@@ -79,4 +79,21 @@ for (const name of STORIES) {
       fullPage: false,
     });
   });
+
+  // 다크 모드 시각 회귀 (옵트인: VISUAL_DARK=1 npm run test:visual)
+  // Linux baseline 에 다크 스냅샷을 생성한 뒤 CI 에서 활성화한다.
+  if (process.env.VISUAL_DARK === "1") {
+    test(`${name} 플레이그라운드 다크 모드 시각 스냅샷`, async ({ page }) => {
+      await page.goto("/?theme=dark");
+      await page.evaluate(() => document.fonts.ready);
+      await page
+        .locator("nav")
+        .getByRole("button", { name, exact: true })
+        .click();
+      await page.waitForTimeout(400);
+      await expect(page.locator("main")).toHaveScreenshot(`${name}-dark.png`, {
+        fullPage: false,
+      });
+    });
+  }
 }

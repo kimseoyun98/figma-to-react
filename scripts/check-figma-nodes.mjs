@@ -52,27 +52,48 @@ const pinnedVersion = vi !== -1 ? process.argv[vi + 1] : undefined;
 if (vi !== -1 && (!pinnedVersion || pinnedVersion.startsWith("--")))
   fail("--version 뒤에 버전 id 가 필요합니다.");
 
-const ids = comps.map((c) => c.figmaNodeId);
-const res = await fetch(
-  `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(
-    ids.join(",")
-  )}${pinnedVersion ? `&version=${encodeURIComponent(pinnedVersion)}` : ""}`,
-  { headers: { "X-Figma-Token": token } }
-).catch((e) => fail(`네트워크 오류: ${e.message}`));
-
-if (res.status === 429) {
-  const ra = res.headers.get("retry-after");
-  fail(`429 rate limited (Retry-After=${ra}s). 자동 재시도 안 함.`);
+const idsSet = new Set();
+for (const c of comps) {
+  if (c.figmaNodeId) idsSet.add(c.figmaNodeId);
+  for (const extra of c.figmaNodeIds || []) {
+    if (extra) idsSet.add(extra);
+  }
 }
-if (!res.ok) fail(`Figma API ${res.status} ${res.statusText}`);
 
-const data = await res.json();
+const skipTokens = process.argv.includes("--no-tokens");
+const tokenPages = !skipTokens && manifest.tokens?.sourcePages ? Object.entries(manifest.tokens.sourcePages) : [];
+for (const [, pageId] of tokenPages) {
+  if (pageId) idsSet.add(pageId);
+}
+
+const allIds = [...idsSet];
+const nodesMap = {};
+// 과도한 단일 요청 페이로드를 피하기 위해 30개 단위로 배치 조회
+const BATCH_SIZE = 30;
+for (let i = 0; i < allIds.length; i += BATCH_SIZE) {
+  const batch = allIds.slice(i, i + BATCH_SIZE);
+  const res = await fetch(
+    `https://api.figma.com/v1/files/${fileKey}/nodes?ids=${encodeURIComponent(
+      batch.join(",")
+    )}${pinnedVersion ? `&version=${encodeURIComponent(pinnedVersion)}` : ""}`,
+    { headers: { "X-Figma-Token": token } }
+  ).catch((e) => fail(`네트워크 오류: ${e.message}`));
+
+  if (res.status === 429) {
+    const ra = res.headers.get("retry-after");
+    fail(`429 rate limited (Retry-After=${ra}s). 자동 재시도 안 함.`);
+  }
+  if (!res.ok) fail(`Figma API ${res.status} ${res.statusText}`);
+
+  const data = await res.json();
+  Object.assign(nodesMap, data.nodes || {});
+}
 
 // 노드별 지문(document 서브트리 해시). 동일 내용은 동일 해시(실측으로 안정성 확인됨).
 const current = {};
-for (const c of comps) {
-  const doc = data.nodes?.[c.figmaNodeId]?.document;
-  current[c.figmaNodeId] = doc
+for (const id of allIds) {
+  const doc = nodesMap?.[id]?.document;
+  current[id] = doc
     ? createHash("sha256").update(JSON.stringify(doc)).digest("hex")
     : null; // 노드가 응답에 없음 = 삭제/이름변경 등 구조 변경
 }
@@ -80,7 +101,9 @@ for (const c of comps) {
 // --record: 현재 지문을 sidecar 에 기록(동기화 완료 후 호출)
 if (process.argv.includes("--record")) {
   writeFileSync(SIDECAR, JSON.stringify(current, null, 2) + "\n");
-  console.log(`[check-figma-nodes] ✓ 지문 기록 (${comps.length}개 노드) → figma.fingerprints.json`);
+  console.log(
+    `[check-figma-nodes] ✓ 지문 기록 (${allIds.length}개 노드: 컴포넌트 ${comps.length}개 + 파운데이션 ${tokenPages.length}개) → figma.fingerprints.json`
+  );
   process.exit(0);
 }
 
@@ -97,15 +120,31 @@ if (existsSync(SIDECAR)) {
 
 const changed = [];
 for (const c of comps) {
-  if (current[c.figmaNodeId] !== prev[c.figmaNodeId]) changed.push(c.name);
+  const cIds = [c.figmaNodeId, ...(c.figmaNodeIds || [])].filter(Boolean);
+  if (cIds.some((id) => current[id] !== prev[id])) changed.push(c.name);
 }
 
+const changedTokens = [];
+for (const [key, pageId] of tokenPages) {
+  if (current[pageId] !== prev[pageId]) changedTokens.push(key);
+}
+
+const hasChange = changed.length > 0 || changedTokens.length > 0;
 console.log(
-  JSON.stringify({ changed: changed.length > 0, changedComponents: changed }, null, 2)
+  JSON.stringify(
+    {
+      changed: hasChange,
+      changedComponents: changed,
+      changedTokenPages: changedTokens,
+    },
+    null,
+    2
+  )
 );
-console.log(
-  changed.length
-    ? `[check-figma-nodes] ⚠ 컴포넌트 변경: ${changed.join(", ")}`
-    : `[check-figma-nodes] ✓ 컴포넌트 변경 없음 (autosave/무관 편집)`
-);
-process.exit(changed.length ? 10 : 0);
+if (hasChange) {
+  if (changed.length) console.log(`[check-figma-nodes] ⚠ 컴포넌트 변경: ${changed.join(", ")}`);
+  if (changedTokens.length) console.log(`[check-figma-nodes] ⚠ 파운데이션 토큰 변경: ${changedTokens.join(", ")}`);
+} else {
+  console.log(`[check-figma-nodes] ✓ 컴포넌트·토큰 변경 없음 (autosave/무관 편집)`);
+}
+process.exit(hasChange ? 10 : 0);

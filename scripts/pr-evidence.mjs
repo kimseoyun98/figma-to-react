@@ -23,9 +23,12 @@ import { join } from "node:path";
 const FIGMA_TOKEN = process.env.FIGMA_TOKEN;
 const manifest = JSON.parse(readFileSync("figma.manifest.json", "utf8"));
 const fileKey = manifest.fileKey;
-const nodeByName = Object.fromEntries(
-  manifest.components.map((c) => [c.name, c.figmaNodeId])
-);
+const syncedVersion = manifest.lastSyncedVersion || "";
+const nodeByName = {};
+for (const c of manifest.components) {
+  if (c.name && !nodeByName[c.name]) nodeByName[c.name] = c.figmaNodeId;
+  if (c.storyName && !nodeByName[c.storyName]) nodeByName[c.storyName] = c.figmaNodeId;
+}
 
 const RESULTS = "test-results";
 const EVIDENCE = "evidence";
@@ -45,10 +48,11 @@ function walk(dir, out = []) {
 async function fetchFigma(name, nodeId, outPath) {
   if (!nodeId || !FIGMA_TOKEN) return false;
   try {
+    const verParam = syncedVersion ? `&version=${encodeURIComponent(syncedVersion)}` : "";
     const r = await fetch(
       `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(
         nodeId
-      )}&format=png&scale=2`,
+      )}&format=png&scale=2${verParam}`,
       { headers: { "X-Figma-Token": FIGMA_TOKEN } }
     );
     if (!r.ok) return false;
