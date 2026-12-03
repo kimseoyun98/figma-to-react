@@ -1,42 +1,91 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { SpinnerIcon } from "./icons";
 
 /**
- * Spinner — P.V UI Kit Spinner (Node 1953:14612, Page 1953:9033).
+ * Spinner — P.V UI Kit Spinner (Node `1953:14612`, Page `1953:9033`).
  *
- * P.V UI Kit 스펙:
- * - Lucide 1.0 기반 공식 SpinnerIcon 연동 + animate-spin 회전
- * - 3가지 규격: Small (12px) / Default (16px) / Large (24px)
- * - role="status", aria-label="로딩 중" 접근성 지원
+ * Figma 스펙:
+ * - `Size`:
+ *   - `sm` (`Small`, `1953:14619`/`14615`): `12×12px` (`size-sm`)
+ *   - `default` (`Default`, `1953:14617`/`14613`): `16×16px` (`size-md`)
+ *   - `lg`: `24×24px` (`size-xl`)
+ * - `Type`:
+ *   - `mirrored=false` (`Type=Default`): 시계 방향 270° 오픈 아크
+ *   - `mirrored=true` (`Type=Mirrored`): 좌우 반전(반시계 방향) 오픈 아크
+ * - 접근성: `role="status"`, `aria-label="로딩 중"`
  */
-const spinnerVariants = cva("animate-spin text-current", {
+const spinnerVariants = cva("shrink-0 text-current", {
   variants: {
     size: {
-      sm: "size-3",
-      default: "size-4",
-      md: "size-4",
-      lg: "size-6",
+      sm: "size-sm",
+      default: "size-md",
+      md: "size-md",
+      lg: "size-xl",
+    },
+    animate: {
+      true: "animate-spin",
+      false: "",
     },
   },
-  defaultVariants: { size: "default" },
+  defaultVariants: {
+    size: "default",
+    animate: true,
+  },
 });
 
 export interface SpinnerProps
   extends React.SVGAttributes<SVGSVGElement>,
-    VariantProps<typeof spinnerVariants> {}
+    VariantProps<typeof spinnerVariants> {
+  /** 좌우 반전 변형 (Figma `Type=Mirrored`) */
+  mirrored?: boolean;
+}
 
 const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
-  ({ className, size = "default", ...props }, ref) => (
-    <SpinnerIcon
+  (
+    {
+      className,
+      size = "default",
+      animate = true,
+      mirrored = false,
+      strokeWidth = 2,
+      ...props
+    },
+    ref
+  ) => (
+    <svg
       ref={ref}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       role="status"
       aria-label="로딩 중"
-      data-node-id="1953:14612"
-      className={cn(spinnerVariants({ size }), className)}
+      data-slot="spinner"
+      data-size={size}
+      data-mirrored={mirrored ? "true" : "false"}
+      data-node-id={
+        mirrored
+          ? size === "sm"
+            ? "1953:14615"
+            : "1953:14613"
+          : size === "sm"
+          ? "1953:14619"
+          : "1953:14617"
+      }
+      className={cn(
+        spinnerVariants({ size, animate }),
+        mirrored && animate && "[animation-direction:reverse]",
+        className
+      )}
       {...props}
-    />
+    >
+      <g transform={mirrored ? "translate(24 0) scale(-1 1)" : undefined}>
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </g>
+    </svg>
   )
 );
 Spinner.displayName = "Spinner";
