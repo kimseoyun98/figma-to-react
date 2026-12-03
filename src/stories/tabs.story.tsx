@@ -1,12 +1,12 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../components/ui/tabs";
 import type { TabsProps } from "../components/ui/tabs";
-import { UserIcon, SettingsIcon, CheckIcon } from "../components/ui/icons";
+import { User, Settings, Bell, Home, Search, Bookmark } from "lucide-react";
 import type { Story } from "../playground/types";
 
 const TABS = [
-  { value: "account", label: "계정", icon: <UserIcon />, count: 3 },
-  { value: "security", label: "보안", icon: <SettingsIcon /> },
-  { value: "notifications", label: "알림", icon: <CheckIcon />, count: 12 },
+  { value: "account", label: "Account", icon: <User />, count: 3 },
+  { value: "password", label: "Password", icon: <Settings /> },
+  { value: "notifications", label: "Notifications", icon: <Bell />, count: 12 },
 ];
 
 export const tabsStory: Story = {
@@ -17,7 +17,7 @@ export const tabsStory: Story = {
     { type: "select", name: "size", label: "size", options: ["sm", "default", "lg"], default: "default" },
   ],
   render: (args, setArg) => (
-    <div className="w-[380px]">
+    <div className="w-[420px]">
       <Tabs
         variant={args.variant as TabsProps["variant"]}
         size={args.size as TabsProps["size"]}
@@ -32,53 +32,126 @@ export const tabsStory: Story = {
           ))}
         </TabsList>
         {TABS.map((t) => (
-          <TabsContent key={t.value} value={t.value} className="p-3 border rounded-[10px] mt-2 bg-card">
-            <h4 className="font-semibold text-sm mb-1">{t.label} 탭 설정</h4>
-            <p className="text-xs text-muted-foreground">{t.label}에 관련된 세부 설정 및 관리 옵션입니다.</p>
+          <TabsContent
+            key={t.value}
+            value={t.value}
+            className="rounded-radius border border-border bg-background p-md"
+          >
+            <h4 className="mb-2xs text-sm font-medium leading-5 text-foreground">
+              {t.label} 설정
+            </h4>
+            <p className="text-xs leading-4 text-muted-foreground">
+              {t.label}에 관련된 세부 설정 및 관리 옵션입니다.
+            </p>
           </TabsContent>
         ))}
       </Tabs>
     </div>
   ),
   gallery: (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Default (Segmented 알약 스타일) & 크기 비교
+    <div className="flex flex-col gap-2xl">
+      {/* 1. Segmented Tabs — 3 Exact Figma Sizes */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Tabs (Segmented) — Small (24px) · Default (35px) · Large (40px)
         </span>
-        <div className="flex flex-col gap-4">
-          <Tabs variant="default" size="sm" defaultValue="account" className="w-[340px]">
+        <div className="flex flex-col gap-md">
+          <div className="flex flex-wrap items-center gap-md">
+            <span className="w-[100px] text-xs text-muted-foreground">Small (24px)</span>
+            <Tabs variant="default" size="sm" defaultValue="account">
+              <TabsList>
+                <TabsTrigger value="account">Account</TabsTrigger>
+                <TabsTrigger value="password">Password</TabsTrigger>
+                <TabsTrigger value="team" count={4}>
+                  Team
+                </TabsTrigger>
+                <TabsTrigger value="disabled" disabled>
+                  Disabled
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-md">
+            <span className="w-[100px] text-xs text-muted-foreground">Default (35px)</span>
+            <Tabs variant="default" size="default" defaultValue="account">
+              <TabsList>
+                <TabsTrigger value="account" icon={<User />} count={3}>
+                  Account
+                </TabsTrigger>
+                <TabsTrigger value="password" icon={<Settings />}>
+                  Password
+                </TabsTrigger>
+                <TabsTrigger value="notifications" icon={<Bell />} count={12}>
+                  Notifications
+                </TabsTrigger>
+                <TabsTrigger value="disabled" disabled>
+                  Disabled
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-md">
+            <span className="w-[100px] text-xs text-muted-foreground">Large (40px)</span>
+            <Tabs variant="default" size="lg" defaultValue="account">
+              <TabsList>
+                <TabsTrigger value="account" icon={<User />} count={3}>
+                  Account
+                </TabsTrigger>
+                <TabsTrigger value="password" icon={<Settings />}>
+                  Password
+                </TabsTrigger>
+                <TabsTrigger value="notifications" icon={<Bell />}>
+                  Notifications
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Content Types: Label / Icon / Icon + Label + States */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Tab Content Variants (Icon Only · Counter · Focus State)
+        </span>
+        <div className="flex flex-wrap items-center gap-lg">
+          <Tabs variant="default" size="default" defaultValue="home">
             <TabsList>
-              {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>{t.label}</TabsTrigger>
-              ))}
+              <TabsTrigger value="home" icon={<Home />} aria-label="Home" />
+              <TabsTrigger value="search" icon={<Search />} aria-label="Search" />
+              <TabsTrigger value="bookmark" icon={<Bookmark />} count={5} aria-label="Bookmarks" />
             </TabsList>
           </Tabs>
-          <Tabs variant="default" size="default" defaultValue="account" className="w-[380px]">
+
+          <Tabs variant="default" size="default" defaultValue="focus-active">
             <TabsList>
-              {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value} icon={t.icon} count={t.count}>{t.label}</TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <Tabs variant="default" size="lg" defaultValue="account" className="w-[420px]">
-            <TabsList>
-              {TABS.map((t) => (
-                <TabsTrigger key={t.value} value={t.value} icon={t.icon}>{t.label}</TabsTrigger>
-              ))}
+              <TabsTrigger value="focus-active" visualState="focus">
+                Active Focus
+              </TabsTrigger>
+              <TabsTrigger value="hover-inactive" visualState="hover">
+                Inactive Hover
+              </TabsTrigger>
+              <TabsTrigger value="focus-inactive" visualState="focus">
+                Inactive Focus
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Line (밑줄 스타일)
+      {/* 3. Line Variant */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Line Tabs (하단 밑줄 스타일)
         </span>
-        <Tabs variant="line" defaultValue="account" className="w-[380px]">
+        <Tabs variant="line" defaultValue="account" className="w-[420px]">
           <TabsList>
             {TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value} count={t.count}>{t.label}</TabsTrigger>
+              <TabsTrigger key={t.value} value={t.value} count={t.count}>
+                {t.label}
+              </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
