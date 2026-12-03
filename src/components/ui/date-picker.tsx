@@ -1,54 +1,65 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { Input, type InputProps } from "./input";
-import { Calendar, type CalendarProps } from "./calendar";
+import { Calendar, type CalendarProps, type DateRange } from "./calendar";
 import { CalendarIcon, ChevronDownIcon } from "./icons";
 
 /**
- * DatePicker — P.V UI Kit Date Picker (Page 1999:6574, Node 1999:6891).
- * Input 트리거(캘린더 아이콘 + 선택 날짜 + 셰브론) 아래에 Calendar 팝업이 뜨는 합성 컴포넌트.
+ * DatePicker — P.V UI Kit Date Picker 컴포넌트 (Page `1999:6574`, Node `1999:6891`)
  *
- * - 트리거: Input (LeftIcon: CalendarIcon, RightIcon: ChevronDownIcon)
- * - 팝업: rounded-radius-xl, border border-border, shadow-lg, SEED 150ms bezier 진입
+ * - Trigger (`1999:6891`): `Input` (`h-2xl` 32px, `rounded-radius` 10px, `px-2.5 py-1.5`, `gap-xs` 8px)
+ *   - States: `Placeholder` (`1999:6892`) | `Value` (`1999:6894`) | `Focus` (`1999:6896`)
+ *   - 좌측 아이콘: `CalendarIcon` (16×16)
+ * - Popup (`1999:7345`): `rounded-radius` (10px), `border border-border`, `bg-popover`, `shadow-md`, `1` | `2` | `3`개월 `Calendar` 지원
+ *
+ * ### 상태 진리표 (Date Picker Trigger Truth Table — `1999:6891`)
+ * | State       | Border / Ring                    | Value / Placeholder           |
+ * |-------------|----------------------------------|-------------------------------|
+ * | Placeholder | `border-input` (#e5e5e5)         | `text-muted-foreground`       |
+ * | Value       | `border-input` (#e5e5e5)         | `text-foreground` (Jan 20, 2025) |
+ * | Focus       | `border-foreground` + `ring-ring`| 포커스 링 3px                 |
+ * | Invalid     | `border-destructive`             | 오류 링                       |
+ * | Disabled    | `opacity-50`                     | 상호작용 차단                 |
  */
 export interface DatePickerProps
   extends Pick<InputProps, "inputSize" | "invalid">,
     Pick<
       CalendarProps,
-      "withPresets" | "presets" | "monthYearControl" | "isDateDisabled" | "today"
+      | "mode"
+      | "numberOfMonths"
+      | "withPresets"
+      | "presets"
+      | "monthYearControl"
+      | "isDateDisabled"
+      | "today"
     > {
   value?: Date | null;
   defaultValue?: Date | null;
   onValueChange?: (date: Date) => void;
+  rangeValue?: DateRange;
+  defaultRangeValue?: DateRange;
+  onRangeChange?: (range: DateRange) => void;
   placeholder?: string;
   formatDate?: (date: Date) => string;
   disabled?: boolean;
   defaultOpen?: boolean;
+  /** 우측 드롭다운 셰브론 표시 여부 (기본 false — Figma Date Picker 1:1) */
+  showChevron?: boolean;
+  /** 시각 포커스 상태 프리뷰 (Figma `State=Focus` 1999:6896) */
+  focused?: boolean;
   id?: string;
   name?: string;
   className?: string;
   calendarClassName?: string;
 }
 
+const SHORT_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
 function defaultFormatDate(d: Date): string {
-  const MONTHS = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-  ];
-  const day = d.getDate();
-  const mod10 = day % 10;
-  const mod100 = day % 100;
-  const suffix =
-    mod100 >= 11 && mod100 <= 13
-      ? "th"
-      : mod10 === 1
-        ? "st"
-        : mod10 === 2
-          ? "nd"
-          : mod10 === 3
-            ? "rd"
-            : "th";
-  return `${MONTHS[d.getMonth()]} ${day}${suffix}, ${d.getFullYear()}`;
+  return `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 const toISO = (d: Date) =>
@@ -57,16 +68,23 @@ const toISO = (d: Date) =>
 const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
   (
     {
+      mode = "single",
+      numberOfMonths = 1,
       value,
       defaultValue = null,
       onValueChange,
+      rangeValue,
+      defaultRangeValue,
+      onRangeChange,
       placeholder = "Pick a date",
       formatDate = defaultFormatDate,
       disabled = false,
       defaultOpen = false,
-      inputSize,
+      showChevron = false,
+      focused = false,
+      inputSize = "small",
       invalid,
-      withPresets,
+      withPresets = false,
       presets,
       monthYearControl,
       isDateDisabled,
@@ -81,6 +99,12 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
     const isControlled = value !== undefined;
     const [internal, setInternal] = React.useState<Date | null>(defaultValue);
     const current = isControlled ? (value ?? null) : internal;
+
+    const isRangeControlled = rangeValue !== undefined;
+    const [internalRange, setInternalRange] = React.useState<DateRange>(
+      defaultRangeValue ?? {}
+    );
+    const currentRange = isRangeControlled ? (rangeValue ?? {}) : internalRange;
 
     const [open, setOpen] = React.useState(defaultOpen);
     const rootRef = React.useRef<HTMLDivElement>(null);
@@ -107,8 +131,32 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
       inputRef.current?.focus();
     };
 
+    const chooseRange = (r: DateRange) => {
+      if (!isRangeControlled) setInternalRange(r);
+      onRangeChange?.(r);
+      if (r.from && r.to) {
+        setOpen(false);
+        inputRef.current?.focus();
+      }
+    };
+
+    const displayValue =
+      mode === "range"
+        ? currentRange.from
+          ? currentRange.to
+            ? `${formatDate(currentRange.from)} - ${formatDate(currentRange.to)}`
+            : formatDate(currentRange.from)
+          : ""
+        : current
+        ? formatDate(current)
+        : "";
+
     return (
-      <div ref={rootRef} className="relative inline-block" data-node-id="1999:6891">
+      <div
+        ref={rootRef}
+        className="relative inline-block w-full"
+        data-node-id="1999:6891"
+      >
         <Input
           ref={inputRef}
           id={id}
@@ -116,11 +164,19 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
           disabled={disabled}
           inputSize={inputSize}
           invalid={invalid}
-          value={current ? formatDate(current) : ""}
+          value={displayValue}
           placeholder={placeholder}
-          leftIcon={<CalendarIcon className="size-4 text-muted-foreground" />}
-          rightIcon={<ChevronDownIcon className="size-4 text-muted-foreground" />}
-          containerClassName={cn("cursor-pointer select-none", className)}
+          leftIcon={<CalendarIcon size={16} className="text-foreground" />}
+          rightIcon={
+            showChevron ? (
+              <ChevronDownIcon size={16} className="text-muted-foreground" />
+            ) : undefined
+          }
+          containerClassName={cn(
+            "cursor-pointer select-none",
+            focused && "border-foreground ring-[3px] ring-ring",
+            className
+          )}
           className="cursor-pointer"
           role="combobox"
           aria-haspopup="dialog"
@@ -139,7 +195,11 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
         />
 
         {name != null && (
-          <input type="hidden" name={name} value={current ? toISO(current) : ""} />
+          <input
+            type="hidden"
+            name={name}
+            value={current ? toISO(current) : ""}
+          />
         )}
 
         {open && (
@@ -147,7 +207,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
             id={dialogId}
             role="dialog"
             aria-label="Choose date"
-            className="absolute left-0 top-full z-50 mt-1.5 transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
+            className="absolute left-0 top-full z-50 mt-xs transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.stopPropagation();
@@ -157,15 +217,19 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
             }}
           >
             <Calendar
+              mode={mode}
+              numberOfMonths={numberOfMonths}
               value={current}
               onValueChange={choose}
-              defaultMonth={current ?? undefined}
+              rangeValue={currentRange}
+              onRangeChange={chooseRange}
+              defaultMonth={current ?? currentRange.from ?? undefined}
               withPresets={withPresets}
               presets={presets}
               monthYearControl={monthYearControl}
               isDateDisabled={isDateDisabled}
               today={today}
-              className={cn("shadow-xl border border-border", calendarClassName)}
+              className={calendarClassName}
             />
           </div>
         )}
