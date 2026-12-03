@@ -3,35 +3,91 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { SpinnerIcon } from "./icons";
 
+export type BadgeVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
+export type BadgeState = "default" | "focus";
+
 /**
- * Badge — P.V UI Kit Badge (Node 1953:31170, Page 1953:9003).
+ * Badge — P.V UI Kit Badge (ComponentSet `1953:31170`, Page `1953:9003`).
+ * - `Variant`: `Primary` / `Secondary` / `Outline` / `Ghost` / `Destructive`
+ * - `State`: `Default` (`1953:31171`..`31191`) / `Focus` (`1953:31196`..`31216`)
  *
- * P.V UI Kit 공식 스펙:
- * - 5종 Variant: Primary / Secondary / Outline / Ghost / Destructive
- * - Left Icon, Right Icon, Spinner 로딩 슬롯
- * - 20px 컴팩트 알약(pill) 규격 및 SEED 마이크로 인터랙션 (클릭 시 햅틱 피드백 active:scale-95)
+ * Figma P.V UI Kit 1:1 스펙 (`PUB=2428280273298549984`):
+ * - 크기: 높이 `20px` (`h-lg`), 패딩 `px-xs py-3xs`(8px 2px), 간격 `gap-2xs`(4px), 모서리 `rounded-radius-full`(9999px)
+ * - 타이포: `text-xs font-semibold`(Pretendard Variable `12px/16px`, weight `600`, `ls: 0`)
+ * - 아이콘/스피너 슬롯: `12×12` (`size-sm`) — `Show left icon`, `Show right icon`, `Show spinner`
+ * - Variant 색상:
+ *   - `primary`: `bg-primary`(#1e3a8a), `text-primary-foreground`(#ffffff)
+ *   - `secondary`: `bg-secondary`(#f5f5f5), `text-secondary-foreground`(#171717)
+ *   - `outline`: `bg-card`(#ffffff), `border-border`(#e5e5e5, 1px), `text-foreground`(#000000)
+ *   - `ghost`: `bg-transparent`, `text-foreground`(#000000)
+ *   - `destructive`: `bg-destructive/15`(#dc2626 15% 틴트), `text-destructive`(#dc2626), 기본 테두리 없음
+ * - Focus 링: 일반 4종 `ring-2 ring-ring`(#d4d4d4) (+ Secondary/Outline/Ghost `border-foreground/25`), `destructive` `border-destructive/60 ring-2 ring-ring-destructive`(#fecaca)
+ *
+ * 상태 진리표 (`variant` × `state` → 스타일):
+ * | variant     | Default 배경 / 테두리 / 텍스트                             | Focus 추가 링 / 테두리 |
+ * |-------------|-----------------------------------------------------------|------------------------|
+ * | primary     | `bg-primary` / `border-transparent` / `text-primary-foreground` | `ring-2 ring-ring` |
+ * | secondary   | `bg-secondary` / `border-transparent` / `text-secondary-foreground` | `border-foreground/25 ring-2 ring-ring` |
+ * | outline     | `bg-card` / `border-border` / `text-foreground`           | `border-foreground/25 ring-2 ring-ring` |
+ * | ghost       | `bg-transparent` / `border-transparent` / `text-foreground` | `border-foreground/25 ring-2 ring-ring` |
+ * | destructive | `bg-destructive/15` / `border-transparent` / `text-destructive` | `border-destructive/60 ring-2 ring-ring-destructive` |
+ *
+ * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-31170
  */
 const badgeVariants = cva(
-  "inline-flex items-center justify-center gap-1 rounded-full font-medium whitespace-nowrap select-none " +
+  "inline-flex items-center justify-center gap-2xs rounded-radius-full border font-semibold whitespace-nowrap select-none " +
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+    "focus-visible:outline-none",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground border-transparent shadow-xs hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground border-transparent hover:bg-secondary/80",
-        outline: "border border-border bg-background text-foreground hover:bg-secondary/60",
-        ghost: "bg-transparent text-foreground hover:bg-secondary/80",
-        destructive: "bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20",
+        primary:
+          "border-transparent bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring",
+        secondary:
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring",
+        outline:
+          "border-border bg-card text-foreground hover:bg-secondary/60 focus-visible:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring",
+        ghost:
+          "border-transparent bg-transparent text-foreground hover:bg-secondary/80 focus-visible:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring",
+        destructive:
+          "border-transparent bg-destructive/15 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/60 focus-visible:ring-2 focus-visible:ring-ring-destructive",
+      },
+      state: {
+        default: "",
+        focus: "",
       },
       size: {
-        sm: "h-[18px] px-1.5 text-[11px] leading-none",
-        default: "h-5 px-2 py-0.5 text-xs leading-[14px]",
-        lg: "h-6 px-2.5 text-xs leading-[14px]",
+        sm: "px-1.5 py-0 text-xs",
+        default: "h-lg px-xs py-3xs text-xs",
+        lg: "h-xl px-sm py-2xs text-xs",
       },
     },
+    compoundVariants: [
+      { variant: "primary", state: "focus", className: "ring-2 ring-ring" },
+      {
+        variant: "secondary",
+        state: "focus",
+        className: "border-foreground/25 ring-2 ring-ring",
+      },
+      {
+        variant: "outline",
+        state: "focus",
+        className: "border-foreground/25 ring-2 ring-ring",
+      },
+      {
+        variant: "ghost",
+        state: "focus",
+        className: "border-foreground/25 ring-2 ring-ring",
+      },
+      {
+        variant: "destructive",
+        state: "focus",
+        className: "border-destructive/60 ring-2 ring-ring-destructive",
+      },
+    ],
     defaultVariants: {
-      variant: "secondary",
+      variant: "primary",
+      state: "default",
       size: "default",
     },
   }
@@ -39,16 +95,18 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLSpanElement>,
-    Omit<VariantProps<typeof badgeVariants>, "variant"> {
-  /** P.V UI Kit 5종 변형 */
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive";
+    Omit<VariantProps<typeof badgeVariants>, "variant" | "state"> {
+  /** P.V UI Kit 5종 변형 (기본 `"primary"`) */
+  variant?: BadgeVariant;
+  /** Figma "State": `"default"` | `"focus"` (시각적 포커스 링 강제 표시용) */
+  state?: BadgeState;
   /** 레거시 호환용 컬러 속성 (생략 가능) */
   color?: "info" | "neutral" | "destructive" | "success" | "warning";
-  /** 좌측 아이콘 슬롯 */
+  /** 좌측 아이콘 슬롯 (Figma "Show left icon", 12×12) */
   leftIcon?: React.ReactNode;
-  /** 우측 아이콘 슬롯 */
+  /** 우측 아이콘 슬롯 (Figma "Show right icon", 12×12) */
   rightIcon?: React.ReactNode;
-  /** 로딩 스피너 표시 여부 */
+  /** 로딩 스피너 표시 여부 (Figma "Show spinner", 12×12) */
   loading?: boolean;
 }
 
@@ -57,6 +115,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     {
       className,
       variant,
+      state = "default",
       color,
       size = "default",
       leftIcon,
@@ -69,7 +128,7 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     ref
   ) => {
     // 레거시 color 속성을 P.V UI Kit variant로 호환 매핑
-    let resolvedVariant: "primary" | "secondary" | "outline" | "ghost" | "destructive" = variant ?? "secondary";
+    let resolvedVariant: BadgeVariant = variant ?? "primary";
     if (!variant && color) {
       if (color === "info") resolvedVariant = "primary";
       else if (color === "destructive") resolvedVariant = "destructive";
@@ -82,8 +141,10 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       <span
         ref={ref}
         data-node-id="1953:31170"
+        data-variant={resolvedVariant}
+        data-state={state}
         className={cn(
-          badgeVariants({ variant: resolvedVariant, size }),
+          badgeVariants({ variant: resolvedVariant, state, size }),
           isClickable && "cursor-pointer active:scale-95",
           className
         )}
@@ -91,12 +152,20 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
         {...props}
       >
         {loading ? (
-          <SpinnerIcon className="size-3 animate-spin shrink-0" />
+          <SpinnerIcon className="size-sm shrink-0 animate-spin" />
         ) : (
-          leftIcon && <span className="inline-flex shrink-0 [&>svg]:size-3">{leftIcon}</span>
+          leftIcon && (
+            <span data-badge-left-icon className="inline-flex shrink-0 [&>svg]:size-sm">
+              {leftIcon}
+            </span>
+          )
         )}
-        <span>{children}</span>
-        {rightIcon && <span className="inline-flex shrink-0 [&>svg]:size-3">{rightIcon}</span>}
+        {children != null && <span>{children}</span>}
+        {rightIcon && (
+          <span data-badge-right-icon className="inline-flex shrink-0 [&>svg]:size-sm">
+            {rightIcon}
+          </span>
+        )}
       </span>
     );
   }
