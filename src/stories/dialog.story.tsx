@@ -44,4 +44,46 @@ export const dialogStory: Story = {
       </Dialog>
     </div>
   ),
+  code: (args) => `import * as React from "react";
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "pv-ui-kit";
+
+export function DialogDemo() {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>다이얼로그 열기</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>${String(args.title)}</DialogTitle>
+            <DialogDescription>${String(args.description)}</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              저장하지 않은 변경 사항이 있습니다.
+            </p>
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
+              취소
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => setOpen(false)}>
+              저장
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}`,
 };

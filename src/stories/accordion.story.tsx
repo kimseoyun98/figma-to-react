@@ -76,6 +76,33 @@ export const accordionStory: Story = {
       </div>
     );
   },
+  code: (args) => {
+    const variant = String(args.variant);
+    const type = String(args.type);
+    const extraProps = [
+      `variant="${variant}"`,
+      `type="${type}"`,
+      variant === "bordered" && args.showBorder ? "showBorder" : "",
+      variant === "bordered" && args.separated ? "separated" : "",
+      type === "multiple" ? `defaultValue={["item-1"]}` : `defaultValue="item-1"`,
+    ].filter(Boolean);
+    return `import { Accordion, AccordionItem } from "pv-ui-kit";
+
+export function AccordionDemo() {
+  return (
+    <Accordion
+      ${extraProps.join("\n      ")}
+    >
+      <AccordionItem value="item-1" title="Product Information">
+        Our flagship product combines cutting-edge technology with sleek design.
+      </AccordionItem>
+      <AccordionItem value="item-2" title="Privacy & Security"${args.disabled ? " disabled" : ""}>
+        All data is encrypted in transit and at rest.
+      </AccordionItem>
+    </Accordion>
+  );
+}`;
+  },
   gallery: (
     <div className="flex flex-col gap-2xl">
       <div>

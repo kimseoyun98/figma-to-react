@@ -25,6 +25,11 @@ export interface Story {
    * `setArg` 로 미리보기 상호작용을 컨트롤에 역방향 동기화할 수 있다(선택).
    */
   render: (args: Args, setArg: SetArg) => React.ReactNode;
+  /**
+   * 복붙 가능한 사용 코드 스니펫 (선택).
+   * 미지정 시 `import { ... } from "pv-ui-kit"` + args 기반 JSX 를 자동 생성한다.
+   */
+  code?: string | ((args: Args) => string);
   /** 정적 갤러리(매트릭스) — 기존 형태 유지용 (선택) */
   gallery?: React.ReactNode;
 }

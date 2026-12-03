@@ -31,4 +31,29 @@ export const alertDialogStory: Story = {
       />
     </div>
   ),
+  code: (args) => `import * as React from "react";
+import { AlertDialog, Button } from "pv-ui-kit";
+
+export function AlertDialogDemo() {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button
+        variant="${args.destructive ? "destructive" : "primary"}"
+        onClick={() => setOpen(true)}
+      >
+        ${args.destructive ? "항목 삭제" : "작업 확인"}
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title=${JSON.stringify(String(args.title))}
+        description=${JSON.stringify(String(args.description))}
+        cancelText="취소"
+        actionText="${args.destructive ? "삭제" : "확인"}"${args.destructive ? "\n        destructive" : ""}${args.showIcon ? "\n        showIcon" : ""}
+      />
+    </>
+  );
+}`,
 };

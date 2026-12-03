@@ -121,13 +121,56 @@ const navOrder = STORIES.map((_, i) => i).sort((a, b) =>
   STORIES[a].name.localeCompare(STORIES[b].name)
 );
 
+/** 스토리 이름을 URL 딥링크용 슬러그로 변환 (예: "Avatar & Avatar Group" → "avatar-avatar-group") */
+function toStorySlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function findStoryIndexFromUrl(): number {
+  if (typeof window === "undefined") return 0;
+  const param = new URLSearchParams(window.location.search).get("story");
+  if (!param) return 0;
+  const normalized = toStorySlug(param);
+  const idx = STORIES.findIndex(
+    (s) => toStorySlug(s.name) === normalized || s.name.toLowerCase() === param.toLowerCase()
+  );
+  return idx >= 0 ? idx : 0;
+}
+
+function readDarkFromUrl(): boolean {
+  if (typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("theme") === "dark";
+}
+
 export default function App() {
-  const [active, setActive] = React.useState(0);
-  const [dark, setDark] = React.useState(false);
+  const [active, setActive] = React.useState<number>(findStoryIndexFromUrl);
+  const [dark, setDark] = React.useState<boolean>(readDarkFromUrl);
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  // URL 쿼리(?story=...&theme=dark)와 현재 스토리·테마 상태 동기화 (Figma ↔ 스토리북 딥링크)
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("story", toStorySlug(STORIES[active].name));
+    if (dark) params.set("theme", "dark");
+    else params.delete("theme");
+    const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }, [active, dark]);
+
+  React.useEffect(() => {
+    const onPopState = () => {
+      setActive(findStoryIndexFromUrl());
+      setDark(readDarkFromUrl());
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   const story = STORIES[active];
 
