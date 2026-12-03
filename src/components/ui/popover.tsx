@@ -3,20 +3,18 @@ import { cn } from "../../lib/utils";
 import { useControllableOpen, useFocusTrap, useA11yIds, useRegisterPresence } from "./overlay";
 
 /**
- * Popover — P.V UI Kit Popover (Page 1953:9024, Node 1953:17325).
+ * Popover — P.V UI Kit Popover 컴포넌트 (Page `1953:9024`, Node `1953:17325`, Card `1953:17338`).
  * 트리거 근처에 떠서 임의 콘텐츠(폼/텍스트 등)를 담는 비모달 플로팅 패널.
  *
- * 합성: Popover > PopoverTrigger + PopoverContent > PopoverHeader(PopoverTitle/PopoverDescription) + 임의 children.
- * Figma 구조 매핑:
- *  - 패널: w-80(320) · p-4(16) · gap-3(12) · bg-popover · rounded-radius-xl · border border-border · shadow-lg
- *  - SEED 인터랙션: 150ms ease-[cubic-bezier(0.2,0,0,1)] 부드러운 페이드/스케일 진입
- *  - Title → PopoverTitle: 14/20 Pretendard medium foreground.
- *  - Description → PopoverDescription: 14/20 Pretendard regular text-muted-foreground.
- *  - Texts 프레임(gap 4) → PopoverHeader(gap-1).
+ * Figma 스펙:
+ * - 패널 (`Card` `1953:17338`): `w-[280px]`, `p-md` (16px), `gap-md` (16px), `rounded-radius-xl` (14px), `border border-border`, `bg-popover`, `shadow-md`
+ * - `PopoverHeader`: `gap-2xs` (4px)
+ * - `PopoverTitle`: `text-sm font-medium leading-5 text-foreground` (14/20px w500)
+ * - `PopoverDescription`: `text-sm font-normal leading-5 text-muted-foreground` (14/20px w400)
+ * - 정렬: `align="start" | "center" | "end"` (Figma `Popover - Start / Center / End`)
  *
- * 동작/접근성: 트리거 aria-haspopup="dialog" + aria-expanded + aria-controls. 클릭 토글,
- * 바깥 클릭/ESC 로 닫힘(ESC 는 트리거로 포커스 복귀).
- * 패널 role="dialog" + aria-labelledby/describedby.
+ * 동작/접근성: 트리거 `aria-haspopup="dialog"` + `aria-expanded` + `aria-controls`. 클릭 토글,
+ * 바깥 클릭/ESC 로 닫힘(ESC 는 트리거로 포커스 복귀). 패널 `role="dialog"` + `aria-labelledby`/`aria-describedby`.
  */
 interface PopoverCtx {
   open: boolean;
@@ -58,7 +56,6 @@ const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(
       [ref]
     );
 
-    // 바깥 클릭으로 닫기
     React.useEffect(() => {
       if (!value) return;
       const onPointerDown = (e: MouseEvent) => {
@@ -74,8 +71,9 @@ const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(
       <Ctx.Provider value={{ open: value, setOpen: setValue, panelId, triggerRef, ...a11y }}>
         <div
           ref={mergeRef}
-          className={cn("relative inline-block", className)}
+          data-slot="popover"
           data-node-id="1953:17325"
+          className={cn("relative inline-block", className)}
           {...props}
         >
           {children}
@@ -88,10 +86,11 @@ Popover.displayName = "Popover";
 
 export interface PopoverTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean;
+  render?: React.ReactElement;
 }
 
 const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ asChild, onClick, children, ...props }, ref) => {
+  ({ asChild, render, onClick, children, ...props }, ref) => {
     const { open, setOpen, panelId, triggerRef } = usePopover();
     const mergeRef = React.useCallback(
       (node: HTMLButtonElement | null) => {
@@ -107,10 +106,13 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
       onClick?.(e);
     };
 
-    if (asChild && React.isValidElement(children)) {
-      const child = children as React.ReactElement<any>;
+    const customElement = render ?? (asChild && React.isValidElement(children) ? children : null);
+    if (customElement) {
+      const child = customElement as React.ReactElement<any>;
       return React.cloneElement(child, {
         ref: mergeRef,
+        "data-slot": "popover-trigger",
+        "data-state": open ? "open" : "closed",
         "aria-haspopup": "dialog",
         "aria-expanded": open,
         "aria-controls": open ? panelId : undefined,
@@ -118,6 +120,7 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
           child.props?.onClick?.(e);
           handleClick(e);
         },
+        ...(render && children !== undefined ? { children } : {}),
       });
     }
 
@@ -125,6 +128,8 @@ const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
       <button
         ref={mergeRef}
         type="button"
+        data-slot="popover-trigger"
+        data-state={open ? "open" : "closed"}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
@@ -145,6 +150,7 @@ const PopoverClose = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttribu
       <button
         ref={ref}
         type="button"
+        data-slot="popover-close"
         onClick={(e) => {
           setOpen(false);
           onClick?.(e);
@@ -159,10 +165,12 @@ PopoverClose.displayName = "PopoverClose";
 export interface PopoverContentProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 트리거 기준 가로 정렬 (기본 start) */
   align?: "start" | "center" | "end";
+  /** 문서/갤러리 정적 미리보기용 흐름 배치 (포커스 트랩 생략) */
+  inline?: boolean;
 }
 
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
-  ({ className, align = "start", onKeyDown, children, ...props }, ref) => {
+  ({ className, align = "start", inline = false, onKeyDown, children, ...props }, ref) => {
     const { open, setOpen, panelId, labelProps } = usePopover();
     const panelRef = React.useRef<HTMLDivElement | null>(null);
     const mergeRef = React.useCallback(
@@ -173,29 +181,36 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       },
       [ref]
     );
-    // 열림 시 패널로 포커스 이동 + Tab 순환, 닫힘 시 트리거로 포커스 복원
-    useFocusTrap(open, panelRef);
-    if (!open) return null;
+
+    useFocusTrap(!inline && open, panelRef);
+    if (!inline && !open) return null;
+
     return (
       <div
         ref={mergeRef}
         role="dialog"
         id={panelId}
-        tabIndex={-1}
+        tabIndex={inline ? undefined : -1}
+        data-slot="popover-content"
+        data-node-id="1953:17338"
         {...labelProps}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
+          if (!inline && e.key === "Escape") {
             e.stopPropagation();
             setOpen(false);
           }
           onKeyDown?.(e);
         }}
         className={cn(
-          "absolute top-full z-50 mt-2 flex w-80 flex-col gap-3 rounded-radius-xl border border-border bg-popover p-4 shadow-lg outline-none",
-          "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-          align === "start" && "left-0",
-          align === "center" && "left-1/2 -translate-x-1/2",
-          align === "end" && "right-0",
+          "flex w-[280px] flex-col gap-md rounded-radius-xl border border-border bg-popover p-md text-popover-foreground outline-none",
+          inline
+            ? "mt-xs"
+            : [
+                "absolute top-full z-50 mt-xs shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+                align === "start" && "left-0",
+                align === "center" && "left-1/2 -translate-x-1/2",
+                align === "end" && "right-0",
+              ],
           className
         )}
         {...props}
@@ -207,9 +222,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
 );
 PopoverContent.displayName = "PopoverContent";
 
-/** Figma "Texts" 프레임(제목+설명, gap 4) */
+/** Figma Header 프레임(제목+설명, gap 4) */
 const PopoverHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col gap-1", className)} {...props} />
+  <div data-slot="popover-header" className={cn("flex flex-col gap-2xs", className)} {...props} />
 );
 
 const PopoverTitle = ({ className, id, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
@@ -218,6 +233,7 @@ const PopoverTitle = ({ className, id, ...props }: React.HTMLAttributes<HTMLHead
   return (
     <h2
       id={id ?? titleId}
+      data-slot="popover-title"
       className={cn("text-sm font-medium leading-5 text-foreground", className)}
       {...props}
     />
@@ -230,7 +246,8 @@ const PopoverDescription = ({ className, id, ...props }: React.HTMLAttributes<HT
   return (
     <p
       id={id ?? descId}
-      className={cn("text-sm leading-5 text-muted-foreground", className)}
+      data-slot="popover-description"
+      className={cn("text-sm font-normal leading-5 text-muted-foreground", className)}
       {...props}
     />
   );

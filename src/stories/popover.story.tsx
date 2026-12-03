@@ -7,24 +7,59 @@ import {
   PopoverDescription,
 } from "../components/ui/popover";
 import { Button } from "../components/ui/button";
-import { Textarea } from "../components/ui/textarea";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import type { Story } from "../playground/types";
+
+const DIMENSION_ROWS = [
+  { id: "width", label: "Label", defaultValue: "100%" },
+  { id: "max-width", label: "Label", defaultValue: "300px" },
+  { id: "height", label: "Label", defaultValue: "25px" },
+  { id: "max-height", label: "Label", defaultValue: "None" },
+] as const;
+
+function DimensionsForm({ prefix }: { prefix: string }) {
+  return (
+    <div className="flex flex-col gap-xs">
+      {DIMENSION_ROWS.map((row) => (
+        <div key={row.id} className="grid grid-cols-[1fr_132px] items-center gap-2xs">
+          <Label htmlFor={`${prefix}-${row.id}`}>{row.label}</Label>
+          <Input
+            id={`${prefix}-${row.id}`}
+            defaultValue={row.defaultValue}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export const popoverStory: Story = {
   name: "Popover",
-  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-17325",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9024",
   controls: [
-    { type: "text", name: "title", label: "title", default: "Title" },
-    { type: "text", name: "description", label: "description", default: "Description" },
-    { type: "select", name: "align", label: "align", options: ["start", "center", "end"], default: "start" },
+    { type: "text", name: "title", label: "title", default: "Label" },
+    {
+      type: "text",
+      name: "description",
+      label: "description",
+      default: "Set the dimensions of the layer.",
+    },
+    {
+      type: "select",
+      name: "align",
+      label: "align",
+      options: ["start", "center", "end"],
+      default: "start",
+    },
     { type: "boolean", name: "open", label: "open", default: true },
   ],
   render: (args, setArg) => (
-    <div className="flex min-h-[320px] items-start justify-center pt-2">
+    <div className="flex min-h-[340px] items-start justify-center pt-xs">
       <Popover open={Boolean(args.open)} onOpenChange={(o) => setArg("open", o)}>
         <PopoverTrigger asChild>
-          <Button variant="outline">
-            Open popover
+          <Button variant="secondary" size="sm">
+            Label
           </Button>
         </PopoverTrigger>
         <PopoverContent align={args.align as "start" | "center" | "end"}>
@@ -32,10 +67,7 @@ export const popoverStory: Story = {
             <PopoverTitle>{String(args.title)}</PopoverTitle>
             <PopoverDescription>{String(args.description)}</PopoverDescription>
           </PopoverHeader>
-          <Textarea placeholder="Label" rows={3} />
-          <Button variant="primary" className="w-full">
-            Label
-          </Button>
+          <DimensionsForm prefix="play" />
         </PopoverContent>
       </Popover>
     </div>
@@ -43,68 +75,35 @@ export const popoverStory: Story = {
   gallery: <PopoverGallery />,
 };
 
-/** Figma 슬롯 예시 그대로(제목+설명+Textarea+Button) + 변형(설명 없음/텍스트만) 정적 매트릭스 */
+/** Figma 3 alignments (1953:17326 Start / 1953:17339 Center / 1953:17352 End) */
 function PopoverGallery() {
+  const alignments = [
+    { align: "start", label: "Popover - Start", wrapperClass: "items-start" },
+    { align: "center", label: "Popover - Center", wrapperClass: "items-center" },
+    { align: "end", label: "Popover - End", wrapperClass: "items-end" },
+  ] as const;
+
   return (
-    <div className="flex flex-wrap gap-6">
-      <div className="flex h-[300px] w-[340px] flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Figma 예시 (Textarea + Button)</span>
-        <Popover defaultOpen>
-          <PopoverTrigger asChild>
-            <Button variant="outline">
-              Trigger
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent>
-            <PopoverHeader>
-              <PopoverTitle>Title</PopoverTitle>
-              <PopoverDescription>Description</PopoverDescription>
-            </PopoverHeader>
-            <Textarea placeholder="Label" rows={3} />
-            <Button variant="primary" className="w-full">
-              Label
-            </Button>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      <div className="flex h-[300px] w-[340px] flex-col gap-1">
-        <span className="text-xs text-muted-foreground">텍스트만 (Title + Description)</span>
-        <Popover defaultOpen>
-          <PopoverTrigger asChild>
-            <Button variant="outline">
-              Trigger
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent>
-            <PopoverHeader>
-              <PopoverTitle>Dimensions</PopoverTitle>
-              <PopoverDescription>
-                Set the dimensions for the layer. 이 패널은 임의 콘텐츠 슬롯이다.
-              </PopoverDescription>
-            </PopoverHeader>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      <div className="flex h-[300px] w-[340px] flex-col gap-1">
-        <span className="text-xs text-muted-foreground">align=end</span>
-        <div className="flex justify-end">
-          <Popover defaultOpen>
+    <div className="flex flex-wrap gap-2xl">
+      {alignments.map((item) => (
+        <div key={item.align} className="flex w-[280px] flex-col gap-xs">
+          <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
+          <Popover defaultOpen className={item.wrapperClass === "items-start" ? "flex flex-col items-start" : item.wrapperClass === "items-center" ? "flex flex-col items-center" : "flex flex-col items-end"}>
             <PopoverTrigger asChild>
-              <Button variant="outline">
-                Trigger
+              <Button variant="secondary" size="sm">
+                Label
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end">
+            <PopoverContent inline align={item.align}>
               <PopoverHeader>
-                <PopoverTitle>Title</PopoverTitle>
-                <PopoverDescription>우측 정렬 패널</PopoverDescription>
+                <PopoverTitle>Label</PopoverTitle>
+                <PopoverDescription>Set the dimensions of the layer.</PopoverDescription>
               </PopoverHeader>
+              <DimensionsForm prefix={item.align} />
             </PopoverContent>
           </Popover>
         </div>
-      </div>
+      ))}
     </div>
   );
 }
