@@ -5,6 +5,9 @@
  * `bg-primary/90`, `text-muted-foreground/70` 같은 불투명도 유틸리티를 그대로 쓸 수 있다.
  * 실제 토큰 값은 src/tokens.css 의 CSS 변수에서 정의한다(라이트/다크 테마 전환).
  *
+ * 참고: Grids(max-w-xs..7xl, Page 4093:14720)와 Breakpoints(sm..2xl, Page 4093:14809)는
+ * Tailwind v3 기본 스케일과 1:1 동일하므로 별도 오버라이드 없이 기본값을 사용한다.
+ *
  * @type {import('tailwindcss').Config}
  */
 export default {
@@ -91,6 +94,25 @@ export default {
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
         },
       },
+      spacing: {
+        // P.V UI Kit Spacing (Page 4097:39) — 16단계 시맨틱 간격 스케일
+        "3xs": "2px",
+        "2xs": "4px",
+        xs: "8px",
+        sm: "12px",
+        md: "16px",
+        lg: "20px",
+        xl: "24px",
+        "2xl": "32px",
+        "3xl": "40px",
+        "4xl": "48px",
+        "5xl": "64px",
+        "6xl": "80px",
+        "7xl": "96px",
+        "8xl": "112px",
+        "9xl": "128px",
+        "10xl": "144px",
+      },
       fontFamily: {
         // P.V UI Kit Typography (Page 1953:8995) — Pretendard Variable + Geist Mono
         sans: ["Pretendard", "Pretendard Variable", "ui-sans-serif", "system-ui", "sans-serif"],
@@ -102,6 +124,11 @@ export default {
         caption: ["13px", { lineHeight: "20.5px", letterSpacing: "1px" }],
         sm: ["14px", { lineHeight: "20px", letterSpacing: "0px" }],
         base: ["16px", { lineHeight: "24px", letterSpacing: "0px" }],
+        lg: ["18px", { lineHeight: "27px", letterSpacing: "0px" }],
+        h1: ["40px", { lineHeight: "40px", letterSpacing: "-1.5px", fontWeight: "500" }],
+        h2: ["26px", { lineHeight: "26px", letterSpacing: "-1px", fontWeight: "500" }],
+        h3: ["22px", { lineHeight: "26.4px", letterSpacing: "-0.5px", fontWeight: "500" }],
+        h4: ["18px", { lineHeight: "21.6px", letterSpacing: "0px", fontWeight: "500" }],
       },
       borderRadius: {
         // P.V UI Kit Radius (Page 4098:25)

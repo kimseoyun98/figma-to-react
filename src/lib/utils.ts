@@ -2,8 +2,10 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /**
- * 프로젝트 커스텀 Tailwind 토큰(borderRadius, fontSize, boxShadow)을 인식하는 twMerge.
- * 예: `cn("rounded-radius", "rounded-none")` → `"rounded-none"` 으로 정상 병합.
+ * 프로젝트 커스텀 Tailwind 토큰(borderRadius, spacing, fontSize, boxShadow)을 인식하는 twMerge.
+ * 예: `cn("rounded-radius", "rounded-none")` → `"rounded-none"`,
+ *     `cn("text-foreground", "text-h1")` → `"text-foreground text-h1"`,
+ *     `cn("p-2", "p-md")` → `"p-md"` 으로 정상 병합.
  */
 const twMerge = extendTailwindMerge({
   extend: {
@@ -20,9 +22,27 @@ const twMerge = extendTailwindMerge({
         "radius-4xl",
         "radius-full",
       ],
+      spacing: [
+        "3xs",
+        "2xs",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl",
+        "3xl",
+        "4xl",
+        "5xl",
+        "6xl",
+        "7xl",
+        "8xl",
+        "9xl",
+        "10xl",
+      ],
     },
     classGroups: {
-      "font-size": [{ text: ["caption"] }],
+      "font-size": [{ text: ["caption", "h1", "h2", "h3", "h4"] }],
       shadow: [{ shadow: ["2xs", "overlay"] }],
     },
   },

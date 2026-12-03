@@ -28,12 +28,14 @@
 
 - Use Tailwind utility classes. 인라인 스타일은 동적 값에만 한정.
 - IMPORTANT: 색상·간격·radius·타이포·shadow 를 **하드코딩하지 말 것** — 항상 토큰을 쓴다.
-  - 색상 토큰: `src/index.css` 의 RGB 채널 CSS 변수(`--primary` 등). Tailwind 에서 `bg-primary`, `text-foreground`, `border-input` …
+  - 색상 토큰: `src/tokens.css` 의 RGB 채널 CSS 변수(`--primary` 등, `src/index.css` 가 `@import`). Tailwind 에서 `bg-primary`, `text-foreground`, `border-input` …
     불투명도 유틸(`bg-primary/90`) 지원을 위해 `tailwind.config.js` 에서 `rgb(var(--x) / <alpha-value>)` 형식으로 노출.
-  - radius: `rounded-radius`(10) · `rounded-radius-sm`(4) · `rounded-radius-lg`(8) · `rounded-radius-xl`(12)
-  - 폰트: Pretendard, `text-xs/sm/base` (Figma 토큰값으로 lineHeight/letterSpacing 커스터마이즈됨)
-  - shadow: `shadow-xs`(tailwind-shadow/xs) · `shadow-btn`(채워진 버튼용 drop+inner)
-- 새 토큰이 필요하면 `src/index.css`(:root + .dark) 와 `tailwind.config.js` **양쪽**에 추가한다.
+  - spacing: `3xs`(2) · `2xs`(4) · `xs`(8) · `sm`(12) · `md`(16) · `lg`(20) · `xl`(24) · `2xl`(32) … `10xl`(144) (P.V UI Kit Page `4097:39`)
+  - radius: `rounded-radius-none`(0) · `rounded-radius-sm`(6) · `rounded-radius-md`(8) · `rounded-radius`/`rounded-radius-lg`(10) · `rounded-radius-xl`(14) · `rounded-radius-2xl`(16) · `rounded-radius-3xl`(22) · `rounded-radius-4xl`(26) · `rounded-radius-full`(9999) (P.V UI Kit Page `4098:25`)
+  - 폰트: Pretendard / Geist Mono, `text-xs/caption/sm/base/lg` + `text-h1..h4` (P.V UI Kit Page `1953:8995`)
+  - shadow: `shadow-2xs/xs/sm/md/lg/xl/2xl` · `shadow-overlay`(플로팅 패널용 = `shadow-lg`) (P.V UI Kit Page `1953:8997`)
+- 새 토큰이 필요하면 `src/tokens.css`(:root + .dark) 와 `tailwind.config.js` **양쪽**에 추가한다.
+- IMPORTANT: `tailwind.config.js` 에 커스텀 `borderRadius`, `spacing`, `fontSize`, `boxShadow` 토큰을 추가·변경하면 **반드시 `src/lib/utils.ts` 의 `extendTailwindMerge` 설정도 함께 갱신**한다. 미등록 커스텀 토큰은 `cn()` 병합 시 기본 유틸리티(`rounded-none`, `text-foreground`, `p-4` 등)와 충돌하거나 덮어쓰기가 무시된다.
 - 테마 커스터마이징은 `tailwind.config.js`.
 
 ## Figma 추출 규칙 (REST — 수동·자동 동일 경로)
