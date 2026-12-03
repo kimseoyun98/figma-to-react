@@ -1,22 +1,24 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "./icons";
+import { CheckIcon, ChevronRightIcon } from "./icons";
 
 /**
- * Menubar — P.V UI Kit Menubar 컴포넌트 (Page 2047:14156, Node 2047:14217, 2047:14210)
+ * Menubar — P.V UI Kit Menubar 컴포넌트 (Page `2047:14156`, Node `2047:14217`, Menubar Item `2047:14210`)
  *
- * 구성:
- * - Menubar: 메뉴바 루트 컨테이너 (rounded-radius, border, p-1, gap-1)
- * - MenubarMenu: 단일 메뉴 영역 단위
- * - MenubarTrigger: 상단 메뉴 버튼 (Default / Active: rounded-md, text-xs, font-medium)
- * - MenubarContent: 드롭다운 메뉴 패널 (rounded-radius, border, bg-popover, p-1, shadow-md)
- * - MenubarItem: 일반 액션 항목 (rounded-radius-sm, text-xs, SEED 150ms 모션)
- * - MenubarCheckboxItem: 체크박스 선택 항목
- * - MenubarRadioGroup / MenubarRadioItem: 라디오 선택 항목
- * - MenubarSub / MenubarSubTrigger / MenubarSubContent: 중첩 서브메뉴
- * - MenubarSeparator: 메뉴 구분선
- * - MenubarLabel: 메뉴 그룹 라벨
- * - MenubarShortcut: 우측 단축키 텍스트
+ * Figma 스펙:
+ * - `Menubar` (`2047:14217`): `h-7` (28px), `p-3xs` (2px), `gap-0`, `rounded-radius` (10px), `border border-border`, `bg-background`
+ * - `MenubarTrigger` (`2047:14210`): `h-xl` (24px), `p-2xs` (4px), `gap-xs` (8px), `text-xs font-medium leading-4` (12/16px w500)
+ *   - Default (`2047:14211`): `rounded-radius-sm` (6px), 투명 배경
+ *   - Active (`2047:14213`): `rounded-radius-md` (8px), `bg-muted` (#f5f5f5)
+ * - `MenubarContent` / `MenubarSubContent` (`2047:14246` Dropdown Menu): `p-3xs` (2px), `rounded-radius` (10px), `border border-border`, `bg-popover`, `shadow-md`
+ * - `MenubarItem` / `MenubarCheckboxItem` / `MenubarRadioItem` / `MenubarSubTrigger`: `min-h-7` (28px), `px-xs py-2xs` (4/8px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5` (14/20px w400)
+ *
+ * ### 상태 진리표 (MenubarTrigger Truth Table)
+ * | State   | Background     | Radius             | Text                          |
+ * |---------|----------------|--------------------|-------------------------------|
+ * | Default | transparent    | `rounded-radius-sm`| `text-xs font-medium` (#000)  |
+ * | Active  | `bg-muted`     | `rounded-radius-md`| `text-xs font-medium` (#000)  |
+ * | Disabled| transparent    | `rounded-radius-sm`| `opacity-50`                  |
  */
 
 interface MenubarContextValue {
@@ -30,14 +32,16 @@ interface MenubarContextValue {
 
 const MenubarContext = React.createContext<MenubarContextValue | null>(null);
 
-export interface MenubarProps extends React.HTMLAttributes<HTMLDivElement> {
-  value?: string;
+export interface MenubarProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue"> {
+  value?: string | null;
+  defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
 }
 
 export const Menubar = React.forwardRef<HTMLDivElement, MenubarProps>(
-  ({ className, value, onValueChange, children, ...props }, ref) => {
-    const [internalActive, setInternalActive] = React.useState<string | null>(null);
+  ({ className, value, defaultValue = null, onValueChange, children, ...props }, ref) => {
+    const [internalActive, setInternalActive] = React.useState<string | null>(defaultValue);
     const containerRef = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => containerRef.current as HTMLDivElement);
 
@@ -61,6 +65,7 @@ export const Menubar = React.forwardRef<HTMLDivElement, MenubarProps>(
     }, [setActiveMenu]);
 
     React.useEffect(() => {
+      if (activeMenu === null) return;
       const handlePointerDownOutside = (event: MouseEvent) => {
         if (
           containerRef.current &&
@@ -82,7 +87,7 @@ export const Menubar = React.forwardRef<HTMLDivElement, MenubarProps>(
         document.removeEventListener("mousedown", handlePointerDownOutside);
         document.removeEventListener("keydown", handleEscape);
       };
-    }, [closeAll]);
+    }, [activeMenu, closeAll]);
 
     return (
       <MenubarContext.Provider
@@ -99,9 +104,10 @@ export const Menubar = React.forwardRef<HTMLDivElement, MenubarProps>(
           ref={containerRef}
           role="menubar"
           aria-orientation="horizontal"
+          data-slot="menubar"
           data-node-id="2047:14217"
           className={cn(
-            "flex h-10 items-center gap-1 rounded-radius border border-border bg-background p-1 shadow-xs",
+            "inline-flex h-7 items-center gap-0 rounded-radius border border-border bg-background p-3xs",
             className
           )}
           {...props}
@@ -143,17 +149,22 @@ export function MenubarMenu({ value, children }: MenubarMenuProps) {
 
   return (
     <MenubarMenuContext.Provider value={{ id, isOpen, triggerRef }}>
-      <div className="relative inline-block">{children}</div>
+      <div data-slot="menubar-menu" className="relative inline-flex items-center">
+        {children}
+      </div>
     </MenubarMenuContext.Provider>
   );
 }
 
 // ================= MenubarTrigger =================
 export interface MenubarTriggerProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** 정적 미리보기용 Active 상태 강제 지정 (Figma `State: Active`) */
+  active?: boolean;
+}
 
 export const MenubarTrigger = React.forwardRef<HTMLButtonElement, MenubarTriggerProps>(
-  ({ className, disabled, onClick, onMouseEnter, ...props }, ref) => {
+  ({ className, active, disabled, onClick, onMouseEnter, ...props }, ref) => {
     const menubar = React.useContext(MenubarContext);
     const menu = React.useContext(MenubarMenuContext);
     const localRef = React.useRef<HTMLButtonElement | null>(null);
@@ -163,7 +174,7 @@ export const MenubarTrigger = React.forwardRef<HTMLButtonElement, MenubarTrigger
       menu.triggerRef = localRef;
     }
 
-    const isOpen = menu?.isOpen ?? false;
+    const isOpen = active ?? menu?.isOpen ?? false;
 
     return (
       <button
@@ -173,19 +184,20 @@ export const MenubarTrigger = React.forwardRef<HTMLButtonElement, MenubarTrigger
         aria-haspopup="menu"
         aria-expanded={isOpen}
         disabled={disabled}
+        data-slot="menubar-trigger"
         data-state={isOpen ? "open" : "closed"}
         data-node-id="2047:14210"
         className={cn(
-          "flex cursor-pointer select-none items-center rounded-md px-3 py-1 text-xs font-medium text-foreground outline-none transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-          "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground active:scale-[0.98]",
-          isOpen && "bg-accent text-accent-foreground shadow-2xs",
+          "inline-flex h-xl cursor-pointer select-none items-center gap-xs p-2xs text-xs font-medium leading-4 text-foreground outline-none transition-colors duration-150",
+          "hover:rounded-radius-md hover:bg-muted focus-visible:rounded-radius-md focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+          isOpen ? "rounded-radius-md bg-muted" : "rounded-radius-sm bg-transparent",
           disabled && "pointer-events-none opacity-50",
           className
         )}
         onClick={(e) => {
           if (disabled) return;
           if (menu && menubar) {
-            menubar.setActiveMenu(isOpen ? null : menu.id);
+            menubar.setActiveMenu(menu.isOpen ? null : menu.id);
           }
           onClick?.(e);
         }}
@@ -208,28 +220,33 @@ export interface MenubarContentProps
   extends React.HTMLAttributes<HTMLDivElement> {
   align?: "start" | "center" | "end";
   sideOffset?: number;
+  /** 문서/갤러리에서 트리거와 겹치지 않게 정적 흐름으로 렌더 */
+  inline?: boolean;
 }
 
 export const MenubarContent = React.forwardRef<HTMLDivElement, MenubarContentProps>(
-  ({ className, align = "start", sideOffset = 4, children, ...props }, ref) => {
+  ({ className, align = "start", sideOffset = 4, inline = false, children, style, ...props }, ref) => {
     const menu = React.useContext(MenubarMenuContext);
-    if (!menu?.isOpen) return null;
+    if (!inline && !menu?.isOpen) return null;
 
     return (
       <div
         ref={ref}
         role="menu"
         aria-orientation="vertical"
+        data-slot="menubar-content"
         data-node-id="2047:14246"
         className={cn(
-          "absolute z-50 min-w-[12rem] rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-          "animate-in fade-in-0 zoom-in-95",
-          align === "start" && "left-0",
-          align === "center" && "left-1/2 -translate-x-1/2",
-          align === "end" && "right-0",
+          "min-w-[220px] rounded-radius border border-border bg-popover p-3xs text-popover-foreground shadow-md",
+          !inline && [
+            "absolute z-50 transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+            align === "start" && "left-0",
+            align === "center" && "left-1/2 -translate-x-1/2",
+            align === "end" && "right-0",
+          ],
           className
         )}
-        style={{ top: `calc(100% + ${sideOffset}px)` }}
+        style={inline ? style : { top: `calc(100% + ${sideOffset}px)`, ...style }}
         {...props}
       >
         {children}
@@ -244,10 +261,11 @@ export interface MenubarItemProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   inset?: boolean;
   destructive?: boolean;
+  icon?: React.ReactNode;
 }
 
 export const MenubarItem = React.forwardRef<HTMLButtonElement, MenubarItemProps>(
-  ({ className, inset, destructive, disabled, onClick, children, ...props }, ref) => {
+  ({ className, inset, destructive, icon, disabled, onClick, children, ...props }, ref) => {
     const menubar = React.useContext(MenubarContext);
 
     return (
@@ -256,11 +274,12 @@ export const MenubarItem = React.forwardRef<HTMLButtonElement, MenubarItemProps>
         type="button"
         role="menuitem"
         disabled={disabled}
+        data-slot="menubar-item"
         className={cn(
-          "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
-          "text-foreground hover:bg-secondary focus-visible:bg-secondary",
+          "relative flex min-h-7 w-full cursor-pointer select-none items-center gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors duration-150",
+          "hover:bg-muted focus-visible:bg-muted",
           destructive && "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10",
-          inset && "pl-8",
+          inset && !icon && "pl-2xl",
           disabled && "pointer-events-none opacity-50",
           className
         )}
@@ -271,6 +290,11 @@ export const MenubarItem = React.forwardRef<HTMLButtonElement, MenubarItemProps>
         }}
         {...props}
       >
+        {icon && (
+          <span className="flex size-md shrink-0 items-center justify-center text-foreground">
+            {icon}
+          </span>
+        )}
         {children}
       </button>
     );
@@ -297,9 +321,11 @@ export const MenubarCheckboxItem = React.forwardRef<
       type="button"
       role="menuitemcheckbox"
       aria-checked={checked}
+      data-slot="menubar-checkbox-item"
+      data-state={checked ? "checked" : "unchecked"}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
-        "text-foreground hover:bg-secondary focus-visible:bg-secondary",
+        "relative flex min-h-7 w-full cursor-pointer select-none items-center gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors duration-150",
+        "hover:bg-muted focus-visible:bg-muted",
         props.disabled && "pointer-events-none opacity-50",
         className
       )}
@@ -311,8 +337,16 @@ export const MenubarCheckboxItem = React.forwardRef<
       }}
       {...props}
     >
-      <span className="absolute left-2 flex size-3.5 items-center justify-center">
-        {checked && <CheckIcon className="size-3.5 stroke-[2.5]" />}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex size-md shrink-0 items-center justify-center rounded-radius-sm border transition-colors",
+          checked
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-input bg-background"
+        )}
+      >
+        {checked && <CheckIcon size={12} strokeWidth={2.5} />}
       </span>
       {children}
     </button>
@@ -343,7 +377,7 @@ export function MenubarRadioGroup({
 }: MenubarRadioGroupProps) {
   return (
     <MenubarRadioGroupContext.Provider value={{ value, onValueChange }}>
-      <div role="group" {...props}>
+      <div role="group" data-slot="menubar-radio-group" {...props}>
         {children}
       </div>
     </MenubarRadioGroupContext.Provider>
@@ -369,9 +403,11 @@ export const MenubarRadioItem = React.forwardRef<
       type="button"
       role="menuitemradio"
       aria-checked={isChecked}
+      data-slot="menubar-radio-item"
+      data-state={isChecked ? "checked" : "unchecked"}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
-        "text-foreground hover:bg-secondary focus-visible:bg-secondary",
+        "relative flex min-h-7 w-full cursor-pointer select-none items-center gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors duration-150",
+        "hover:bg-muted focus-visible:bg-muted",
         props.disabled && "pointer-events-none opacity-50",
         className
       )}
@@ -383,8 +419,11 @@ export const MenubarRadioItem = React.forwardRef<
       }}
       {...props}
     >
-      <span className="absolute left-2 flex size-3.5 items-center justify-center">
-        {isChecked && <CircleIcon className="size-2 fill-current" />}
+      <span
+        aria-hidden="true"
+        className="flex size-md shrink-0 items-center justify-center text-foreground"
+      >
+        {isChecked && <CheckIcon size={14} strokeWidth={2} />}
       </span>
       {children}
     </button>
@@ -401,15 +440,17 @@ interface MenubarSubContextValue {
 const MenubarSubContext = React.createContext<MenubarSubContextValue | null>(null);
 
 export interface MenubarSubProps {
+  defaultOpen?: boolean;
   children: React.ReactNode;
 }
 
-export function MenubarSub({ children }: MenubarSubProps) {
-  const [isOpen, setIsOpen] = React.useState(false);
+export function MenubarSub({ defaultOpen = false, children }: MenubarSubProps) {
+  const [isOpen, setIsOpen] = React.useState(defaultOpen);
 
   return (
     <MenubarSubContext.Provider value={{ isOpen, setIsOpen }}>
       <div
+        data-slot="menubar-sub"
         className="relative"
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
@@ -423,13 +464,15 @@ export function MenubarSub({ children }: MenubarSubProps) {
 export interface MenubarSubTriggerProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   inset?: boolean;
+  active?: boolean;
 }
 
 export const MenubarSubTrigger = React.forwardRef<
   HTMLButtonElement,
   MenubarSubTriggerProps
->(({ className, inset, children, ...props }, ref) => {
+>(({ className, inset, active, children, ...props }, ref) => {
   const sub = React.useContext(MenubarSubContext);
+  const isOpen = active ?? sub?.isOpen ?? false;
 
   return (
     <button
@@ -437,12 +480,14 @@ export const MenubarSubTrigger = React.forwardRef<
       type="button"
       role="menuitem"
       aria-haspopup="menu"
-      aria-expanded={sub?.isOpen}
+      aria-expanded={isOpen}
+      data-slot="menubar-sub-trigger"
+      data-state={isOpen ? "open" : "closed"}
       className={cn(
-        "flex w-full cursor-pointer select-none items-center rounded-radius-sm px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-        "text-foreground hover:bg-secondary focus-visible:bg-secondary",
-        sub?.isOpen && "bg-secondary",
-        inset && "pl-8",
+        "flex min-h-7 w-full cursor-pointer select-none items-center gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors duration-150",
+        "hover:bg-muted focus-visible:bg-muted",
+        isOpen && "bg-muted",
+        inset && "pl-2xl",
         props.disabled && "pointer-events-none opacity-50",
         className
       )}
@@ -450,29 +495,33 @@ export const MenubarSubTrigger = React.forwardRef<
       {...props}
     >
       <span className="flex-1 text-left">{children}</span>
-      <ChevronRightIcon className="ml-auto size-3.5 opacity-60" />
+      <ChevronRightIcon size={16} className="ml-auto text-foreground" />
     </button>
   );
 });
 MenubarSubTrigger.displayName = "MenubarSubTrigger";
 
 export interface MenubarSubContentProps
-  extends React.HTMLAttributes<HTMLDivElement> {}
+  extends React.HTMLAttributes<HTMLDivElement> {
+  inline?: boolean;
+}
 
 export const MenubarSubContent = React.forwardRef<
   HTMLDivElement,
   MenubarSubContentProps
->(({ className, ...props }, ref) => {
+>(({ className, inline = false, ...props }, ref) => {
   const sub = React.useContext(MenubarSubContext);
-  if (!sub?.isOpen) return null;
+  if (!inline && !sub?.isOpen) return null;
 
   return (
     <div
       ref={ref}
       role="menu"
       aria-orientation="vertical"
+      data-slot="menubar-sub-content"
       className={cn(
-        "absolute left-full top-0 z-50 -ml-1 min-w-[10rem] overflow-hidden rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] animate-in fade-in-0 zoom-in-95",
+        "min-w-[128px] rounded-radius border border-border bg-popover p-3xs text-popover-foreground shadow-md",
+        !inline && "absolute left-full top-0 z-50 -ml-2xs",
         className
       )}
       {...props}
@@ -493,7 +542,8 @@ export const MenubarSeparator = React.forwardRef<
     ref={ref}
     role="separator"
     aria-orientation="horizontal"
-    className={cn("-mx-1 my-1 h-px bg-border", className)}
+    data-slot="menubar-separator"
+    className={cn("-mx-3xs my-2xs h-px bg-border", className)}
     {...props}
   />
 ));
@@ -510,9 +560,10 @@ export const MenubarLabel = React.forwardRef<HTMLDivElement, MenubarLabelProps>(
     <div
       ref={ref}
       role="presentation"
+      data-slot="menubar-label"
       className={cn(
-        "px-2 py-1.5 text-xs font-semibold text-muted-foreground",
-        inset && "pl-8",
+        "flex h-2xl items-center px-xs text-xs font-medium leading-4 text-muted-foreground",
+        inset && "pl-2xl",
         className
       )}
       {...props}
@@ -531,8 +582,9 @@ export const MenubarShortcut = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <span
     ref={ref}
+    data-slot="menubar-shortcut"
     className={cn(
-      "ml-auto text-[10px] tracking-widest text-muted-foreground opacity-80",
+      "ml-auto text-sm font-normal leading-5 text-muted-foreground",
       className
     )}
     {...props}
