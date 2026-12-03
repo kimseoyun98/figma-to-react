@@ -5,18 +5,20 @@ import {
   AlertCircleIcon,
   AlertTriangleIcon,
   InfoIcon,
-  SpinnerIcon,
   CloseIcon,
 } from "./icons";
+import { Spinner } from "./spinner";
 
 /**
- * Toast / Sonner — P.V UI Kit Sonner (Node 2047:14610, Page 2047:14487).
+ * Toast / Sonner — P.V UI Kit Sonner (Node 2047:14542 & 2047:14610, Page 2047:14487).
  *
- * P.V UI Kit 스펙:
- * - 4종 레이아웃: Simple / Loading / Line and button / Lines and button
- * - 카드 형태: 10px 반경(rounded-radius), border-border, bg-card, shadow-lg 플로팅
- * - 상태별 아이콘: Success / Error / Warning / Info / Loading (Lucide 기반 정식 아이콘)
- * - SEED 150ms cubic-bezier(0.2, 0, 0, 1) 스프링 슬라이드 & 페이드 모션
+ * P.V UI Kit 1:1 스펙:
+ * - 카드: w-full max-w-[356px], p-md(16px), rounded-radius(10px), bg-background, border-border, shadow-sm
+ * - Sonner Content (2047:14610): Simple / Loading / Line and button / Lines and button
+ *   - 가로 간격 gap-sm(12px), 세로 텍스트 간격 gap-2xs(4px)
+ *   - Line 1: 14/20px w500 text-foreground, Line 2: 12/16px w400 text-muted-foreground
+ *   - Loading: 16×16 Spinner, Content Icon: 20×20
+ * - Stack: 1 Level / 2 Levels / 3 Levels × Order: Bottom to Top / Top to Bottom
  */
 export interface ToastProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /** 알림 제목 (Line 1) */
@@ -31,15 +33,19 @@ export interface ToastProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   action?: React.ReactNode;
   /** 닫기 핸들러 */
   onClose?: () => void;
+  /** 스택 깊이 (P.V UI Kit Stack: 1 / 2 / 3 Levels) */
+  stack?: 1 | 2 | 3;
+  /** 스택 쌓임 방향 (P.V UI Kit Order: Bottom to Top / Top to Bottom) */
+  order?: "bottom-to-top" | "top-to-bottom";
 }
 
-const statusIcons = {
+const statusIcons: Record<NonNullable<ToastProps["type"]>, React.ReactNode> = {
   default: null,
-  success: <CheckCircleIcon className="size-4 text-success" />,
-  error: <AlertCircleIcon className="size-4 text-destructive" />,
-  warning: <AlertTriangleIcon className="size-4 text-warning" />,
-  info: <InfoIcon className="size-4 text-info" />,
-  loading: <SpinnerIcon className="size-4 animate-spin text-muted-foreground" />,
+  success: <CheckCircleIcon className="size-lg text-success" />,
+  error: <AlertCircleIcon className="size-lg text-destructive" />,
+  warning: <AlertTriangleIcon className="size-lg text-warning" />,
+  info: <InfoIcon className="size-lg text-info" />,
+  loading: <Spinner size="sm" className="text-foreground" />,
 };
 
 const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
@@ -52,6 +58,8 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
       icon,
       action,
       onClose,
+      stack = 1,
+      order = "bottom-to-top",
       children,
       ...props
     },
@@ -64,45 +72,108 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
 
     const contentText = title ?? children;
     const subText = title ? (description ?? children) : description;
+    const hasSubText = subText != null && subText !== contentText && subText !== "";
+    const isLoadingIcon = type === "loading" && icon === undefined;
 
-    return (
+    const card = (
       <div
         ref={ref}
         role="status"
         aria-live="polite"
-        data-node-id="2047:14610"
+        data-slot="sonner"
+        data-node-id="2047:14542"
         className={cn(
-          "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-radius border border-border bg-card p-3.5 shadow-lg",
+          "pointer-events-auto relative z-20 flex w-full max-w-[356px] items-center gap-sm rounded-radius border border-border bg-background p-md shadow-sm",
           "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           className
         )}
         {...props}
       >
         {resolvedIcon && (
-          <span className="mt-0.5 inline-flex shrink-0 [&>svg]:size-4">{resolvedIcon}</span>
+          <span
+            data-slot="sonner-icon"
+            className={cn(
+              "inline-flex shrink-0 items-center justify-center text-foreground",
+              isLoadingIcon ? "[&>svg]:size-md" : "[&>svg]:size-lg",
+              hasSubText && "self-start"
+            )}
+          >
+            {resolvedIcon}
+          </span>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div
+          data-slot="sonner-content"
+          data-node-id="2047:14610"
+          className="flex min-w-0 flex-1 flex-col gap-2xs"
+        >
           {contentText != null && (
             <p className="text-sm font-medium leading-5 text-foreground">{contentText}</p>
           )}
-          {subText != null && subText !== contentText && (
-            <p className="text-xs leading-normal text-muted-foreground">{subText}</p>
+          {hasSubText && (
+            <p className="text-xs font-normal leading-4 text-muted-foreground">{subText}</p>
           )}
         </div>
 
-        {action && <div className="ml-1 shrink-0">{action}</div>}
+        {action && (
+          <div data-slot="sonner-action" className="shrink-0">
+            {action}
+          </div>
+        )}
 
         {onClose && (
           <button
             type="button"
             aria-label="닫기"
             onClick={onClose}
-            className="ml-1 -mr-1 -mt-1 rounded-full p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95"
+            className="inline-flex size-lg shrink-0 items-center justify-center rounded-radius-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <CloseIcon className="size-3.5" />
           </button>
         )}
+      </div>
+    );
+
+    if (stack <= 1) {
+      return card;
+    }
+
+    const isBottomToTop = order === "bottom-to-top";
+
+    return (
+      <div
+        data-slot="sonner-stack"
+        data-stack={stack}
+        data-order={order}
+        className={cn(
+          "relative w-full max-w-[356px]",
+          stack === 2 && (isBottomToTop ? "pt-[15px]" : "pb-[15px]"),
+          stack === 3 && (isBottomToTop ? "pt-[30px]" : "pb-[30px]")
+        )}
+      >
+        {stack === 3 && (
+          <div
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute left-md right-md z-0 h-[52px] rounded-radius border border-border bg-background shadow-sm",
+              isBottomToTop ? "top-0" : "bottom-0"
+            )}
+          />
+        )}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute left-xs right-xs z-10 h-[52px] rounded-radius border border-border bg-background shadow-sm",
+            isBottomToTop
+              ? stack === 3
+                ? "top-[15px]"
+                : "top-0"
+              : stack === 3
+                ? "bottom-[15px]"
+                : "bottom-0"
+          )}
+        />
+        {card}
       </div>
     );
   }
