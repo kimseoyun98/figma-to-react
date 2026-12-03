@@ -68,8 +68,21 @@ export type {
 } from "./attachment";
 export { Item, ItemTitle, ItemDescription } from "./item";
 export type { ItemProps, ItemSize, ItemVariant, ItemInteraction } from "./item";
-export { Marker } from "./marker";
-export type { MarkerProps, MarkerVariant, MarkerState } from "./marker";
+export {
+  Marker,
+  MarkerBorder,
+  MarkerSeparator,
+  MarkerAccordion,
+} from "./marker";
+export type {
+  MarkerProps,
+  MarkerVariant,
+  MarkerState,
+  MarkerBorderProps,
+  MarkerSeparatorProps,
+  MarkerSeparatorVariant,
+  MarkerAccordionProps,
+} from "./marker";
 export {
   NavigationMenu,
   NavigationMenuList,
@@ -80,9 +93,11 @@ export {
 } from "./navigation-menu";
 export type {
   NavigationMenuProps,
+  NavigationMenuItemProps,
   NavigationMenuTriggerProps,
   NavigationMenuContentProps,
   NavigationMenuLinkProps,
+  NavigationMenuVisualState,
 } from "./navigation-menu";
 export {
   Menubar,

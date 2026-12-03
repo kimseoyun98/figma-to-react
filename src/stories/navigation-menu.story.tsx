@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   NavigationMenu,
   NavigationMenuList,
@@ -8,91 +7,127 @@ import {
   NavigationMenuLink,
 } from "../components/ui/navigation-menu";
 import {
-  SettingsIcon,
-  InfoIcon,
-  UserIcon,
+  AlertCircleIcon,
   CheckCircleIcon,
-  FileTextIcon,
+  CircleIcon,
 } from "../components/ui/icons";
 import type { Story } from "../playground/types";
 
+const COMPONENTS_GRID = [
+  {
+    title: "Alert Dialog",
+    description:
+      "A modal dialog that interrupts the user with important content and expects a response.",
+  },
+  {
+    title: "Hover Card",
+    description: "For sighted users to preview content available behind a link.",
+  },
+  {
+    title: "Progress",
+    description:
+      "Displays an indicator showing the completion progress of a task, typically...",
+  },
+  {
+    title: "Scroll-area",
+    description: "Visually or semantically separates content.",
+  },
+  {
+    title: "Tabs",
+    description:
+      "A set of layered sections of content—known as tab panels—that are displayed...",
+  },
+  {
+    title: "Tooltip",
+    description:
+      "A popup that displays information related to an element when the element receives...",
+  },
+] as const;
+
 function InteractiveNavMenu() {
-  const [openIndex, setOpenIndex] = React.useState<number | null>(0);
-
-  const toggle = (idx: number) => {
-    setOpenIndex((prev) => (prev === idx ? null : idx));
-  };
-
   return (
-    <div className="flex min-h-[320px] flex-col items-start gap-6 p-4">
-      <NavigationMenu>
+    <div className="flex min-h-[280px] flex-col items-start p-md">
+      <NavigationMenu defaultValue="getting-started">
         <NavigationMenuList>
-          {/* Item 1: Dropdown */}
-          <NavigationMenuItem>
-            <NavigationMenuTrigger
-              isOpen={openIndex === 0}
-              onClick={() => toggle(0)}
-            >
-              제품 소개
-            </NavigationMenuTrigger>
-            <NavigationMenuContent isOpen={openIndex === 0} className="w-[320px]">
-              <div className="flex flex-col gap-1">
+          <NavigationMenuItem value="getting-started">
+            <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+            <NavigationMenuContent className="w-[460px]">
+              <div className="flex flex-col">
                 <NavigationMenuLink
-                  href="#"
-                  title="디자인 시스템 (P.V UI Kit)"
-                  description="일관된 사용자 경험을 위한 공식 React 컴포넌트 라이브러리"
-                  leftIcon={<CheckCircleIcon size={16} className="text-primary" />}
+                  href="#introduction"
+                  onClick={(e) => e.preventDefault()}
+                  title="Introduction"
+                  description="Re-usable components built with Tailwind CSS."
                 />
                 <NavigationMenuLink
-                  href="#"
-                  title="Figma MCP 파이프라인"
-                  description="피그마 디자인 토큰 및 레이아웃을 코드로 자동 동기화"
-                  leftIcon={<FileTextIcon size={16} />}
+                  href="#installation"
+                  onClick={(e) => e.preventDefault()}
+                  title="Installation"
+                  description="How to install dependencies and structure your app."
                 />
                 <NavigationMenuLink
-                  href="#"
-                  title="인터랙션 연구소"
-                  description="SEED 규격 햅틱 애니메이션 및 마이크로 모션 랩"
-                  leftIcon={<SettingsIcon size={16} />}
+                  href="#typography"
+                  onClick={(e) => e.preventDefault()}
+                  title="Typography"
+                  description="Styles for headings, paragraphs, lists...etc"
                 />
               </div>
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          {/* Item 2: Dropdown */}
-          <NavigationMenuItem>
-            <NavigationMenuTrigger
-              isOpen={openIndex === 1}
-              onClick={() => toggle(1)}
-            >
-              솔루션
-            </NavigationMenuTrigger>
-            <NavigationMenuContent isOpen={openIndex === 1} className="w-[280px]">
-              <div className="flex flex-col gap-1">
-                <NavigationMenuLink
-                  href="#"
-                  title="엔터프라이즈 결제"
-                  description="대규모 결제 트래픽을 위한 고성능 모듈"
-                  leftIcon={<InfoIcon size={16} />}
-                />
-                <NavigationMenuLink
-                  href="#"
-                  title="파트너사 연동"
-                  description="간편 API 및 웹훅 연동 가이드"
-                  leftIcon={<UserIcon size={16} />}
-                />
+          <NavigationMenuItem value="components">
+            <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+            <NavigationMenuContent className="w-[610px]">
+              <div className="grid grid-cols-2 gap-2xs">
+                {COMPONENTS_GRID.map((item) => (
+                  <NavigationMenuLink
+                    key={item.title}
+                    href={`#${item.title.toLowerCase()}`}
+                    onClick={(e) => e.preventDefault()}
+                    title={item.title}
+                    description={item.description}
+                  />
+                ))}
               </div>
             </NavigationMenuContent>
           </NavigationMenuItem>
 
-          {/* Item 3: Simple link */}
-          <NavigationMenuItem>
-            <NavigationMenuLink href="#">문서</NavigationMenuLink>
+          <NavigationMenuItem value="with-icon">
+            <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
+            <NavigationMenuContent className="w-[200px]">
+              <div className="flex flex-col">
+                <NavigationMenuLink
+                  href="#backlog"
+                  onClick={(e) => e.preventDefault()}
+                  variant="item"
+                  leftIcon={<AlertCircleIcon size={16} />}
+                >
+                  Backlog
+                </NavigationMenuLink>
+                <NavigationMenuLink
+                  href="#todo"
+                  onClick={(e) => e.preventDefault()}
+                  variant="item"
+                  leftIcon={<CircleIcon size={16} />}
+                >
+                  To Do
+                </NavigationMenuLink>
+                <NavigationMenuLink
+                  href="#done"
+                  onClick={(e) => e.preventDefault()}
+                  variant="item"
+                  leftIcon={<CheckCircleIcon size={16} />}
+                >
+                  Done
+                </NavigationMenuLink>
+              </div>
+            </NavigationMenuContent>
           </NavigationMenuItem>
 
-          {/* Item 4: Simple link */}
-          <NavigationMenuItem>
-            <NavigationMenuLink href="#">고객지원</NavigationMenuLink>
+          <NavigationMenuItem value="docs">
+            <NavigationMenuLink href="#docs" onClick={(e) => e.preventDefault()}>
+              Docs
+            </NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
@@ -102,68 +137,174 @@ function InteractiveNavMenu() {
 
 export const navigationMenuStory: Story = {
   name: "Navigation Menu",
-  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=2078-520",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=2047-14828",
   controls: [],
   render: () => <InteractiveNavMenu />,
   gallery: (
-    <div className="flex flex-col gap-12 max-w-2xl">
-      {/* 1. Header Bar Example */}
-      <div>
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          1. Header Navigation Bar (GNB)
-        </h4>
-        <div className="flex items-center justify-between rounded-xl border border-border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-6">
-            <span className="font-bold text-sm tracking-tight text-foreground">PAYVERSE</span>
-            <NavigationMenu>
-              <NavigationMenuList>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger isOpen={false}>서비스</NavigationMenuTrigger>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger isOpen={false}>리소스</NavigationMenuTrigger>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuLink href="#">가격안내</NavigationMenuLink>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" className="rounded-lg px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted">
-              로그인
-            </button>
-            <button type="button" className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90">
-              시작하기
-            </button>
-          </div>
+    <div className="flex flex-col gap-2xl">
+      {/* 1. Navigation Menu bar (2078:525) */}
+      <div className="flex flex-col gap-xs">
+        <span className="text-xs font-medium text-muted-foreground">Navigation Menu</span>
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuLink href="#docs" onClick={(e) => e.preventDefault()}>
+                Docs
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+      </div>
+
+      {/* 2. Navigation Menu Button States (2078:550) */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-medium text-muted-foreground">
+          Navigation Menu Button (Default / Hover &amp; Active / Focus)
+        </span>
+        <div className="flex flex-wrap items-center gap-lg">
+          <NavigationMenuTrigger showChevron={false} visualState="default">
+            Nav Label
+          </NavigationMenuTrigger>
+          <NavigationMenuTrigger showChevron={false} visualState="active">
+            Nav Label
+          </NavigationMenuTrigger>
+          <NavigationMenuTrigger showChevron={false} visualState="focus">
+            Nav Label
+          </NavigationMenuTrigger>
+        </div>
+        <div className="flex flex-wrap items-center gap-lg">
+          <NavigationMenuTrigger
+            showChevron={false}
+            leftIcon={<CircleIcon size={16} />}
+            visualState="default"
+          >
+            Nav Label
+          </NavigationMenuTrigger>
+          <NavigationMenuTrigger
+            showChevron={false}
+            leftIcon={<CircleIcon size={16} />}
+            visualState="active"
+          >
+            Nav Label
+          </NavigationMenuTrigger>
+          <NavigationMenuTrigger
+            showChevron={false}
+            leftIcon={<CircleIcon size={16} />}
+            visualState="focus"
+          >
+            Nav Label
+          </NavigationMenuTrigger>
         </div>
       </div>
 
-      {/* 2. Menu Item Variants */}
-      <div>
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          2. Flyout Menu Items (Title + Description + Icon)
-        </h4>
-        <div className="flex flex-col gap-1.5 w-[320px] rounded-xl border border-border bg-popover p-2 shadow-md">
+      {/* 3. Navigation Menu Item States (2078:589) */}
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-medium text-muted-foreground">
+          Navigation Menu Item (Default / Hover &amp; Active / Focus)
+        </span>
+        <div className="grid max-w-[540px] grid-cols-3 gap-sm">
           <NavigationMenuLink
-            href="#"
-            title="대시보드 개요"
-            description="실시간 매출 및 주문 상태를 한눈에 파악합니다."
-            leftIcon={<CheckCircleIcon size={16} className="text-primary" />}
+            variant="item"
+            title="Nav dropdown item"
+            description="Dropdown item line 2"
+            visualState="default"
           />
           <NavigationMenuLink
-            href="#"
-            title="정산 및 환불 내역"
-            description="일별/월별 정산 리포트 및 자동 송금 관리"
-            leftIcon={<FileTextIcon size={16} />}
+            variant="item"
+            title="Nav dropdown item"
+            description="Dropdown item line 2"
+            visualState="active"
           />
           <NavigationMenuLink
-            href="#"
-            title="API 보안 키 관리"
-            description="REST API 인증 키 발급 및 권한 설정"
-            leftIcon={<SettingsIcon size={16} />}
+            variant="item"
+            title="Nav dropdown item"
+            description="Dropdown item line 2"
+            visualState="focus"
           />
+        </div>
+      </div>
+
+      {/* 4. Figma Examples (2078:610) */}
+      <div className="flex flex-col gap-xl">
+        {/* Example 1: Getting started */}
+        <div className="flex flex-col gap-xs">
+          <div className="flex items-center">
+            <NavigationMenuTrigger showChevron={false} visualState="active">
+              Getting started
+            </NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>Components</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>With Icon</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>Docs</NavigationMenuTrigger>
+          </div>
+          <NavigationMenuContent inline className="w-[512px] max-w-full">
+            <NavigationMenuLink
+              title="Introduction"
+              description="Re-usable components built with Tailwind CSS."
+            />
+            <NavigationMenuLink
+              title="Installation"
+              description="How to install dependencies and structure your app."
+            />
+            <NavigationMenuLink
+              title="Typography"
+              description="Styles for headings, paragraphs, lists...etc"
+            />
+          </NavigationMenuContent>
+        </div>
+
+        {/* Example 2: Components 2-col grid */}
+        <div className="flex flex-col gap-xs">
+          <div className="flex items-center">
+            <NavigationMenuTrigger showChevron={false}>Getting started</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false} visualState="active">
+              Components
+            </NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>With Icon</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>Docs</NavigationMenuTrigger>
+          </div>
+          <NavigationMenuContent inline className="w-[610px] max-w-full">
+            <div className="grid grid-cols-2 gap-2xs">
+              {COMPONENTS_GRID.map((item) => (
+                <NavigationMenuLink
+                  key={item.title}
+                  title={item.title}
+                  description={item.description}
+                />
+              ))}
+            </div>
+          </NavigationMenuContent>
+        </div>
+
+        {/* Example 3: With Icon */}
+        <div className="flex flex-col gap-xs">
+          <div className="flex items-center">
+            <NavigationMenuTrigger showChevron={false}>Getting started</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>Components</NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false} visualState="active">
+              With Icon
+            </NavigationMenuTrigger>
+            <NavigationMenuTrigger showChevron={false}>Docs</NavigationMenuTrigger>
+          </div>
+          <NavigationMenuContent inline className="w-[200px]">
+            <NavigationMenuLink variant="item" leftIcon={<AlertCircleIcon size={16} />}>
+              Backlog
+            </NavigationMenuLink>
+            <NavigationMenuLink variant="item" leftIcon={<CircleIcon size={16} />}>
+              To Do
+            </NavigationMenuLink>
+            <NavigationMenuLink variant="item" leftIcon={<CheckCircleIcon size={16} />}>
+              Done
+            </NavigationMenuLink>
+          </NavigationMenuContent>
         </div>
       </div>
     </div>
