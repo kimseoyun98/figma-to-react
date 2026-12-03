@@ -35,10 +35,10 @@ const sidePos: Record<NonNullable<TooltipProps["side"]>, string> = {
 };
 
 const arrowPos: Record<NonNullable<TooltipProps["side"]>, string> = {
-  top: "top-full left-1/2 -translate-x-1/2 border-t-neutral-900 border-x-transparent border-b-transparent dark:border-t-neutral-100",
-  bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-neutral-900 border-x-transparent border-t-transparent dark:border-b-neutral-100",
-  left: "left-full top-1/2 -translate-y-1/2 border-l-neutral-900 border-y-transparent border-r-transparent dark:border-l-neutral-100",
-  right: "right-full top-1/2 -translate-y-1/2 border-r-neutral-900 border-y-transparent border-l-transparent dark:border-r-neutral-100",
+  top: "top-full left-1/2 -translate-x-1/2 border-t-tooltip border-x-transparent border-b-transparent",
+  bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-tooltip border-x-transparent border-t-transparent",
+  left: "left-full top-1/2 -translate-y-1/2 border-l-tooltip border-y-transparent border-r-transparent",
+  right: "right-full top-1/2 -translate-y-1/2 border-r-tooltip border-y-transparent border-l-transparent",
 };
 
 const cursorPos: Record<
@@ -59,12 +59,12 @@ function TooltipCursorArrow({ className }: { className?: string }) {
       viewBox="0 0 30 30"
       className={cn("size-[30px]", className)}
       aria-hidden
-      style={{ filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.25))" }}
+      style={{ filter: "drop-shadow(0 2px 2px rgb(var(--backdrop) / 0.25))" }}
     >
-      <path d="M11 21.02V5L22.59 16.62H15.81L15.4 16.74L11 21.02Z" fill="white" />
-      <path d="M20.08 21.69L16.48 23.22L11.8 12.13L15.48 10.58L20.08 21.69Z" fill="white" />
-      <path d="M15.6526 13.6347L13.8085 14.4088L16.9048 21.7853L18.7489 21.0112L15.6526 13.6347Z" fill="black" />
-      <path d="M12 7.41V18.6L14.97 15.73L15.4 15.59H20.16L12 7.41Z" fill="black" />
+      <path d="M11 21.02V5L22.59 16.62H15.81L15.4 16.74L11 21.02Z" fill="rgb(var(--primary-foreground))" />
+      <path d="M20.08 21.69L16.48 23.22L11.8 12.13L15.48 10.58L20.08 21.69Z" fill="rgb(var(--primary-foreground))" />
+      <path d="M15.6526 13.6347L13.8085 14.4088L16.9048 21.7853L18.7489 21.0112L15.6526 13.6347Z" fill="rgb(var(--backdrop))" />
+      <path d="M12 7.41V18.6L14.97 15.73L15.4 15.59H20.16L12 7.41Z" fill="rgb(var(--backdrop))" />
     </svg>
   );
 }
@@ -127,7 +127,7 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
           id={tooltipId}
           role="tooltip"
           className={cn(
-            "pointer-events-none absolute z-50 flex flex-col gap-0.5 rounded-[8px] bg-neutral-900 px-3 py-1.5 text-xs text-white shadow-md dark:bg-neutral-100 dark:text-neutral-900",
+            "pointer-events-none absolute z-50 flex flex-col gap-0.5 rounded-radius-md bg-tooltip px-3 py-1.5 text-xs text-tooltip-foreground shadow-md",
             "opacity-0 scale-95 transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform]",
             !dismissed && "group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100",
             pos ? "transition-none" : sidePos[side]
@@ -146,13 +146,13 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
           <span className="flex items-center gap-2 whitespace-nowrap">
             <span className="font-medium leading-4">{content}</span>
             {shortcut && (
-              <kbd className="inline-flex h-4 items-center justify-center rounded bg-white/20 px-1 text-[10px] font-semibold text-white/90 dark:bg-neutral-900/10 dark:text-neutral-900">
+              <kbd className="inline-flex h-4 items-center justify-center rounded bg-tooltip-foreground/20 px-1 text-[10px] font-semibold text-tooltip-foreground/90">
                 {shortcut}
               </kbd>
             )}
           </span>
           {description && (
-            <span className="text-[11px] leading-tight text-white/75 dark:text-neutral-700 whitespace-nowrap">
+            <span className="text-[11px] leading-tight text-tooltip-foreground/75 whitespace-nowrap">
               {description}
             </span>
           )}

@@ -43,7 +43,7 @@ export const Item = React.forwardRef<HTMLDivElement, ItemProps>(
         data-interactive={isInteractive}
         aria-disabled={disabled}
         className={cn(
-          "flex items-center rounded-[10px] select-none transition-all duration-150",
+          "flex items-center rounded-radius select-none transition-all duration-150",
           // Sizes
           size === "default" && "min-h-16 px-3 py-2.5 gap-4",
           size === "small" && "min-h-14 px-2.5 py-2 gap-2.5",

@@ -8,8 +8,8 @@ import { CheckIcon, ChevronRightIcon } from "./icons";
  * Menu — P.V UI Kit Dropdown Menu 컴포넌트 (Page 1953:9015, Node 1953:21361).
  *
  * 구성:
- *  - 패널(Menu): rounded-[10px], border border-border, bg-popover, shadow-md, p-1, gap-0.5.
- *  - 항목(MenuItem): 3종 사이즈(sm: 28px, default/md: 32px, lg: 36px), rounded-[6px], SEED 150ms 햅틱 축소.
+ *  - 패널(Menu): rounded-radius, border border-border, bg-popover, shadow-md, p-1, gap-0.5.
+ *  - 항목(MenuItem): 3종 사이즈(sm: 28px, default/md: 32px, lg: 36px), rounded-radius-sm, SEED 150ms 햅틱 축소.
  *  - 좌측 장식(.Dropdown Menu Item Left Decoration, Node 1953:21749):
  *    | selected | icon | inset | 좌측 렌더 결과 |
  *    |----------|------|-------|----------------|
@@ -20,7 +20,7 @@ import { CheckIcon, ChevronRightIcon } from "./icons";
  *  - 그룹 라벨(MenuGroupTitle / MenuLabel), 구분선(MenuSeparator), 단축키(MenuShortcut).
  */
 const menuItemVariants = cva(
-  "flex w-full select-none items-center rounded-[6px] px-2 text-left font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+  "flex w-full select-none items-center rounded-radius-sm px-2 text-left font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
   {
     variants: {
       size: {
@@ -72,7 +72,7 @@ const Menu = React.forwardRef<HTMLDivElement, MenuProps>(
         aria-orientation="vertical"
         data-node-id="1953:21361"
         className={cn(
-          "flex flex-col gap-0.5 rounded-[10px] border border-border bg-popover p-1 shadow-md",
+          "flex flex-col gap-0.5 rounded-radius border border-border bg-popover p-1 shadow-md",
           className
         )}
         onKeyDown={(e) => {
@@ -190,7 +190,7 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
           >
             <span
               data-state={switchChecked ? "on" : "off"}
-              className="block size-[10px] rounded-full bg-white dark:bg-neutral-100 shadow-xs transition-transform data-[state=on]:translate-x-2.5"
+              className="block size-[10px] rounded-full bg-primary-foreground shadow-xs transition-transform data-[state=on]:translate-x-2.5"
             />
           </span>
         ) : null}
@@ -213,7 +213,7 @@ const MenuShortcut = React.forwardRef<
   <span
     ref={ref}
     className={cn(
-      "shrink-0 rounded-[4px] px-1 py-0.5 text-xs font-mono text-muted-foreground opacity-80",
+      "shrink-0 rounded px-1 py-0.5 text-xs font-mono text-muted-foreground opacity-80",
       className
     )}
     {...props}

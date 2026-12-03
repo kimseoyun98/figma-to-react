@@ -6,11 +6,11 @@ import { cn } from "../../lib/utils";
  * Kbd — P.V UI Kit Kbd 컴포넌트 (Page 1953:9020, Node 2255:18110).
  * 키보드 단축키 키캡 표시.
  *
- * - Style=Default: bg-secondary (배경 칩), rounded-[6px]
+ * - Style=Default: bg-secondary (배경 칩), rounded-radius-sm
  * - Style=Alt: bg-card + border border-border + shadow-xs (물리 키캡 스타일)
  */
 const kbdVariants = cva(
-  "inline-flex h-5 min-w-5 select-none items-center justify-center rounded-[6px] text-xs font-medium leading-4 text-muted-foreground transition-colors [&_svg]:size-3.5",
+  "inline-flex h-5 min-w-5 select-none items-center justify-center rounded-radius-sm text-xs font-medium leading-4 text-muted-foreground transition-colors [&_svg]:size-3.5",
   {
     variants: {
       variant: {

@@ -43,7 +43,7 @@ const buttonVariants = cva(
         xl: "h-10 min-w-10 rounded-radius px-3.5 text-base gap-2 [&_svg]:size-5",
       },
       invalid: {
-        true: "border-destructive text-destructive focus-visible:ring-destructive shadow-[0_0_0_2px_rgba(254,202,202,1)]",
+        true: "border-destructive focus-visible:ring-destructive shadow-[0_0_0_2px_rgb(var(--ring-destructive))]",
       },
     },
     defaultVariants: {
@@ -97,6 +97,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         disabled={isDisabled}
+        aria-invalid={invalid || undefined}
         className={cn(
           buttonVariants({ variant, size, invalid }),
           pill && "!rounded-radius-full",

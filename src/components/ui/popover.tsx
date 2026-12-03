@@ -8,7 +8,7 @@ import { useControllableOpen, useFocusTrap, useA11yIds, useRegisterPresence } fr
  *
  * 합성: Popover > PopoverTrigger + PopoverContent > PopoverHeader(PopoverTitle/PopoverDescription) + 임의 children.
  * Figma 구조 매핑:
- *  - 패널: w-80(320) · p-4(16) · gap-3(12) · bg-popover · rounded-[14px] · border border-border · shadow-lg
+ *  - 패널: w-80(320) · p-4(16) · gap-3(12) · bg-popover · rounded-radius-xl · border border-border · shadow-lg
  *  - SEED 인터랙션: 150ms ease-[cubic-bezier(0.2,0,0,1)] 부드러운 페이드/스케일 진입
  *  - Title → PopoverTitle: 14/20 Pretendard medium foreground.
  *  - Description → PopoverDescription: 14/20 Pretendard regular text-muted-foreground.
@@ -191,7 +191,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
           onKeyDown?.(e);
         }}
         className={cn(
-          "absolute top-full z-50 mt-2 flex w-80 flex-col gap-3 rounded-[14px] border border-border bg-popover p-4 shadow-lg outline-none",
+          "absolute top-full z-50 mt-2 flex w-80 flex-col gap-3 rounded-radius-xl border border-border bg-popover p-4 shadow-lg outline-none",
           "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           align === "start" && "left-0",
           align === "center" && "left-1/2 -translate-x-1/2",

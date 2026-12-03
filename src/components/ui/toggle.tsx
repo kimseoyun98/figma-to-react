@@ -13,7 +13,7 @@ import { cn } from "../../lib/utils";
  * - WAI-ARIA aria-pressed 및 data-state 지원
  */
 const toggleVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[8px] text-sm font-medium transition-all outline-none select-none " +
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-radius-md text-sm font-medium transition-all outline-none select-none " +
     "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1 focus-visible:ring-offset-background " +
     "disabled:pointer-events-none disabled:opacity-40 " +
     "active:scale-[0.96]",

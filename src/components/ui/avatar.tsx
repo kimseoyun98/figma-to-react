@@ -27,7 +27,7 @@ const avatarVariants = cva(
       },
       shape: {
         circle: "rounded-full",
-        square: "rounded-[10px]",
+        square: "rounded-radius",
       },
     },
     defaultVariants: { size: "default", shape: "circle" },
@@ -50,7 +50,7 @@ export interface AvatarProps
 const statusColors = {
   online: "bg-success",
   busy: "bg-destructive",
-  offline: "bg-neutral-400 dark:bg-neutral-600",
+  offline: "bg-tertiary-foreground",
 };
 
 const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(

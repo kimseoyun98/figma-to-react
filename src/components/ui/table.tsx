@@ -27,7 +27,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
       data-node-id="1953:12834"
       className={cn(
         "relative w-full overflow-x-auto",
-        bordered && "rounded-[10px] border border-border bg-card"
+        bordered && "rounded-radius border border-border bg-card"
       )}
     >
       <table

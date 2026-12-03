@@ -9,7 +9,7 @@ import { CalendarIcon, ChevronDownIcon } from "./icons";
  * Input 트리거(캘린더 아이콘 + 선택 날짜 + 셰브론) 아래에 Calendar 팝업이 뜨는 합성 컴포넌트.
  *
  * - 트리거: Input (LeftIcon: CalendarIcon, RightIcon: ChevronDownIcon)
- * - 팝업: rounded-[14px], border border-border, shadow-lg, SEED 150ms bezier 진입
+ * - 팝업: rounded-radius-xl, border border-border, shadow-lg, SEED 150ms bezier 진입
  */
 export interface DatePickerProps
   extends Pick<InputProps, "inputSize" | "invalid">,

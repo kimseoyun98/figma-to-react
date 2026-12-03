@@ -108,7 +108,7 @@ const Field = React.forwardRef<HTMLDivElement, FieldProps>(
         ) : null}
 
         {validity != null && (
-          <div className="rounded-[10px] bg-secondary/50 p-2.5">
+          <div className="rounded-radius bg-secondary/50 p-2.5">
             <p className="text-xs leading-4 text-foreground">
               {validity}
             </p>

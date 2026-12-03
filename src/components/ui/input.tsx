@@ -42,7 +42,7 @@ const inputContainerVariants = cva(
       },
       invalid: {
         true: "border-destructive focus-within:border-destructive focus-within:ring-destructive/20",
-        false: "border-input focus-within:border-blue-500 focus-within:ring-blue-500/20",
+        false: "border-input focus-within:border-primary focus-within:ring-primary/20",
       },
     },
     defaultVariants: {
@@ -179,7 +179,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             tabIndex={-1}
             onClick={handleClear}
             aria-label="입력 지우기"
-            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-600 transition-all duration-150 hover:bg-neutral-300 hover:text-neutral-900 active:scale-90 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+            className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-border text-muted-foreground transition-all duration-150 hover:bg-ring hover:text-foreground active:scale-90"
           >
             <CloseIcon size={10} strokeWidth={2.5} className="shrink-0" />
           </button>

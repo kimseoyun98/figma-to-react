@@ -12,7 +12,7 @@ import { ChevronDownIcon, CheckIcon, SearchIcon } from "./icons";
  * - 4종 사이즈(xsmall, small, medium/default, large)와 SEED 150ms cubic-bezier(0.2, 0, 0, 1) 트랜지션
  * - 실시간 검색 Input 및 하이라이트/선택 WAI-ARIA combobox/listbox 패턴 완벽 지원
  * - 공식 Lucide 모듈러 아이콘(ChevronDownIcon, CheckIcon, SearchIcon) 연동
- * - rounded-[10px] 플로팅 패널 및 shadow-overlay
+ * - rounded-radius 플로팅 패널 및 shadow-overlay
  */
 export interface ComboBoxOption {
   value: string;
@@ -229,7 +229,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
         {open && (
           <div
             className={cn(
-              "absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col overflow-hidden rounded-[10px] border border-border bg-popover shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              "absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col overflow-hidden rounded-radius border border-border bg-popover shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
               contentClassName
             )}
             data-node-id="1953:13582"
@@ -309,7 +309,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                             disabled={opt.disabled}
                             tabIndex={-1}
                             className={cn(
-                              "flex h-8 w-full items-center gap-1.5 rounded-[6px] px-2 text-left text-xs font-medium outline-none transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+                              "flex h-8 w-full items-center gap-1.5 rounded-radius-sm px-2 text-left text-xs font-medium outline-none transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
                               "disabled:pointer-events-none disabled:opacity-50",
                               isSelected
                                 ? "bg-primary/10 text-primary font-semibold"
@@ -335,7 +335,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                 {fadeBottom && (
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-px bottom-0 h-4 rounded-b-[10px] bg-gradient-to-t from-popover to-transparent"
+                    className="pointer-events-none absolute inset-x-px bottom-0 h-4 rounded-b-radius bg-gradient-to-t from-popover to-transparent"
                   />
                 )}
               </div>

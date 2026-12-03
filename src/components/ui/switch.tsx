@@ -28,7 +28,7 @@ const switchVariants = cva(
       },
       checked: {
         true: "bg-primary text-primary-foreground",
-        false: "bg-neutral-200 dark:bg-neutral-800",
+        false: "bg-border",
       },
     },
     defaultVariants: {
@@ -39,7 +39,7 @@ const switchVariants = cva(
 );
 
 const thumbVariants = cva(
-  "pointer-events-none block rounded-full bg-white dark:bg-neutral-100 shadow-sm " +
+  "pointer-events-none block rounded-full bg-primary-foreground shadow-sm " +
     "transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] will-change-transform",
   {
     variants: {

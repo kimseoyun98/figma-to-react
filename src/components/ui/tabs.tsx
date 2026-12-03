@@ -101,7 +101,7 @@ const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
           "inline-flex items-center",
           variant === "default"
             ? cn(
-                "rounded-[10px] bg-secondary/80 p-1 text-muted-foreground",
+                "rounded-radius bg-secondary/80 p-1 text-muted-foreground",
                 size === "sm" && "h-7 p-0.5",
                 size === "default" && "h-9",
                 size === "lg" && "h-11 p-1.5"
@@ -169,7 +169,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
           // 스타일별 액티브 표시
           variant === "default"
             ? cn(
-                "rounded-[8px]",
+                "rounded-radius-md",
                 active
                   ? "bg-card text-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
@@ -178,7 +178,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
                 "-mb-px border-b-2 font-medium",
                 active
                   ? "border-primary text-foreground font-semibold"
-                  : "border-transparent text-muted-foreground hover:border-neutral-300 hover:text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-ring hover:text-foreground"
               ),
           className
         )}

@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
  * 커스텀 스크롤바 컨테이너.
  *
  * overflow-auto + 얇은 커스텀 스크롤바(thumb=muted-foreground/25, rounded-full).
- * rounded-[10px] 카드 테두리 및 부드러운 스크롤 인터랙션.
+ * rounded-radius 카드 테두리 및 부드러운 스크롤 인터랙션.
  */
 export interface ScrollAreaProps extends React.HTMLAttributes<HTMLDivElement> {
   /** 테두리/패딩 박스 스타일 적용(기본 true) */
@@ -29,7 +29,7 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
         "[scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5",
         "[&::-webkit-scrollbar-track]:bg-transparent",
         "[&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40",
-        bordered && "rounded-[10px] border border-border px-4 py-3 bg-card",
+        bordered && "rounded-radius border border-border px-4 py-3 bg-card",
         className
       )}
       {...props}

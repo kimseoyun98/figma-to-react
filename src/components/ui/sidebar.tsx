@@ -198,7 +198,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
       return (
         <div className="fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/50 transition-opacity animate-in fade-in-0"
+            className="fixed inset-0 bg-backdrop/50 transition-opacity animate-in fade-in-0"
             onClick={() => setOpenMobile(false)}
           />
           <aside

@@ -6,11 +6,11 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "./icons";
  * Menubar — P.V UI Kit Menubar 컴포넌트 (Page 2047:14156, Node 2047:14217, 2047:14210)
  *
  * 구성:
- * - Menubar: 메뉴바 루트 컨테이너 (rounded-[10px], border, p-1, gap-1)
+ * - Menubar: 메뉴바 루트 컨테이너 (rounded-radius, border, p-1, gap-1)
  * - MenubarMenu: 단일 메뉴 영역 단위
  * - MenubarTrigger: 상단 메뉴 버튼 (Default / Active: rounded-md, text-xs, font-medium)
- * - MenubarContent: 드롭다운 메뉴 패널 (rounded-[10px], border, bg-popover, p-1, shadow-md)
- * - MenubarItem: 일반 액션 항목 (rounded-[6px], text-xs, SEED 150ms 모션)
+ * - MenubarContent: 드롭다운 메뉴 패널 (rounded-radius, border, bg-popover, p-1, shadow-md)
+ * - MenubarItem: 일반 액션 항목 (rounded-radius-sm, text-xs, SEED 150ms 모션)
  * - MenubarCheckboxItem: 체크박스 선택 항목
  * - MenubarRadioGroup / MenubarRadioItem: 라디오 선택 항목
  * - MenubarSub / MenubarSubTrigger / MenubarSubContent: 중첩 서브메뉴
@@ -101,7 +101,7 @@ export const Menubar = React.forwardRef<HTMLDivElement, MenubarProps>(
           aria-orientation="horizontal"
           data-node-id="2047:14217"
           className={cn(
-            "flex h-10 items-center gap-1 rounded-[10px] border border-border bg-background p-1 shadow-xs",
+            "flex h-10 items-center gap-1 rounded-radius border border-border bg-background p-1 shadow-xs",
             className
           )}
           {...props}
@@ -222,7 +222,7 @@ export const MenubarContent = React.forwardRef<HTMLDivElement, MenubarContentPro
         aria-orientation="vertical"
         data-node-id="2047:14246"
         className={cn(
-          "absolute z-50 min-w-[12rem] rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+          "absolute z-50 min-w-[12rem] rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           "animate-in fade-in-0 zoom-in-95",
           align === "start" && "left-0",
           align === "center" && "left-1/2 -translate-x-1/2",
@@ -257,7 +257,7 @@ export const MenubarItem = React.forwardRef<HTMLButtonElement, MenubarItemProps>
         role="menuitem"
         disabled={disabled}
         className={cn(
-          "relative flex w-full cursor-pointer select-none items-center rounded-[6px] px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+          "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
           "text-foreground hover:bg-secondary focus-visible:bg-secondary",
           destructive && "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10",
           inset && "pl-8",
@@ -298,7 +298,7 @@ export const MenubarCheckboxItem = React.forwardRef<
       role="menuitemcheckbox"
       aria-checked={checked}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-[6px] py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         props.disabled && "pointer-events-none opacity-50",
         className
@@ -370,7 +370,7 @@ export const MenubarRadioItem = React.forwardRef<
       role="menuitemradio"
       aria-checked={isChecked}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-[6px] py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         props.disabled && "pointer-events-none opacity-50",
         className
@@ -439,7 +439,7 @@ export const MenubarSubTrigger = React.forwardRef<
       aria-haspopup="menu"
       aria-expanded={sub?.isOpen}
       className={cn(
-        "flex w-full cursor-pointer select-none items-center rounded-[6px] px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+        "flex w-full cursor-pointer select-none items-center rounded-radius-sm px-2 py-1.5 text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         sub?.isOpen && "bg-secondary",
         inset && "pl-8",
@@ -472,7 +472,7 @@ export const MenubarSubContent = React.forwardRef<
       role="menu"
       aria-orientation="vertical"
       className={cn(
-        "absolute left-full top-0 z-50 -ml-1 min-w-[10rem] overflow-hidden rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] animate-in fade-in-0 zoom-in-95",
+        "absolute left-full top-0 z-50 -ml-1 min-w-[10rem] overflow-hidden rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] animate-in fade-in-0 zoom-in-95",
         className
       )}
       {...props}

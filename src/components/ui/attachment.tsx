@@ -63,7 +63,7 @@ export const AttachmentCard = React.forwardRef<HTMLDivElement, AttachmentCardPro
           data-state={state}
           data-orientation={orientation}
           className={cn(
-            "group relative rounded-[14px] border border-border bg-card p-2 transition-all duration-150",
+            "group relative rounded-radius-xl border border-border bg-card p-2 transition-all duration-150",
             state === "error" && "border-destructive/60 bg-destructive/5 text-destructive",
             state === "idle" && "opacity-80 bg-muted/30 border-dashed",
             state === "send" && "border-primary/40 bg-primary/5",
@@ -87,7 +87,7 @@ export const AttachmentCard = React.forwardRef<HTMLDivElement, AttachmentCardPro
         data-state={state}
         data-orientation={orientation}
         className={cn(
-          "group relative rounded-[14px] border border-border bg-card p-2 text-card-foreground transition-all duration-150 hover:border-border/80 hover:shadow-xs",
+          "group relative rounded-radius-xl border border-border bg-card p-2 text-card-foreground transition-all duration-150 hover:border-border/80 hover:shadow-xs",
           state === "error" && "border-destructive/60 bg-destructive/5 text-destructive hover:border-destructive",
           state === "idle" && "opacity-75 bg-muted/30 border-dashed",
           state === "send" && "border-primary/40 bg-primary/5",
@@ -280,7 +280,7 @@ export const AttachmentMedia = React.forwardRef<HTMLDivElement, AttachmentMediaP
         data-type={type}
         data-variant={variant}
         className={cn(
-          "relative flex items-center justify-center overflow-hidden rounded-[10px] bg-muted/60 transition-colors select-none",
+          "relative flex items-center justify-center overflow-hidden rounded-radius bg-muted/60 transition-colors select-none",
           type === "destructive" && "bg-destructive/10 text-destructive",
           sizeClasses,
           className
@@ -325,7 +325,7 @@ export const AttachmentAction = React.forwardRef<
       ref={ref}
       type="button"
       className={cn(
-        "inline-flex h-[22px] w-[22px] items-center justify-center rounded-[8px] bg-background/90 text-foreground/80 shadow-2xs backdrop-blur-xs transition-all duration-150 hover:bg-background hover:text-foreground active:scale-[0.92] disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-[22px] w-[22px] items-center justify-center rounded-radius-md bg-background/90 text-foreground/80 shadow-2xs backdrop-blur-xs transition-all duration-150 hover:bg-background hover:text-foreground active:scale-[0.92] disabled:pointer-events-none disabled:opacity-50",
         className
       )}
       {...props}

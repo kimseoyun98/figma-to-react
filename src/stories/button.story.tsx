@@ -82,13 +82,21 @@ export const buttonStory: Story = {
         <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Special States (Disabled & Invalid)
         </h4>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" disabled>Primary Disabled</Button>
-          <Button variant="secondary" disabled>Secondary Disabled</Button>
-          <Button variant="outline" disabled>Outline Disabled</Button>
-          <Button variant="primary" invalid>Primary Invalid</Button>
-          <Button variant="secondary" invalid>Secondary Invalid</Button>
-          <Button variant="outline" invalid>Outline Invalid</Button>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {VARIANTS.map((variant) => (
+              <Button key={`disabled-${variant}`} variant={variant} disabled>
+                {variant} Disabled
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {VARIANTS.map((variant) => (
+              <Button key={`invalid-${variant}`} variant={variant} invalid>
+                {variant} Invalid
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

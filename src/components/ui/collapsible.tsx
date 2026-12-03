@@ -39,7 +39,7 @@ const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
           className={cn(
             "flex w-full items-center justify-between gap-2 py-2 text-left text-sm font-medium text-foreground outline-none",
             "transition-colors hover:text-primary",
-            "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:rounded-[8px]",
+            "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:rounded-radius-md",
             "disabled:cursor-not-allowed disabled:opacity-50"
           )}
         >

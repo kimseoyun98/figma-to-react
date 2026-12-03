@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils";
  *
  * 구조: [title] + [슬롯 행: InputOTPGroup > InputOTPSlot×N (+ InputOTPSeparator)] + [belowText].
  * - Size: Extra small (22px), Small (28px), Default (32px), Large (36px).
- * - Position: Default (독립 rounded-[10px]), Left, Middle, Right (연결형 그룹).
+ * - Position: Default (독립 rounded-radius), Left, Middle, Right (연결형 그룹).
  * - SEED 모션: 150ms cubic-bezier(0.2, 0, 0, 1) 포커스 링 애니메이션.
  */
 
@@ -101,10 +101,10 @@ const slotVariants = cva(
         lg: "size-9 text-base",
       },
       position: {
-        default: "rounded-[10px]",
-        left: "rounded-l-[10px] rounded-r-none border-r-0",
+        default: "rounded-radius",
+        left: "rounded-l-radius rounded-r-none border-r-0",
         middle: "rounded-none border-r-0",
-        right: "rounded-r-[10px] rounded-l-none",
+        right: "rounded-r-radius rounded-l-none",
       },
       active: {
         true: "z-10 border-primary ring-2 ring-primary/20",

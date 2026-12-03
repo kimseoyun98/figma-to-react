@@ -77,7 +77,7 @@ export const NavigationMenuTrigger = React.forwardRef<
         aria-expanded={isOpen}
         data-state={isOpen ? "open" : "closed"}
         className={cn(
-          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-radius px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           isOpen && "bg-muted",
           className
         )}
@@ -117,7 +117,7 @@ export const NavigationMenuContent = React.forwardRef<
       ref={ref}
       data-state={isOpen ? "open" : "closed"}
       className={cn(
-        "absolute top-full left-0 z-50 mt-1.5 min-w-[240px] overflow-hidden rounded-[12px] border border-border bg-popover p-2 text-popover-foreground shadow-lg backdrop-blur-xs transition-all duration-150 animate-in fade-in-0 zoom-in-95",
+        "absolute top-full left-0 z-50 mt-1.5 min-w-[240px] overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg backdrop-blur-xs transition-all duration-150 animate-in fade-in-0 zoom-in-95",
         className
       )}
       {...props}
@@ -159,7 +159,7 @@ export const NavigationMenuLink = React.forwardRef<
           ref={ref}
           data-active={active}
           className={cn(
-            "group flex items-start gap-3 rounded-[10px] p-2 text-sm select-none transition-colors duration-150 hover:bg-muted active:scale-[0.99]",
+            "group flex items-start gap-3 rounded-radius p-2 text-sm select-none transition-colors duration-150 hover:bg-muted active:scale-[0.99]",
             active && "bg-muted font-medium text-primary",
             className
           )}
@@ -189,7 +189,7 @@ export const NavigationMenuLink = React.forwardRef<
         ref={ref}
         data-active={active}
         className={cn(
-          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+          "group inline-flex h-8 w-max items-center justify-center gap-2 rounded-radius px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
           active && "bg-muted font-semibold text-primary",
           className
         )}

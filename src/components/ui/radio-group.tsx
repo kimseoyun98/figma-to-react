@@ -117,7 +117,7 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
                 "rounded-lg border p-4",
                 checked
                   ? "border-primary bg-primary/[0.03] dark:bg-primary/[0.06] shadow-sm"
-                  : "border-border hover:border-neutral-400 dark:hover:border-neutral-600 bg-background"
+                  : "border-border hover:border-tertiary-foreground bg-background"
               )
             : "py-1",
           isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
@@ -147,7 +147,7 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
               ? "border-destructive ring-destructive/20"
               : checked
               ? "border-primary bg-primary text-primary-foreground"
-              : "border-neutral-300 dark:border-neutral-700 bg-background group-hover:border-neutral-400 dark:group-hover:border-neutral-500"
+              : "border-input bg-background group-hover:border-tertiary-foreground"
           )}
         >
           {/* 스프링 스케일 도트 */}

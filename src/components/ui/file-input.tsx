@@ -8,7 +8,7 @@ import { ChevronDownIcon } from "./icons";
  * FileInput — P.V UI Kit Input File 컴포넌트 (Page 1953:9019, Node 1953:18656).
  *
  * 구조: [Choose File 텍스트] [선택 파일명 / "No file chosen"] [우측 chevron]
- * - 컨테이너: rounded-[10px], 4종 사이즈 (xs, sm, md/default, lg), 150ms bezier 포커스 링
+ * - 컨테이너: rounded-radius, 4종 사이즈 (xs, sm, md/default, lg), 150ms bezier 포커스 링
  * - 접근성: 네이티브 <input type="file"> 기반
  */
 

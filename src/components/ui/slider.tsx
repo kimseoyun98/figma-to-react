@@ -102,7 +102,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-white dark:bg-neutral-100 shadow-sm",
+              "pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-primary-foreground shadow-sm",
               "transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
               "[input:active~&]:scale-110"
             )}

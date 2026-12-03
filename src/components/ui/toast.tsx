@@ -14,7 +14,7 @@ import {
  *
  * P.V UI Kit 스펙:
  * - 4종 레이아웃: Simple / Loading / Line and button / Lines and button
- * - 카드 형태: 10px 반경(rounded-[10px]), border-border, bg-card, shadow-lg 플로팅
+ * - 카드 형태: 10px 반경(rounded-radius), border-border, bg-card, shadow-lg 플로팅
  * - 상태별 아이콘: Success / Error / Warning / Info / Loading (Lucide 기반 정식 아이콘)
  * - SEED 150ms cubic-bezier(0.2, 0, 0, 1) 스프링 슬라이드 & 페이드 모션
  */
@@ -72,7 +72,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
         aria-live="polite"
         data-node-id="2047:14610"
         className={cn(
-          "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[10px] border border-border bg-card p-3.5 shadow-lg",
+          "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-radius border border-border bg-card p-3.5 shadow-lg",
           "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           className
         )}

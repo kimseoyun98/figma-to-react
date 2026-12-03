@@ -6,7 +6,7 @@ import { CloseIcon, SearchIcon } from "./icons";
  * Command — P.V UI Kit Command 컴포넌트 (Page 1999:14964, Node 1999:15000)
  *
  * 구성:
- * - Command: 루트 팔레트 컨테이너 (rounded-[14px], border, bg-popover, p-1, shadow-md)
+ * - Command: 루트 팔레트 컨테이너 (rounded-radius-xl, border, bg-popover, p-1, shadow-md)
  *   - 실시간 검색어 필터링 및 키보드 화살표(↑/↓)/Enter 네비게이션 내장
  * - CommandInput: 상단 검색 입력창 (SearchIcon, clear 버튼, rounded-lg)
  * - CommandList: 스크롤 가능한 결과 목록 영역
@@ -167,7 +167,7 @@ export const Command = React.forwardRef<HTMLDivElement, CommandProps>(
           data-node-id="1999:15000"
           onKeyDown={handleKeyDown}
           className={cn(
-            "flex w-full flex-col overflow-hidden rounded-[14px] border border-border bg-popover p-1 text-popover-foreground shadow-md",
+            "flex w-full flex-col overflow-hidden rounded-radius-xl border border-border bg-popover p-1 text-popover-foreground shadow-md",
             className
           )}
           {...props}
@@ -203,7 +203,7 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
         data-node-id="1999:15018"
         className="p-1 pb-0"
       >
-        <div className="flex h-8 items-center gap-2 rounded-lg border border-input bg-background px-2.5 transition-colors focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
+        <div className="flex h-8 items-center gap-2 rounded-lg border border-input bg-background px-2.5 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
           <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <input
             ref={ref}

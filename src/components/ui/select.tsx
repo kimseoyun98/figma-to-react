@@ -42,7 +42,7 @@ const selectTriggerVariants = cva(
       },
       invalid: {
         true: "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
-        false: "border-input focus-visible:border-blue-500 focus-visible:ring-blue-500/20",
+        false: "border-input focus-visible:border-primary focus-visible:ring-primary/20",
       },
     },
     defaultVariants: {
@@ -229,7 +229,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                 tabIndex={-1}
                 onClick={handleClear}
                 aria-label="선택 해제"
-                className="inline-flex size-4 items-center justify-center rounded-full bg-neutral-200 text-neutral-600 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                className="inline-flex size-4 items-center justify-center rounded-full bg-border text-muted-foreground hover:bg-ring hover:text-foreground"
               >
                 <CloseIcon size={10} strokeWidth={2.5} />
               </span>
@@ -311,10 +311,10 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                       data-value={opt.value}
                       className={cn(
                         "flex w-full items-center justify-between rounded-radius-lg px-2.5 py-1.5 text-left text-xs transition-colors outline-none",
-                        "hover:bg-neutral-100 focus-visible:bg-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800",
+                        "hover:bg-secondary focus-visible:bg-secondary",
                         "disabled:pointer-events-none disabled:opacity-40",
                         isSelected
-                          ? "bg-primary/10 font-semibold text-primary dark:bg-primary/20 dark:text-blue-400"
+                          ? "bg-primary/10 font-semibold text-primary dark:bg-primary/20"
                           : "text-foreground"
                       )}
                       onClick={() => choose(opt.value)}
@@ -337,7 +337,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                         <CheckIcon
                           size={14}
                           strokeWidth={2.5}
-                          className="shrink-0 text-primary dark:text-blue-400"
+                          className="shrink-0 text-primary"
                         />
                       )}
                     </button>

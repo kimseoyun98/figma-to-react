@@ -69,7 +69,7 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
       ref={ref}
       data-node-id="1999:12689"
       className={cn(
-        "min-w-[148px] rounded-[8px] border border-border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-overlay",
+        "min-w-[148px] rounded-radius-md border border-border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-overlay",
         className
       )}
       {...props}
@@ -87,7 +87,7 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
                 </span>
               ) : indicator === "dot" && row.color ? (
                 <span
-                  className="size-2 shrink-0 rounded-[2px]"
+                  className="size-2 shrink-0 rounded-sm"
                   style={{ backgroundColor: row.color }}
                 />
               ) : indicator === "line" && row.color ? (
@@ -649,7 +649,7 @@ export function HorizontalBarChart({
             </span>
             <div className="h-7 w-full">
               <div
-                className="h-full rounded-[6px] transition-all duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+                className="h-full rounded-radius-sm transition-all duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
                 style={{
                   width: `${pct}%`,
                   backgroundColor: color,

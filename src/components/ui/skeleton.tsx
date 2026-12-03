@@ -7,7 +7,7 @@ import { cn } from "../../lib/utils";
  * P.V UI Kit 스펙:
  * - 로딩 플레이스홀더 프리미티브 (animate-pulse)
  * - 배경: bg-secondary (라이트 #f5f5f5 / 다크 #262626)
- * - 8px 반경 (rounded-[8px])
+ * - 8px 반경 (rounded-radius-md)
  */
 export type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;
 
@@ -16,7 +16,7 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     <div
       ref={ref}
       data-node-id="1957:49254"
-      className={cn("animate-pulse rounded-[8px] bg-secondary", className)}
+      className={cn("animate-pulse rounded-radius-md bg-secondary", className)}
       {...props}
     />
   )

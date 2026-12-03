@@ -9,7 +9,7 @@ import { toggleVariants, type ToggleProps } from "./toggle";
  * - 연결형 토글 그룹 (세그먼트 / 툴바 버튼 그룹)
  * - Outline / Ghost 변형 및 Horizontal / Vertical 방향 지원
  * - type="single" (라디오식 단일 선택) 또는 type="multiple" (체크박스식 다중 선택)
- * - 인접 테두리 연결 (-ml-px / -mt-px) 및 rounded-[8px]
+ * - 인접 테두리 연결 (-ml-px / -mt-px) 및 rounded-radius-md
  */
 type Orientation = "horizontal" | "vertical";
 
@@ -100,7 +100,7 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
           role="group"
           data-node-id="1999:10837"
           className={cn(
-            "inline-flex w-fit overflow-hidden rounded-[8px]",
+            "inline-flex w-fit overflow-hidden rounded-radius-md",
             orientation === "vertical"
               ? "flex-col [&>*:not(:first-child)]:-mt-px"
               : "flex-row [&>*:not(:first-child)]:-ml-px",

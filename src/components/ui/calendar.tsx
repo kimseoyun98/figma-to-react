@@ -63,14 +63,14 @@ const calendarDateVariants = cva(
   {
     variants: {
       cell: {
-        default: "rounded-[8px] text-sm font-medium text-foreground",
-        muted: "rounded-[8px] text-xs font-medium text-muted-foreground",
-        hover: "rounded-[8px] bg-secondary text-sm text-foreground",
-        selected: "rounded-[8px] bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
+        default: "rounded-radius-md text-sm font-medium text-foreground",
+        muted: "rounded-radius-md text-xs font-medium text-muted-foreground",
+        hover: "rounded-radius-md bg-secondary text-sm text-foreground",
+        selected: "rounded-radius-md bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
         range: "rounded-none bg-secondary/80 text-sm text-foreground",
-        rangeLeft: "rounded-l-[8px] rounded-r-none bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
-        rangeRight: "rounded-r-[8px] rounded-l-none bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
-        nextMonth: "rounded-[8px] text-sm text-muted-foreground opacity-60",
+        rangeLeft: "rounded-l-radius-md rounded-r-none bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
+        rangeRight: "rounded-r-radius-md rounded-l-none bg-primary text-sm font-semibold text-primary-foreground shadow-xs",
+        nextMonth: "rounded-radius-md text-sm text-muted-foreground opacity-60",
       },
     },
     defaultVariants: { cell: "default" },
@@ -273,7 +273,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
     }, [viewMonth]);
 
     const miniSelectClass =
-      "h-8 w-[76px] cursor-pointer appearance-none rounded-[8px] border border-input bg-card py-1.5 pl-2 pr-7 text-sm font-medium text-foreground shadow-xs outline-none transition-colors " +
+      "h-8 w-[76px] cursor-pointer appearance-none rounded-radius-md border border-input bg-card py-1.5 pl-2 pr-7 text-sm font-medium text-foreground shadow-xs outline-none transition-colors " +
       "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
     return (
@@ -281,7 +281,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
         ref={ref}
         data-node-id="1999:6911"
         className={cn(
-          "inline-flex rounded-[14px] border border-border bg-card p-3 shadow-md",
+          "inline-flex rounded-radius-xl border border-border bg-card p-3 shadow-md",
           className
         )}
       >

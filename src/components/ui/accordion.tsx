@@ -95,7 +95,7 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
           "w-full transition-colors",
           ctx.variant === "line"
             ? showSeparator && "border-b border-border"
-            : "rounded-[10px] border border-border bg-card px-4",
+            : "rounded-radius border border-border bg-card px-4",
           className
         )}
         {...props}
@@ -109,7 +109,7 @@ const AccordionItem = React.forwardRef<HTMLDivElement, AccordionItemProps>(
           className={cn(
             "flex w-full items-center justify-between gap-3 py-3.5 text-left outline-none select-none",
             "transition-colors duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-            "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:rounded-[8px]",
+            "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:rounded-radius-md",
             "hover:text-primary"
           )}
         >

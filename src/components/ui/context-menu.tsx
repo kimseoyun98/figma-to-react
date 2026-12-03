@@ -8,7 +8,7 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "./icons";
  * 구성:
  * - ContextMenu: 우클릭(onContextMenu) 위치 및 열림 상태 관리 루트
  * - ContextMenuTrigger: 마우스 우클릭을 감지하는 영역 래퍼
- * - ContextMenuContent: 포인터 좌표 기반 플로팅 메뉴 패널 (화면 경계 자동 보정, rounded-[10px], shadow-overlay)
+ * - ContextMenuContent: 포인터 좌표 기반 플로팅 메뉴 패널 (화면 경계 자동 보정, rounded-radius, shadow-overlay)
  * - ContextMenuItem: 액션 항목 (icon, inset, destructive, SEED 150ms 모션)
  * - ContextMenuCheckboxItem: 체크박스 토글 항목
  * - ContextMenuRadioGroup / ContextMenuRadioItem: 라디오 선택 항목
@@ -163,7 +163,7 @@ export const ContextMenuContent = React.forwardRef<
         ...style,
       }}
       className={cn(
-        "z-50 min-w-[13rem] rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150",
+        "z-50 min-w-[13rem] rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150",
         className
       )}
       onContextMenu={(e) => e.preventDefault()}
@@ -200,7 +200,7 @@ export const ContextMenuItem = React.forwardRef<
         role="menuitem"
         disabled={disabled}
         className={cn(
-          "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+          "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-radius-sm px-2 py-1.5 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
           "text-foreground hover:bg-secondary focus-visible:bg-secondary",
           destructive &&
             "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10",
@@ -247,7 +247,7 @@ export const ContextMenuCheckboxItem = React.forwardRef<
       role="menuitemcheckbox"
       aria-checked={checked}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-[6px] py-1.5 pl-8 pr-2 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         props.disabled && "pointer-events-none opacity-50",
         className
@@ -319,7 +319,7 @@ export const ContextMenuRadioItem = React.forwardRef<
       role="menuitemradio"
       aria-checked={isChecked}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-[6px] py-1.5 pl-8 pr-2 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
+        "relative flex w-full cursor-pointer select-none items-center rounded-radius-sm py-1.5 pl-8 pr-2 text-left text-xs font-medium outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] active:scale-[0.98]",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         props.disabled && "pointer-events-none opacity-50",
         className
@@ -385,7 +385,7 @@ export const ContextMenuSubTrigger = React.forwardRef<
       aria-haspopup="menu"
       aria-expanded={sub?.open}
       className={cn(
-        "flex w-full cursor-pointer select-none items-center rounded-[6px] px-2 py-1.5 text-left text-xs font-medium outline-none transition-colors duration-150",
+        "flex w-full cursor-pointer select-none items-center rounded-radius-sm px-2 py-1.5 text-left text-xs font-medium outline-none transition-colors duration-150",
         "text-foreground hover:bg-secondary focus-visible:bg-secondary",
         sub?.open && "bg-secondary",
         inset && "pl-8",
@@ -413,7 +413,7 @@ export const ContextMenuSubContent = React.forwardRef<
       ref={ref}
       role="menu"
       className={cn(
-        "absolute left-full top-0 z-50 -ml-1 min-w-[10rem] rounded-[10px] border border-border bg-popover p-1 text-popover-foreground shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150",
+        "absolute left-full top-0 z-50 -ml-1 min-w-[10rem] rounded-radius border border-border bg-popover p-1 text-popover-foreground shadow-overlay animate-in fade-in-0 zoom-in-95 duration-150",
         className
       )}
       {...props}

@@ -5,7 +5,7 @@ import { cn } from "../../lib/utils";
  * Card — P.V UI Kit Card (Node 1953:27107, Page 1953:9007).
  *
  * P.V UI Kit 스펙:
- * - 14px 모서리 반경 (rounded-[14px])
+ * - 14px 모서리 반경 (rounded-radius-xl)
  * - border-border, bg-card, shadow-xs
  * - 합성 구조: Card > CardHeader (Title, Description) > CardContent > CardFooter
  * - CardSection: 섹션 구분 및 배경 채움 (bg-secondary/40) 지원
@@ -16,7 +16,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
       ref={ref}
       data-node-id="1953:27107"
       className={cn(
-        "flex w-full flex-col rounded-[14px] border border-border bg-card text-card-foreground shadow-xs overflow-hidden",
+        "flex w-full flex-col rounded-radius-xl border border-border bg-card text-card-foreground shadow-xs overflow-hidden",
         className
       )}
       {...props}

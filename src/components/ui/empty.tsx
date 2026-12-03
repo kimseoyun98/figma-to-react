@@ -9,9 +9,9 @@ import { CloseIcon } from "./icons";
  *
  * 4종 Variant:
  *  - Default: 배경/테두리 없음, 투명
- *  - Outline: rounded-[14px] border border-border bg-card
- *  - Background: rounded-[14px] bg-secondary/50
- *  - Dashed: rounded-[14px] border border-dashed border-border bg-card
+ *  - Outline: rounded-radius-xl border border-border bg-card
+ *  - Background: rounded-radius-xl bg-secondary/50
+ *  - Dashed: rounded-radius-xl border border-dashed border-border bg-card
  */
 
 const emptyVariants = cva(
@@ -20,9 +20,9 @@ const emptyVariants = cva(
     variants: {
       variant: {
         default: "",
-        outline: "rounded-[14px] border border-border bg-card shadow-sm",
-        background: "rounded-[14px] bg-secondary/50",
-        dashed: "rounded-[14px] border border-dashed border-border bg-card",
+        outline: "rounded-radius-xl border border-border bg-card shadow-sm",
+        background: "rounded-radius-xl bg-secondary/50",
+        dashed: "rounded-radius-xl border border-dashed border-border bg-card",
       },
     },
     defaultVariants: {

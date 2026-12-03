@@ -100,17 +100,17 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         <span
           aria-hidden="true"
           className={cn(
-            "relative mt-0.5 flex shrink-0 items-center justify-center rounded-[4px] border",
+            "relative mt-0.5 flex shrink-0 items-center justify-center rounded border",
             "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
             "active:scale-[0.92] group-has-[:disabled]:active:scale-100",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
             mobile ? "size-[18px]" : "size-4",
             invalid
               ? "border-destructive peer-focus-visible:ring-destructive/30"
-              : "peer-focus-visible:ring-blue-500/30",
+              : "peer-focus-visible:ring-primary/30",
             isChecked
               ? "border-primary bg-primary text-primary-foreground shadow-xs"
-              : "border-input bg-card shadow-xs hover:border-neutral-400 dark:hover:border-neutral-600"
+              : "border-input bg-card shadow-xs hover:border-tertiary-foreground"
           )}
         >
           {/* 체크 아이콘 (absolute 중앙 고정 + 스케일 인 애니메이션) */}

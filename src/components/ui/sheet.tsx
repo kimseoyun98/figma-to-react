@@ -72,10 +72,10 @@ const flush: Record<Side, string> = {
   bottom: "inset-x-0 bottom-0 w-full max-h-[80vh] border-t border-border",
 };
 const insetPos: Record<Side, string> = {
-  right: "inset-y-4 right-4 w-full max-w-[342px] rounded-[10px] border border-border shadow-2xl",
-  left: "inset-y-4 left-4 w-full max-w-[342px] rounded-[10px] border border-border shadow-2xl",
-  top: "inset-x-4 top-4 max-h-[80vh] rounded-[10px] border border-border shadow-2xl",
-  bottom: "inset-x-4 bottom-4 max-h-[80vh] rounded-[10px] border border-border shadow-2xl",
+  right: "inset-y-4 right-4 w-full max-w-[342px] rounded-radius border border-border shadow-2xl",
+  left: "inset-y-4 left-4 w-full max-w-[342px] rounded-radius border border-border shadow-2xl",
+  top: "inset-x-4 top-4 max-h-[80vh] rounded-radius border border-border shadow-2xl",
+  bottom: "inset-x-4 bottom-4 max-h-[80vh] rounded-radius border border-border shadow-2xl",
 };
 
 export interface SheetContentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -102,7 +102,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
     return (
       <Portal>
         <div
-          className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-sm transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+          className="fixed inset-0 z-50 flex bg-backdrop/50 backdrop-blur-sm transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
           onClick={() => setOpen(false)}
         >
           <div

@@ -7,7 +7,7 @@ import { cn } from "../../lib/utils";
  * 구성:
  * - HoverCard: 호버/포커스 지연 타이머(openDelay / closeDelay) 관리 루트
  * - HoverCardTrigger: 마우스 호버 또는 키보드 포커스 트리거 래퍼
- * - HoverCardContent: 플로팅 프리뷰 카드 (rounded-[10px], border, bg-popover, shadow-overlay, p-4)
+ * - HoverCardContent: 플로팅 프리뷰 카드 (rounded-radius, border, bg-popover, shadow-overlay, p-4)
  */
 
 interface HoverCardContextValue {
@@ -185,7 +185,7 @@ export const HoverCardContent = React.forwardRef<
           onMouseLeave?.(e);
         }}
         className={cn(
-          "absolute z-50 w-72 rounded-[10px] border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] animate-in fade-in-0 zoom-in-95",
+          "absolute z-50 w-72 rounded-radius border border-border bg-popover p-4 text-popover-foreground shadow-overlay outline-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] animate-in fade-in-0 zoom-in-95",
           alignClass,
           className
         )}

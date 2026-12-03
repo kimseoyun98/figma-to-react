@@ -126,7 +126,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         <div
           className={cn(
             backdropClass,
-            "flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm",
+            "flex items-center justify-center p-4 bg-backdrop/50 backdrop-blur-sm",
             "animate-in fade-in-0 duration-150"
           )}
           onClick={() => dismissable && setOpen(false)}
@@ -150,7 +150,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 type="button"
                 aria-label="닫기"
                 onClick={() => setOpen(false)}
-                className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-all duration-100 hover:bg-neutral-100 hover:text-foreground active:scale-90 dark:hover:bg-neutral-800"
+                className="absolute right-4 top-4 inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-all duration-100 hover:bg-secondary hover:text-foreground active:scale-90"
               >
                 <CloseIcon size={16} />
               </button>
@@ -194,7 +194,7 @@ const DialogDescription = ({ className, id, ...props }: React.HTMLAttributes<HTM
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex items-center justify-end gap-2 border-t border-border bg-neutral-50/50 px-6 py-4 dark:bg-neutral-900/50",
+      "flex items-center justify-end gap-2 border-t border-border bg-muted/50 px-6 py-4",
       className
     )}
     {...props}

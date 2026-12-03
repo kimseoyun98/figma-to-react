@@ -7,14 +7,14 @@ import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
  * Pagination — P.V UI Kit Pagination (Node 1953:17986, Page 1953:9022).
  *
  * P.V UI Kit 스펙:
- * - 36×36px 셀 (rounded-[8px]), gap-1.5
+ * - 36×36px 셀 (rounded-radius-md), gap-1.5
  * - 활성 셀: bg-primary + text-primary-foreground (고대비 가독성 확보)
  * - 비활성 셀: hover:bg-secondary + text-foreground, active:scale-95
  * - ChevronLeftIcon, ChevronRightIcon Lucide 아이콘 연동
  * - WAI-ARIA nav, aria-label, aria-current="page" 완전 지원
  */
 const paginationItemVariants = cva(
-  "inline-flex size-9 shrink-0 select-none items-center justify-center rounded-[8px] text-sm font-medium transition-all outline-none " +
+  "inline-flex size-9 shrink-0 select-none items-center justify-center rounded-radius-md text-sm font-medium transition-all outline-none " +
     "focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-1 focus-visible:ring-offset-background " +
     "disabled:pointer-events-none disabled:opacity-40",
   {
