@@ -2,15 +2,93 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 
 /**
- * RadioGroup / RadioGroupItem — P.V UI Kit Radio (Node 1953:15087) & Rich Radio Container (Node 1953:15215).
+ * Radio / RadioGroup / RadioGroupItem — P.V UI Kit Radio (Page `1953:9025`).
  *
- * SEED Design 인터랙션:
- * - 중심 도트 스프링 스케일 애니메이션 (scale-0 → scale-100, 150ms cubic-bezier(0.2, 0, 0, 1))
- * - 액티브 햅틱 피드백 (active:scale-[0.92])
- * - P.V UI Kit 규격: 16×16px 원형, 6px 도트, primary(#1e3a8a/#3b82f6) 테두리 및 배경
- * - Rich Radio Container: cardStyle 옵션 시 카드형 선택 박스 및 하이라이트 배경
- * - 완전한 웹 접근성 (WAI-ARIA radiogroup/radio 역할, 키보드 탐색 및 포커스 링)
+ * Figma 컴포넌트 매핑:
+ * - `Radio` (`1953:15087`): `16×16px` 원형(`size-md`), 선택 시 `bg-primary border-primary` + 중앙 `8×8px`(`size-xs`) 흰색 도트(`bg-primary-foreground`)
+ *   - Focus (`1953:15096`/`1953:15098`): `ring-2 ring-ring` (#d4d4d4)
+ *   - Error Focus (`1953:15106`/`1953:15108`): `border-destructive ring-2 ring-ring-destructive` (#fecaca)
+ *   - Disabled (`1953:15111`/`1953:15093`): `opacity-50`
+ * - `Radio Group` (`1953:15164`): `gap-xs` (8px), `min-h-xl` (24px), `layout="inline" | "block"`, `weight="medium" | "normal"`, 14/20px
+ * - `Rich Radio Container` (`2256:19124`): `p-sm` (12px), `gap-sm` (12px), `rounded-radius` (10px), `flipped`, `shortcut`, `error`, `Line 1` (14/20 w500) + `Line 2` (12/16 muted)
+ *
+ * ### 상태 진리표 (Radio Indicator Truth Table)
+ * | Checked | Error | Focus | Circle Style                                                   | Dot (8×8) |
+ * |---------|-------|-------|----------------------------------------------------------------|-----------|
+ * | `false` | `false` | `false` | `border-input bg-background`                                 | hidden    |
+ * | `false` | `false` | `true`  | `border-foreground/50 bg-background ring-2 ring-ring`        | hidden    |
+ * | `false` | `true`  | any     | `border-destructive bg-background ring-2 ring-ring-destructive` | hidden |
+ * | `true`  | `false` | `false` | `border-primary bg-primary`                                  | `scale-100` |
+ * | `true`  | `false` | `true`  | `border-primary bg-primary ring-2 ring-ring`                 | `scale-100` |
+ * | `true`  | `true`  | any     | `border-primary bg-primary ring-2 ring-ring-destructive`     | `scale-100` |
  */
+
+export type RadioVisualState = "default" | "focus" | "error-focus" | "disabled";
+
+export interface RadioProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
+  error?: boolean;
+  /** 정적 미리보기용 상태 강제 지정 (Figma `State`) */
+  visualState?: RadioVisualState;
+}
+
+/** 단독 라디오 인디케이터 (Figma `Radio` `1953:15087`) */
+const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
+  ({ className, checked, defaultChecked, disabled, error, visualState, ...props }, ref) => {
+    const isDisabled = disabled || visualState === "disabled";
+    const isFocus = visualState === "focus";
+    const isError = error || visualState === "error-focus";
+
+    return (
+      <span
+        data-slot="radio"
+        data-node-id="1953:15087"
+        className={cn(
+          "relative inline-flex size-md shrink-0 items-center justify-center",
+          isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          className
+        )}
+      >
+        <input
+          ref={ref}
+          type="radio"
+          checked={checked}
+          defaultChecked={defaultChecked}
+          disabled={isDisabled}
+          className="peer sr-only"
+          {...props}
+        />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "flex size-md items-center justify-center rounded-radius-full border transition-colors duration-150",
+            "peer-focus-visible:ring-2",
+            isError
+              ? "peer-focus-visible:ring-ring-destructive"
+              : "peer-focus-visible:ring-ring",
+            checked
+              ? "border-primary bg-primary"
+              : isError
+              ? "border-destructive bg-background"
+              : "border-input bg-background",
+            isFocus && "ring-2 ring-ring",
+            isFocus && !checked && "border-foreground/50",
+            isError && "ring-2 ring-ring-destructive"
+          )}
+        >
+          <span
+            className={cn(
+              "size-xs rounded-radius-full bg-primary-foreground transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              checked ? "scale-100" : "scale-0"
+            )}
+          />
+        </span>
+      </span>
+    );
+  }
+);
+Radio.displayName = "Radio";
+
 interface RadioGroupContextValue {
   value?: string;
   onValueChange?: (value: string) => void;
@@ -56,8 +134,9 @@ const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
         <div
           ref={ref}
           role="radiogroup"
-          data-node-id="1953:15087"
-          className={cn("flex flex-col gap-2.5", className)}
+          data-slot="radio-group"
+          data-node-id="1953:15164"
+          className={cn("flex flex-col gap-xs", className)}
           {...props}
         >
           {children}
@@ -73,16 +152,24 @@ export interface RadioGroupItemProps
   value: string;
   /** 항목 제목/라벨 */
   title?: React.ReactNode;
-  /** 보조 설명 */
+  /** 보조 설명 (Figma `Line 2`) */
   description?: React.ReactNode;
   /** 우측 또는 라벨 옆 뱃지 */
   badge?: React.ReactNode;
+  /** 우측 단축키 슬롯 (Figma `Show Shortcut: On`) */
+  shortcut?: React.ReactNode;
+  /** 라디오 그룹 레이아웃 (Figma `Layout: Inline / Block`) */
+  layout?: "inline" | "block";
+  /** 라벨 폰트 굵기 (Figma `Weight: Medium / Normal`) */
+  weight?: "medium" | "normal";
   /** 비활성화 여부 */
   disabled?: boolean;
   /** 에러 상태 */
   error?: boolean;
-  /** Rich Radio 카드 스타일 */
+  /** Rich Radio Container 카드 스타일 (Figma `2256:19124`) */
   cardStyle?: boolean;
+  /** Rich Radio Container 라디오 우측 반전 (Figma `Flipped: True`) */
+  flipped?: boolean;
 }
 
 const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
@@ -93,9 +180,13 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
       title,
       description,
       badge,
+      shortcut,
+      layout = "block",
+      weight = "medium",
       disabled,
-      error,
-      cardStyle,
+      error = false,
+      cardStyle = false,
+      flipped = false,
       children,
       ...props
     },
@@ -107,19 +198,56 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
     const isDisabled = disabled || ctx.disabled;
     const checked = ctx.value === value;
 
+    const indicator = (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "relative flex size-md shrink-0 items-center justify-center rounded-radius-full border transition-colors duration-150",
+          cardStyle && "mt-3xs",
+          "peer-focus-visible:ring-2",
+          error
+            ? "peer-focus-visible:ring-ring-destructive"
+            : "peer-focus-visible:ring-ring",
+          checked
+            ? "border-primary bg-primary"
+            : error
+            ? "border-destructive bg-background"
+            : "border-input bg-background"
+        )}
+      >
+        <span
+          className={cn(
+            "size-xs rounded-radius-full bg-primary-foreground transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+            checked ? "scale-100" : "scale-0"
+          )}
+        />
+      </span>
+    );
+
     return (
       <label
         ref={ref}
+        data-slot="radio-group-item"
+        data-state={checked ? "checked" : "unchecked"}
+        data-node-id={cardStyle ? "2256:19124" : "1953:15164"}
         className={cn(
-          "group relative flex items-start gap-3 select-none transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+          "group relative select-none transition-colors duration-150",
           cardStyle
             ? cn(
-                "rounded-lg border p-4",
-                checked
-                  ? "border-primary bg-primary/[0.03] dark:bg-primary/[0.06] shadow-sm"
-                  : "border-border hover:border-tertiary-foreground bg-background"
+                "flex w-full items-start gap-sm rounded-radius border p-sm",
+                flipped && "flex-row-reverse justify-between",
+                error
+                  ? checked
+                    ? "border-destructive bg-primary/[0.06] hover:bg-primary/[0.1]"
+                    : "border-destructive bg-background hover:bg-muted/60"
+                  : checked
+                  ? "border-primary/40 bg-primary/[0.06] hover:bg-primary/[0.1]"
+                  : "border-border bg-background hover:bg-muted/60"
               )
-            : "py-1",
+            : cn(
+                "min-h-xl items-center gap-xs",
+                layout === "inline" ? "inline-flex w-fit" : "flex w-full"
+              ),
           isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           className
         )}
@@ -135,47 +263,41 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
           className="peer sr-only"
         />
 
-        {/* 라디오 원형 인디케이터 (16×16, 6px 도트) */}
-        <span
-          aria-hidden
-          className={cn(
-            "relative mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border shadow-xs",
-            "transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] will-change-transform",
-            "peer-focus-visible:ring-2 peer-focus-visible:ring-primary/20 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
-            !isDisabled && "group-active:scale-[0.92]",
-            error
-              ? "border-destructive ring-destructive/20"
-              : checked
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-input bg-background group-hover:border-tertiary-foreground"
-          )}
-        >
-          {/* 스프링 스케일 도트 */}
+        {indicator}
+
+        {(title != null || description != null || badge != null || shortcut != null || children != null) && (
           <span
             className={cn(
-              "size-1.5 rounded-full bg-primary-foreground transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-              checked ? "scale-100" : "scale-0"
+              "flex min-w-0 flex-1 flex-col",
+              cardStyle ? "gap-1.5" : "gap-3xs"
             )}
-          />
-        </span>
-
-        {/* 본문 텍스트 및 슬롯 */}
-        {(title != null || description != null || badge != null || children != null) && (
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex items-center justify-between gap-2">
-              {title != null && (
-                <span className="text-sm font-medium leading-5 text-foreground">
-                  {title}
-                </span>
-              )}
-              {badge && <span className="shrink-0">{badge}</span>}
-            </span>
-            {children}
+          >
+            {(title != null || badge != null || shortcut != null) && (
+              <span className="flex items-center justify-between gap-xs">
+                {title != null && (
+                  <span
+                    className={cn(
+                      "text-sm leading-5 text-foreground",
+                      weight === "normal" ? "font-normal" : "font-medium"
+                    )}
+                  >
+                    {title}
+                  </span>
+                )}
+                {(badge != null || shortcut != null) && (
+                  <span className="flex shrink-0 items-center gap-2xs">
+                    {badge}
+                    {shortcut}
+                  </span>
+                )}
+              </span>
+            )}
             {description != null && (
-              <span className="text-xs leading-normal text-muted-foreground">
+              <span className="text-xs leading-4 text-muted-foreground">
                 {description}
               </span>
             )}
+            {children}
           </span>
         )}
       </label>
@@ -184,4 +306,4 @@ const RadioGroupItem = React.forwardRef<HTMLLabelElement, RadioGroupItemProps>(
 );
 RadioGroupItem.displayName = "RadioGroupItem";
 
-export { RadioGroup, RadioGroupItem };
+export { Radio, RadioGroup, RadioGroupItem };
