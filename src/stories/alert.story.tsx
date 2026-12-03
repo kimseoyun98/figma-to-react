@@ -40,13 +40,34 @@ export const alertStory: Story = {
       />
     </div>
   ),
+  code: (args) => {
+    const imports = args.showButton ? ["Alert", "Button"] : ["Alert"];
+    const props = [
+      `type="${String(args.type)}"`,
+      args.showTitle ? `title=${JSON.stringify(String(args.title))}` : "",
+      args.showDescription ? `description=${JSON.stringify(String(args.description))}` : "",
+      !args.showIcon ? `icon={false}` : "",
+      args.showButton
+        ? `action={\n        <Button size="xs" variant="outline">\n          Label\n        </Button>\n      }`
+        : "",
+    ].filter(Boolean);
+    return `import { ${imports.join(", ")} } from "pv-ui-kit";
+
+export function AlertDemo() {
+  return (
+    <Alert
+      ${props.join("\n      ")}
+    />
+  );
+}`;
+  },
   gallery: (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2xl">
+      <div className="flex flex-col gap-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Component Variants — Type (Neutral / Error) × Combinations
         </span>
-        <div className="flex max-w-[400px] flex-col gap-3">
+        <div className="flex max-w-[400px] flex-col gap-sm">
           <Alert type="neutral" title="Title" />
           <Alert type="error" title="Title" />
           <Alert type="neutral" title="Title" description="Description" />
@@ -69,14 +90,25 @@ export const alertStory: Story = {
               </Button>
             }
           />
+          <Alert
+            type="neutral"
+            title="Title"
+            description="Title + Description + Button combination."
+            action={
+              <Button size="xs" variant="outline">
+                Label
+              </Button>
+            }
+          />
+          <Alert type="neutral" icon={false} title="No icon alert" description="Icon hidden via icon={false}." />
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Figma Examples (Node 1953:32877)
         </span>
-        <div className="flex max-w-[400px] flex-col gap-3">
+        <div className="flex max-w-[400px] flex-col gap-xl">
           <Alert
             type="neutral"
             icon={<CheckIcon className="size-4" />}
