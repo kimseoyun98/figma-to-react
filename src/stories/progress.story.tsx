@@ -1,32 +1,31 @@
 import { Progress } from "../components/ui/progress";
 import type { Story } from "../playground/types";
 
+const FIGMA_STEPS = [0, 10, 20, 25, 33, 40, 50, 60, 66, 75, 80, 90, 100] as const;
+
 export const progressStory: Story = {
   name: "Progress",
-  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-17809",
+  docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-9023",
   controls: [
-    { type: "text", name: "value", label: "value (0~100)", default: "50" },
-    { type: "text", name: "label", label: "label", default: "Label" },
-    { type: "text", name: "valueLabel", label: "valueLabel (빈칸=자동 %)", default: "" },
-    { type: "boolean", name: "showLabelRow", label: "showLabelRow", default: true },
     {
-      type: "boolean",
-      name: "showSecondaryLabel",
-      label: "showSecondaryLabel",
-      default: true,
+      type: "select",
+      name: "value",
+      label: "value",
+      options: FIGMA_STEPS.map(String),
+      default: "50",
     },
+    { type: "boolean", name: "showPercentage", label: "showPercentage", default: true },
+    { type: "text", name: "label", label: "label (선택)", default: "" },
   ],
   render: (args) => {
     const v = Number(args.value);
-    const vl = String(args.valueLabel);
+    const labelText = String(args.label).trim();
     return (
-      <div className="w-[280px]">
+      <div className="w-[342px] max-w-full">
         <Progress
           value={Number.isFinite(v) ? v : 0}
-          label={String(args.label)}
-          valueLabel={vl === "" ? undefined : vl}
-          showLabelRow={Boolean(args.showLabelRow)}
-          showSecondaryLabel={Boolean(args.showSecondaryLabel)}
+          showPercentage={Boolean(args.showPercentage)}
+          label={labelText === "" ? undefined : labelText}
         />
       </div>
     );
@@ -36,14 +35,25 @@ export const progressStory: Story = {
 
 function ProgressGallery() {
   return (
-    <div className="flex max-w-[280px] flex-col gap-6">
-      <Progress value={0} label="0%" />
-      <Progress value={25} label="업로드" valueLabel="25%" />
-      <Progress value={50} label="진행 중" />
-      <Progress value={75} label="설치" valueLabel="75%" />
-      <Progress value={100} label="완료" />
-      <Progress value={60} label="라벨행 없음" showLabelRow={false} />
-      <Progress value={40} label="보조 없음" showSecondaryLabel={false} />
+    <div className="grid max-w-[780px] grid-cols-1 gap-2xl md:grid-cols-2">
+      <div className="flex flex-col gap-md">
+        <span className="text-xs font-medium text-muted-foreground">Show %: Off</span>
+        {FIGMA_STEPS.map((step) => (
+          <div key={`off-${step}`} className="flex items-center gap-sm">
+            <span className="w-[36px] shrink-0 text-xs text-muted-foreground tabular-nums">
+              {step}
+            </span>
+            <Progress value={step} />
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-md">
+        <span className="text-xs font-medium text-muted-foreground">Show %: On</span>
+        {FIGMA_STEPS.map((step) => (
+          <Progress key={`on-${step}`} value={step} showPercentage />
+        ))}
+      </div>
     </div>
   );
 }
