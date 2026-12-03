@@ -229,7 +229,7 @@ export {
   CarouselDots,
   useCarousel,
 } from "./carousel";
-export type { CarouselProps } from "./carousel";
+export type { CarouselProps, CarouselButtonProps } from "./carousel";
 export {
   ResizablePanelGroup,
   ResizablePanel,
@@ -253,6 +253,7 @@ export {
   RadarChart,
 } from "./chart";
 export type {
+  ChartCurveType,
   ChartSeriesConfig,
   ChartTooltipIndicator,
   ChartTooltipRow,
