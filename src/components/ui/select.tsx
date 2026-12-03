@@ -1,48 +1,60 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { ChevronDownIcon, CheckIcon, SearchIcon, CloseIcon } from "./icons";
+import {
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  CheckIcon,
+  SearchIcon,
+  CloseIcon,
+} from "./icons";
 
 /**
- * P.V UI Kit Select & Combobox — SEED Design 인터랙션 규격 적용
+ * Select & Combobox — P.V UI Kit Select & Combobox 컴포넌트 (Page `1953:9034`, Node `1953:13582`).
  *
- * - Figma Node: 1953:13582 (Page 1953:9034 "Select & Combobox •")
- * - 4가지 공식 사이즈: xsmall(28px), small(32px), medium/default(36px), large(44px)
- * - 1 Line & 2 Lines(설명 서브텍스트) 옵션 지원
- * - Combobox(검색형) 모드 지원 (`searchable` prop)
- * - SEED 모션: 150ms cubic-bezier(0.2, 0, 0, 1) 부드러운 팝오버 트랜지션
+ * Figma 스펙:
+ * - 4종 사이즈 (1 Line / 2 Lines):
+ *   - `xsmall` (`Extra small`): `min-h-[22px]` (`38px` 2-Line), `py-[3px] pl-xs pr-1.5`, `rounded-radius-md` (8px), `text-xs leading-4`
+ *   - `small` (`Small`): `min-h-7` (`28px` / `44px` 2-Line), `py-2xs pl-2.5 pr-xs`, `rounded-radius-md` (8px), `text-sm leading-5`
+ *   - `medium` (`Default`): `min-h-2xl` (`32px` / `48px` 2-Line), `py-1.5 pl-2.5 pr-xs`, `rounded-radius` (10px), `text-sm leading-5`
+ *   - `large` (`Large`): `min-h-9` (`36px` / `52px` 2-Line), `py-xs pl-2.5 pr-xs`, `rounded-radius` (10px), `text-sm leading-5`
+ * - `lines`: `"1"` (1 Line) | `"2"` (2 Lines: 상단 12/16 w600 캡션 + 하단 14/20 w400 값) | `"2-alt"` (2 Lines Alt: 상단 14/20 w500 값 + 하단 12/16 w400 캡션)
+ * - 우측 장식 (`1953:14073`): `Select` = `ChevronDownIcon`, `Combobox` (`searchable`) = `ChevronsUpDownIcon` (`text-muted-foreground`)
+ * - 상태: Default (`border-input`), Placeholder (`text-muted-foreground`), Focus (`ring-2 ring-ring`), Error (`border-destructive`), Error Focus (`border-destructive ring-2 ring-ring-destructive`), Disabled (`opacity-50`)
+ * - 드롭다운 패널: P.V UI Kit Menu 규격 (`p-3xs`, `rounded-radius`, `border-border`, `bg-popover`, `shadow-md`)
  */
 
 export interface SelectOption {
   value: string;
   label: React.ReactNode;
-  /** 보조 설명 (Figma 2 Lines) */
+  /** 보조 설명 (Figma 2 Lines / 2 Lines Alt) */
   description?: React.ReactNode;
   /** 라벨 앞 아이콘 */
   icon?: React.ReactNode;
   disabled?: boolean;
 }
 
+export type SelectVisualState = "default" | "focus" | "error" | "error-focus";
+
 const selectTriggerVariants = cva(
-  "group flex w-full select-none items-center justify-between border bg-card text-foreground shadow-xs " +
-    "transition-[border-color,box-shadow,background-color] duration-150 ease-[cubic-bezier(0.2,0,0,1)] " +
-    "outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
+  "group flex w-full cursor-pointer select-none items-center justify-between border bg-background font-normal text-foreground " +
+    "transition-[border-color,box-shadow,background-color] duration-150 outline-none " +
     "disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       inputSize: {
-        xsmall: "h-7 px-2 text-xs gap-1.5 rounded-radius",
-        small: "h-8 px-2.5 text-xs gap-2 rounded-radius",
-        medium: "h-9 px-3 text-sm gap-2 rounded-radius",
-        large: "h-11 px-3.5 text-base gap-2.5 rounded-radius",
+        xsmall: "min-h-[22px] gap-1.5 rounded-radius-md py-3xs pl-xs pr-1.5 text-xs leading-4",
+        small: "min-h-7 gap-1.5 rounded-radius-md py-[3px] pl-2.5 pr-xs text-sm leading-5",
+        medium: "min-h-2xl gap-1.5 rounded-radius py-[5px] pl-2.5 pr-xs text-sm leading-5",
+        large: "min-h-9 gap-1.5 rounded-radius py-[7px] pl-2.5 pr-xs text-sm leading-5",
         // 레거시 호환 alias
-        sm: "h-7 px-2 text-xs gap-1.5 rounded-radius",
-        md: "h-9 px-3 text-sm gap-2 rounded-radius",
-        lg: "h-11 px-3.5 text-base gap-2.5 rounded-radius",
+        sm: "min-h-7 gap-1.5 rounded-radius-md py-[3px] pl-2.5 pr-xs text-sm leading-5",
+        md: "min-h-2xl gap-1.5 rounded-radius py-[5px] pl-2.5 pr-xs text-sm leading-5",
+        lg: "min-h-9 gap-1.5 rounded-radius py-[7px] pl-2.5 pr-xs text-sm leading-5",
       },
       invalid: {
-        true: "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
-        false: "border-input focus-visible:border-primary focus-visible:ring-primary/20",
+        true: "border-destructive focus-visible:ring-2 focus-visible:ring-ring-destructive",
+        false: "border-input focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring",
       },
     },
     defaultVariants: {
@@ -63,14 +75,20 @@ export interface SelectProps
   onValueChange?: (value: string) => void;
   placeholder?: React.ReactNode;
   disabled?: boolean;
-  /** 검색 가능한 콤보박스 모드 활성화 */
+  /** 검색 가능한 콤보박스 모드 활성화 (우측 아이콘 ChevronsUpDown 전환) */
   searchable?: boolean;
   /** 선택 해제(클리어) 가능 여부 */
   clearable?: boolean;
-  /** 트리거 좌측 아이콘/장식 (Figma Show Prepend) */
+  /** 트리거 라인 레이아웃 (Figma `Lines`: `"1"` | `"2"` | `"2-alt"`) */
+  lines?: "1" | "2" | "2-alt";
+  /** 2 Lines 모드에서 옵션 description 대신 표시할 고정 보조 캡션 */
+  caption?: React.ReactNode;
+  /** 트리거 좌측 아이콘/장식 */
   leftIcon?: React.ReactNode;
   /** 패널 클래스 */
   contentClassName?: string;
+  /** 정적 미리보기용 상태 강제 지정 */
+  visualState?: SelectVisualState;
   name?: string;
 }
 
@@ -81,15 +99,18 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       value,
       defaultValue,
       onValueChange,
-      placeholder = "선택해 주세요…",
+      placeholder = "Select an item",
       disabled = false,
       inputSize = "medium",
       invalid = false,
       searchable = false,
       clearable = false,
+      lines = "1",
+      caption,
       leftIcon,
       className,
       contentClassName,
+      visualState,
       id,
       name,
       ...props
@@ -98,9 +119,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
   ) => {
     const [open, setOpen] = React.useState(false);
     const [searchQuery, setSearchQuery] = React.useState("");
-    const [internal, setInternal] = React.useState<string | undefined>(
-      defaultValue ?? options.find((o) => !o.disabled)?.value
-    );
+    const [internal, setInternal] = React.useState<string | undefined>(defaultValue);
 
     const isControlled = value !== undefined;
     const current = isControlled ? value : internal;
@@ -112,7 +131,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const generatedId = React.useId();
     const listboxId = `${id ?? generatedId}-listbox`;
 
-    // 팝오버 외부 클릭 시 닫기
     React.useEffect(() => {
       if (!open) return;
       const handleClick = (e: MouseEvent) => {
@@ -125,7 +143,6 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       return () => window.removeEventListener("mousedown", handleClick);
     }, [open]);
 
-    // 팝오버 열릴 때 포커스 및 검색창 포커스
     React.useEffect(() => {
       if (!open) return;
       if (searchable && searchInputRef.current) {
@@ -180,8 +197,12 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       next?.focus();
     };
 
+    const isError = Boolean(invalid) || visualState === "error" || visualState === "error-focus";
+    const subText = caption ?? selected?.description;
+    const isXs = inputSize === "xsmall";
+
     return (
-      <div ref={rootRef} className="relative w-full">
+      <div ref={rootRef} data-slot="select" className="relative w-full">
         <button
           ref={ref}
           type="button"
@@ -190,8 +211,14 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listboxId}
+          data-slot="select-trigger"
           data-node-id="1953:13582"
-          className={cn(selectTriggerVariants({ inputSize, invalid }), className)}
+          className={cn(
+            selectTriggerVariants({ inputSize, invalid: isError }),
+            visualState === "focus" && "border-foreground/40 ring-2 ring-ring",
+            visualState === "error-focus" && "border-destructive ring-2 ring-ring-destructive",
+            className
+          )}
           onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
@@ -201,47 +228,90 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           }}
           {...props}
         >
-          <div className="flex min-w-0 items-center gap-2 truncate">
+          <div className="flex min-w-0 flex-1 items-center gap-xs truncate">
             {leftIcon ? (
-              <span className="shrink-0 text-muted-foreground [&_svg]:size-4">
+              <span className="shrink-0 text-muted-foreground [&_svg]:size-md">
                 {leftIcon}
               </span>
             ) : null}
 
             {selected?.icon ? (
-              <span className="shrink-0 [&_svg]:size-4">{selected.icon}</span>
+              <span className="shrink-0 [&_svg]:size-md">{selected.icon}</span>
             ) : null}
 
-            <span
-              className={cn(
-                "truncate",
-                !selected && "text-muted-foreground"
-              )}
-            >
-              {selected ? selected.label : placeholder}
-            </span>
+            {lines === "2" ? (
+              <div className="flex min-w-0 flex-col text-left">
+                {subText != null && (
+                  <span className="truncate text-xs font-semibold leading-4 text-muted-foreground">
+                    {subText}
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    "truncate font-normal",
+                    isXs ? "text-xs leading-4" : "text-sm leading-5",
+                    !selected && "text-muted-foreground"
+                  )}
+                >
+                  {selected ? selected.label : placeholder}
+                </span>
+              </div>
+            ) : lines === "2-alt" ? (
+              <div className="flex min-w-0 flex-col text-left">
+                <span
+                  className={cn(
+                    "truncate font-medium",
+                    isXs ? "text-xs leading-4" : "text-sm leading-5",
+                    !selected && "font-normal text-muted-foreground"
+                  )}
+                >
+                  {selected ? selected.label : placeholder}
+                </span>
+                {subText != null && (
+                  <span className="truncate text-xs font-normal leading-4 text-muted-foreground">
+                    {subText}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span
+                className={cn(
+                  "truncate",
+                  !selected && "text-muted-foreground"
+                )}
+              >
+                {selected ? selected.label : placeholder}
+              </span>
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 pl-2">
+          <div className="flex shrink-0 items-center gap-2xs">
             {clearable && selected && !disabled ? (
               <span
                 role="button"
                 tabIndex={-1}
                 onClick={handleClear}
                 aria-label="선택 해제"
-                className="inline-flex size-4 items-center justify-center rounded-full bg-border text-muted-foreground hover:bg-ring hover:text-foreground"
+                className="inline-flex size-md items-center justify-center rounded-radius-full text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <CloseIcon size={10} strokeWidth={2.5} />
+                <CloseIcon size={12} strokeWidth={2} />
               </span>
             ) : null}
 
-            <ChevronDownIcon
-              size={16}
-              className={cn(
-                "opacity-50 transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-                open && "rotate-180"
-              )}
-            />
+            {searchable ? (
+              <ChevronsUpDownIcon
+                size={isXs ? 14 : 16}
+                className="text-muted-foreground"
+              />
+            ) : (
+              <ChevronDownIcon
+                size={isXs ? 14 : 16}
+                className={cn(
+                  "text-muted-foreground transition-transform duration-150",
+                  open && "rotate-180"
+                )}
+              />
+            )}
           </div>
         </button>
 
@@ -249,16 +319,16 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <input type="hidden" name={name} value={current ?? ""} />
         )}
 
-        {/* 드롭다운 패널 (SEED 150ms 팝오버 애니메이션) */}
+        {/* 드롭다운 패널 (P.V UI Kit Dropdown Menu 규격) */}
         {open && (
           <div
             ref={listRef}
             role="listbox"
             id={listboxId}
             tabIndex={-1}
+            data-slot="select-content"
             className={cn(
-              "absolute left-0 top-full z-50 mt-1 flex max-h-72 w-full flex-col overflow-hidden rounded-radius-xl border border-border bg-popover p-1 shadow-lg",
-              "animate-in fade-in-0 zoom-in-95 duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+              "absolute left-0 top-full z-50 mt-2xs flex max-h-72 w-full flex-col overflow-hidden rounded-radius border border-border bg-popover p-3xs text-popover-foreground shadow-md",
               contentClassName
             )}
             onKeyDown={(e) => {
@@ -276,25 +346,23 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               }
             }}
           >
-            {/* 검색 콤보박스 모드 Input */}
             {searchable && (
-              <div className="relative mb-1 flex items-center border-b border-border/60 px-2 pb-1.5 pt-1">
-                <SearchIcon size={14} className="mr-2 shrink-0 text-muted-foreground" />
+              <div className="relative mb-3xs flex items-center border-b border-border px-xs py-1.5">
+                <SearchIcon size={14} className="mr-xs shrink-0 text-muted-foreground" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="검색..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full bg-transparent text-sm leading-5 text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </div>
             )}
 
-            {/* 옵션 목록 */}
-            <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+            <div className="flex max-h-56 flex-col overflow-y-auto">
               {filteredOptions.length === 0 ? (
-                <div className="px-3 py-4 text-center text-xs text-muted-foreground">
+                <div className="px-sm py-md text-center text-xs text-muted-foreground">
                   검색 결과가 없습니다.
                 </div>
               ) : (
@@ -310,23 +378,21 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                       data-select-item=""
                       data-value={opt.value}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-radius-lg px-2.5 py-1.5 text-left text-xs transition-colors outline-none",
-                        "hover:bg-secondary focus-visible:bg-secondary",
-                        "disabled:pointer-events-none disabled:opacity-40",
-                        isSelected
-                          ? "bg-primary/10 font-semibold text-primary dark:bg-primary/20"
-                          : "text-foreground"
+                        "flex min-h-7 w-full cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
+                        "hover:bg-muted focus-visible:bg-muted",
+                        "disabled:pointer-events-none disabled:opacity-50",
+                        isSelected && "bg-muted font-medium"
                       )}
                       onClick={() => choose(opt.value)}
                     >
-                      <div className="flex min-w-0 items-center gap-2 truncate">
+                      <div className="flex min-w-0 items-center gap-xs truncate">
                         {opt.icon ? (
-                          <span className="shrink-0 [&_svg]:size-4">{opt.icon}</span>
+                          <span className="shrink-0 [&_svg]:size-md">{opt.icon}</span>
                         ) : null}
-                        <div className="flex flex-col truncate">
+                        <div className="flex min-w-0 flex-col truncate">
                           <span className="truncate">{opt.label}</span>
                           {opt.description && (
-                            <span className="text-[11px] font-normal text-muted-foreground truncate">
+                            <span className="truncate text-xs font-normal leading-4 text-muted-foreground">
                               {opt.description}
                             </span>
                           )}
@@ -336,8 +402,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                       {isSelected && (
                         <CheckIcon
                           size={14}
-                          strokeWidth={2.5}
-                          className="shrink-0 text-primary"
+                          strokeWidth={2}
+                          className="shrink-0 text-foreground"
                         />
                       )}
                     </button>
