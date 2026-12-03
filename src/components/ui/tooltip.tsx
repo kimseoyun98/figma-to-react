@@ -4,23 +4,29 @@ import { cn } from "../../lib/utils";
 /**
  * Tooltip — P.V UI Kit Tooltip (Node 1953:11601, Page 1953:9040).
  *
- * P.V UI Kit 공식 스펙:
- * - 4개 방향: Top / Bottom / Left / Right
- * - 3개 타입: Default / Shortcut (단축키 kbd 지원) / Formatted (제목 + 2번째 보조 설명 라인)
- * - SEED 150ms cubic-bezier(0.2, 0, 0, 1) 페이드 & 스케일 진입 모션
- * - 방향별 화살표 인디케이터 (arrow) 및 WAI-ARIA role="tooltip" 접근성 지원
+ * P.V UI Kit 1:1 스펙:
+ * - 배경: bg-tooltip (#000000), 텍스트: text-tooltip-foreground (#ffffff)
+ * - 라운드: rounded-radius(10px), 패딩: px-xs(8px) py-1.5(6px)
+ * - 3종 타입:
+ *   - Default (h=28px): 12/16px w400 단일 줄
+ *   - Shortcut (h=32px): gap-2xs(4px) + kbd (16×20px, px-2xs py-3xs, rounded-radius-sm(6px), bg-muted text-muted-foreground)
+ *   - Formatted (h=46px): gap-3xs(2px) + Line 1 (12/16px w400) + Line 2 (12/16px w400 text-tooltip-foreground/75)
+ * - 4종 방향(Top / Bottom / Left / Right) 및 12×5 / 5×12 벡터 화살표
+ * - `open` 제어 프로퍼티 지원 (정적 미리보기 / 제어 표시)
  */
 export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "content"> {
   /** 툴팁 내용 / 제목 */
   content: React.ReactNode;
   /** 2번째 보조 설명 줄 (Formatted 타입) */
   description?: React.ReactNode;
-  /** 단축키 텍스트 (Shortcut 타입, 예: '⌘K', 'Ctrl+S') */
+  /** 단축키 텍스트 (Shortcut 타입, 예: 'K', '⌘K') */
   shortcut?: string;
   /** 방향 */
   side?: "top" | "right" | "bottom" | "left";
   /** 방향 화살표 표시 여부 */
   arrow?: boolean;
+  /** 강제 열림/닫힘 제어 (undefined면 호버/포커스 자동 제어) */
+  open?: boolean;
   /** 마우스 커서를 따라다니는 툴팁 모드 */
   withCursor?: boolean;
   /** 커서 기준 칩 위치 */
@@ -28,18 +34,64 @@ export interface TooltipProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 }
 
 const sidePos: Record<NonNullable<TooltipProps["side"]>, string> = {
-  top: "bottom-full left-1/2 mb-2 -translate-x-1/2",
-  bottom: "top-full left-1/2 mt-2 -translate-x-1/2",
-  left: "right-full top-1/2 mr-2 -translate-y-1/2",
-  right: "left-full top-1/2 ml-2 -translate-y-1/2",
+  top: "bottom-full left-1/2 mb-xs -translate-x-1/2",
+  bottom: "top-full left-1/2 mt-xs -translate-x-1/2",
+  left: "right-full top-1/2 mr-xs -translate-y-1/2",
+  right: "left-full top-1/2 ml-xs -translate-y-1/2",
 };
 
-const arrowPos: Record<NonNullable<TooltipProps["side"]>, string> = {
-  top: "top-full left-1/2 -translate-x-1/2 border-t-tooltip border-x-transparent border-b-transparent",
-  bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-tooltip border-x-transparent border-t-transparent",
-  left: "left-full top-1/2 -translate-y-1/2 border-l-tooltip border-y-transparent border-r-transparent",
-  right: "right-full top-1/2 -translate-y-1/2 border-r-tooltip border-y-transparent border-l-transparent",
-};
+function TooltipArrow({ side }: { side: NonNullable<TooltipProps["side"]> }) {
+  if (side === "top") {
+    return (
+      <svg
+        width="12"
+        height="5"
+        viewBox="0 0 12 5"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 fill-tooltip"
+      >
+        <path d="M0 0H12L7.06 4.44C6.46 4.98 5.54 4.98 4.94 4.44L0 0Z" />
+      </svg>
+    );
+  }
+  if (side === "bottom") {
+    return (
+      <svg
+        width="12"
+        height="5"
+        viewBox="0 0 12 5"
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 fill-tooltip"
+      >
+        <path d="M0 5H12L7.06 0.56C6.46 0.02 5.54 0.02 4.94 0.56L0 5Z" />
+      </svg>
+    );
+  }
+  if (side === "left") {
+    return (
+      <svg
+        width="5"
+        height="12"
+        viewBox="0 0 5 12"
+        aria-hidden="true"
+        className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 fill-tooltip"
+      >
+        <path d="M0 0V12L4.44 7.06C4.98 6.46 4.98 5.54 4.44 4.94L0 0Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width="5"
+      height="12"
+      viewBox="0 0 5 12"
+      aria-hidden="true"
+      className="pointer-events-none absolute right-full top-1/2 -translate-y-1/2 fill-tooltip"
+    >
+      <path d="M5 0V12L0.56 7.06C0.02 6.46 0.02 5.54 0.56 4.94L5 0Z" />
+    </svg>
+  );
+}
 
 const cursorPos: Record<
   NonNullable<TooltipProps["cursorPlacement"]>,
@@ -69,6 +121,53 @@ function TooltipCursorArrow({ className }: { className?: string }) {
   );
 }
 
+export interface TooltipBubbleProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "content"> {
+  content: React.ReactNode;
+  description?: React.ReactNode;
+  shortcut?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  arrow?: boolean;
+}
+
+/**
+ * 정적 툴팁 버블 — 툴팁 디자인 프리뷰 및 커스텀 포지셔닝용 (Node 1953:11601).
+ */
+const TooltipBubble = React.forwardRef<HTMLSpanElement, TooltipBubbleProps>(
+  ({ className, content, description, shortcut, side = "top", arrow = true, ...props }, ref) => (
+    <span
+      ref={ref}
+      role="tooltip"
+      data-slot="tooltip-content"
+      data-side={side}
+      data-node-id="1953:11601"
+      className={cn(
+        "relative inline-flex flex-col gap-3xs rounded-radius bg-tooltip px-xs py-1.5 text-xs font-normal leading-4 text-tooltip-foreground",
+        className
+      )}
+      {...props}
+    >
+      <span className="inline-flex items-center gap-2xs whitespace-nowrap">
+        <span>{content}</span>
+        {shortcut && (
+          <kbd
+            data-slot="tooltip-kbd"
+            className="inline-flex h-lg min-w-md items-center justify-center rounded-radius-sm bg-muted px-2xs py-3xs font-sans text-xs font-normal leading-4 text-muted-foreground"
+          >
+            {shortcut}
+          </kbd>
+        )}
+      </span>
+      {description && (
+        <span className="whitespace-nowrap text-xs font-normal leading-4 text-tooltip-foreground/75">
+          {description}
+        </span>
+      )}
+      {arrow && <TooltipArrow side={side} />}
+    </span>
+  )
+);
+TooltipBubble.displayName = "TooltipBubble";
+
 const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
   (
     {
@@ -78,6 +177,7 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
       shortcut,
       side = "top",
       arrow = true,
+      open,
       withCursor = false,
       cursorPlacement = "right",
       children,
@@ -96,10 +196,12 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
       : children;
 
     const pos = withCursor && cursor ? cursorPos[cursorPlacement] : null;
+    const isControlled = open !== undefined;
 
     return (
       <span
         ref={wrapperRef}
+        data-slot="tooltip"
         aria-describedby={React.isValidElement(children) ? undefined : tooltipId}
         onKeyDown={(e) => {
           if (e.key === "Escape") setDismissed(true);
@@ -123,13 +225,24 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
         {...props}
       >
         {trigger}
-        <span
+        <TooltipBubble
           id={tooltipId}
-          role="tooltip"
+          content={content}
+          description={description}
+          shortcut={shortcut}
+          side={side}
+          arrow={arrow && !pos}
           className={cn(
-            "pointer-events-none absolute z-50 flex flex-col gap-0.5 rounded-radius-md bg-tooltip px-3 py-1.5 text-xs text-tooltip-foreground shadow-md",
-            "opacity-0 scale-95 transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform]",
-            !dismissed && "group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100",
+            "pointer-events-none absolute z-50 transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] will-change-[opacity,transform]",
+            isControlled
+              ? open
+                ? "opacity-100 scale-100"
+                : "opacity-0 scale-95"
+              : cn(
+                  "opacity-0 scale-95",
+                  !dismissed &&
+                    "group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100"
+                ),
             pos ? "transition-none" : sidePos[side]
           )}
           style={
@@ -141,32 +254,11 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
                 }
               : undefined
           }
-          data-node-id="1953:11601"
-        >
-          <span className="flex items-center gap-2 whitespace-nowrap">
-            <span className="font-medium leading-4">{content}</span>
-            {shortcut && (
-              <kbd className="inline-flex h-4 items-center justify-center rounded bg-tooltip-foreground/20 px-1 text-[10px] font-semibold text-tooltip-foreground/90">
-                {shortcut}
-              </kbd>
-            )}
-          </span>
-          {description && (
-            <span className="text-[11px] leading-tight text-tooltip-foreground/75 whitespace-nowrap">
-              {description}
-            </span>
-          )}
-          {arrow && !pos && (
-            <span
-              aria-hidden="true"
-              className={cn("absolute size-0 border-4 pointer-events-none", arrowPos[side])}
-            />
-          )}
-        </span>
+        />
       </span>
     );
   }
 );
 Tooltip.displayName = "Tooltip";
 
-export { Tooltip, TooltipCursorArrow };
+export { Tooltip, TooltipBubble, TooltipCursorArrow };
