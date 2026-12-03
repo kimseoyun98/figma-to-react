@@ -1,18 +1,15 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
-import { Input, inputVariants, type InputProps } from "./input";
+import { Input, InputDecoration, inputVariants, type InputProps } from "./input";
 import { SpinnerIcon } from "./icons";
 import { Kbd } from "./kbd";
 
 /**
- * InputGroup — P.V UI Kit Input Group 컴포넌트 (Page 1953:9018, Node 1953:19926).
+ * InputGroup — P.V UI Kit Input Group 컴포넌트 (Page `1953:9018`, Nodes `1953:19926`, `2212:14212`).
  *
- * Input에 버튼, 뱃지, 단축키 칩, 로딩 스피너, 이너 라벨 등의 장식을 결합하는 래퍼.
- * - button: 우측 액션 버튼
- * - badge: 우측 뱃지
- * - kbd: 우측 단축키 칩
- * - loading: 우측 스피너 + 입력 비활성화
- * - innerLabel: 인풋 내부 상단 라벨 (세로 레이아웃)
+ * - `InputGroup`: 단일 `Input`에 버튼, 뱃지, 단축키 칩, 로딩 스피너, 이너 라벨을 결합
+ * - `InputGroupAttached`: 좌우 버튼/인풋을 `position="left" | "middle" | "right"`로 끊김 없이 이어 붙이는 가로 그룹 래퍼 (Figma `2212:14212`)
+ * - `InputGroupKbd`: 인풋 우측 단축키 칩
  */
 export interface InputGroupProps extends InputProps {
   button?: React.ReactNode;
@@ -34,6 +31,7 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
       suffix,
       invalid = false,
       disabled,
+      inputSize = "regular",
       containerClassName,
       ...props
     },
@@ -41,7 +39,10 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
   ) => {
     const isDisabled = disabled || loading;
     const effectiveRightIcon = loading ? (
-      <SpinnerIcon className="size-4 animate-spin text-muted-foreground" aria-label="loading" />
+      <SpinnerIcon
+        className="size-md animate-spin text-muted-foreground"
+        aria-label="loading"
+      />
     ) : (
       rightIcon
     );
@@ -50,27 +51,29 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
     if (innerLabel != null) {
       return (
         <div
+          data-slot="input-group"
           data-node-id="1953:19926"
           className={cn(
-            inputVariants({ inputSize: "md", invalid }),
-            "h-auto flex-col items-stretch gap-1 py-2",
+            inputVariants({ inputSize, invalid }),
+            "h-auto flex-col items-stretch gap-2xs py-xs",
             containerClassName
           )}
         >
-          <span className="flex items-center gap-1">
-            <span className="min-w-0 flex-1 truncate px-1 text-sm font-medium text-foreground">
+          <span className="flex items-center justify-between gap-2xs">
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
               {innerLabel}
             </span>
-            {effectiveRightIcon != null && (
-              <span className="inline-flex shrink-0 opacity-80 [&_svg]:size-4">
+            {effectiveRightIcon != null ? (
+              <InputDecoration tone="muted" className="size-md p-0">
                 {effectiveRightIcon}
-              </span>
-            )}
+              </InputDecoration>
+            ) : null}
           </span>
           <Input
             ref={ref}
+            inputSize={inputSize}
             disabled={isDisabled}
-            containerClassName="h-5 rounded-none border-0 bg-transparent p-0 shadow-none focus-within:ring-0 has-[:disabled]:opacity-100"
+            containerClassName="h-lg rounded-none border-0 bg-transparent p-0 focus-within:ring-0 has-[:disabled]:opacity-100"
             {...props}
           />
         </div>
@@ -79,7 +82,7 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
 
     const addon =
       button != null || badge != null || kbd != null ? (
-        <span className="-mr-1 inline-flex shrink-0 items-center gap-1.5">
+        <span className="inline-flex shrink-0 items-center gap-1.5">
           {badge}
           {kbd}
           {button}
@@ -89,16 +92,17 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
     return (
       <Input
         ref={ref}
+        inputSize={inputSize}
         invalid={invalid}
         disabled={isDisabled}
         rightIcon={effectiveRightIcon}
         containerClassName={containerClassName}
         suffix={
           suffix != null || addon != null ? (
-            <>
+            <span className="inline-flex shrink-0 items-center gap-xs">
               {suffix}
               {addon}
-            </>
+            </span>
           ) : undefined
         }
         data-node-id="1953:19926"
@@ -109,18 +113,40 @@ const InputGroup = React.forwardRef<HTMLInputElement, InputGroupProps>(
 );
 InputGroup.displayName = "InputGroup";
 
-const InputGroupKbd = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className, children, ...props }, ref) => (
-    <Kbd
-      ref={ref}
-      variant="default"
-      className={cn("text-[11px]", className)}
-      {...props}
-    >
-      {children}
-    </Kbd>
-  )
-);
+export interface InputGroupAttachedProps
+  extends React.HTMLAttributes<HTMLDivElement> {}
+
+/**
+ * InputGroupAttached — Figma `2212:14212` 연결형 Input + Button 그룹 컨테이너.
+ */
+const InputGroupAttached = React.forwardRef<
+  HTMLDivElement,
+  InputGroupAttachedProps
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    role="group"
+    data-slot="input-group-attached"
+    data-node-id="2212:14212"
+    className={cn("flex w-full items-stretch", className)}
+    {...props}
+  />
+));
+InputGroupAttached.displayName = "InputGroupAttached";
+
+const InputGroupKbd = React.forwardRef<
+  HTMLElement,
+  React.HTMLAttributes<HTMLElement>
+>(({ className, children, ...props }, ref) => (
+  <Kbd
+    ref={ref}
+    variant="default"
+    className={cn("text-xs", className)}
+    {...props}
+  >
+    {children}
+  </Kbd>
+));
 InputGroupKbd.displayName = "InputGroupKbd";
 
-export { InputGroup, InputGroupKbd };
+export { InputGroup, InputGroupAttached, InputGroupKbd };

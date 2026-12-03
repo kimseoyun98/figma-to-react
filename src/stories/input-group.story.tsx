@@ -16,21 +16,43 @@ const ADDITIONALS = [
 ] as const;
 type Additional = (typeof ADDITIONALS)[number];
 
-function renderVariant(additional: Additional, opts?: { invalid?: boolean; disabled?: boolean }) {
+function renderVariant(
+  additional: Additional,
+  opts?: { invalid?: boolean; disabled?: boolean }
+) {
   const common = { invalid: opts?.invalid, disabled: opts?.disabled };
   switch (additional) {
     case "Default":
-      return <InputGroup placeholder="검색어 입력" leftIcon={<SearchIcon className="size-4" />} {...common} />;
+      return (
+        <InputGroup
+          placeholder="검색어 입력"
+          leftIcon={<SearchIcon />}
+          {...common}
+        />
+      );
     case "EndIcon":
-      return <InputGroup placeholder="클리어 가능" rightIcon={<CloseIcon className="size-4" />} {...common} />;
+      return (
+        <InputGroup
+          placeholder="클리어 가능"
+          rightIcon={<CloseIcon />}
+          {...common}
+        />
+      );
     case "StartAndEndText":
-      return <InputGroup placeholder="pv-ui-kit" prefix="https://" suffix=".com" {...common} />;
+      return (
+        <InputGroup
+          placeholder="pv-ui-kit"
+          prefix="https://"
+          suffix=".com"
+          {...common}
+        />
+      );
     case "Button":
       return (
         <InputGroup
           placeholder="검색어 입력"
           button={
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="xs">
               검색
             </Button>
           }
@@ -41,13 +63,21 @@ function renderVariant(additional: Additional, opts?: { invalid?: boolean; disab
       return (
         <InputGroup
           placeholder="태그 입력"
-          badge={<Badge variant="secondary">신규</Badge>}
+          badge={
+            <Badge variant="secondary" size="sm">
+              신규
+            </Badge>
+          }
           {...common}
         />
       );
     case "KeyboardShortcut":
       return (
-        <InputGroup placeholder="단축키 검색" kbd={<InputGroupKbd>⌘K</InputGroupKbd>} {...common} />
+        <InputGroup
+          placeholder="단축키 검색"
+          kbd={<InputGroupKbd>⌘K</InputGroupKbd>}
+          {...common}
+        />
       );
     case "LoadingSpinner":
       return <InputGroup placeholder="조회 중..." loading {...common} />;
@@ -55,7 +85,7 @@ function renderVariant(additional: Additional, opts?: { invalid?: boolean; disab
       return (
         <InputGroup
           innerLabel="이메일 주소"
-          rightIcon={<InfoIcon className="size-4" />}
+          rightIcon={<InfoIcon />}
           placeholder="user@example.com"
           {...common}
         />
@@ -78,7 +108,7 @@ export const inputGroupStory: Story = {
     { type: "boolean", name: "disabled", label: "disabled", default: false },
   ],
   render: (args) => (
-    <div className="w-[280px]">
+    <div className="w-[320px]">
       {renderVariant(args.additional as Additional, {
         invalid: Boolean(args.invalid),
         disabled: Boolean(args.disabled),
@@ -90,9 +120,9 @@ export const inputGroupStory: Story = {
 
 function InputGroupGallery() {
   return (
-    <div className="flex w-[280px] flex-col gap-5">
+    <div className="flex w-[320px] flex-col gap-md">
       {ADDITIONALS.map((a) => (
-        <label key={a} className="flex flex-col gap-1.5">
+        <label key={a} className="flex flex-col gap-2xs">
           <span className="text-xs text-muted-foreground">{a}</span>
           {renderVariant(a)}
         </label>
