@@ -1,24 +1,30 @@
 import * as React from "react";
 import {
+  Archive,
   Bell,
+  Building2,
   Cloud,
-  CreditCard,
   Code2,
+  CreditCard,
   Keyboard,
   LifeBuoy,
+  Link2,
   LogOut,
   Mail,
   MessageSquare,
   Monitor,
   Moon,
+  Pencil,
   Plus,
   PlusCircle,
   Settings,
+  Share2,
   Sun,
   Trash2,
   User,
   UserPlus,
   Users,
+  Wallet,
 } from "lucide-react";
 import { Avatar } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
@@ -29,6 +35,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -42,6 +49,8 @@ import {
   MenuItem,
   MenuOverflow,
   MenuSeparator,
+  type DropdownMenuAlign,
+  type DropdownMenuSide,
   type MenuItemSize,
   type MenuItemState,
   type MenuItemType,
@@ -89,13 +98,24 @@ export const menuStory: Story = {
       options: ["sm", "default", "lg"],
       default: "default",
     },
+    {
+      type: "select",
+      name: "dir",
+      label: "direction",
+      options: ["ltr", "rtl"],
+      default: "ltr",
+    },
   ],
   code: (args) => {
+    const dirProp = args.dir === "rtl" ? ` dir="rtl"` : "";
     const sideProp = args.side !== "bottom" ? ` side="${args.side}"` : "";
     const alignProp = args.align !== "start" ? ` align="${args.align}"` : "";
     const spacingProp = args.spacing !== "2px" ? ` spacing="${args.spacing}"` : "";
-    const styleProp = args.surfaceStyle !== "default" ? ` surfaceStyle="${args.surfaceStyle}"` : "";
-    return `<DropdownMenu>
+    const styleProp =
+      args.surfaceStyle !== "default"
+        ? ` surfaceStyle="${args.surfaceStyle}"`
+        : "";
+    return `<DropdownMenu${dirProp}>
   <DropdownMenuTrigger render={<Button variant="outline" />}>
     Open
   </DropdownMenuTrigger>
@@ -114,14 +134,25 @@ export const menuStory: Story = {
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
+      <DropdownMenuItem>Team</DropdownMenuItem>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <UserPlus /> Invite users
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>
-          <DropdownMenuItem><Mail /> Email</DropdownMenuItem>
-          <DropdownMenuItem><MessageSquare /> Message</DropdownMenuItem>
-        </DropdownMenuSubContent>
+        <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>Email</DropdownMenuItem>
+            <DropdownMenuItem>Message</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>More...</DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem>Slack</DropdownMenuItem>
+                  <DropdownMenuItem>Copy invite link</DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+          </DropdownMenuSubContent>
+        </DropdownMenuPortal>
       </DropdownMenuSub>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
@@ -133,11 +164,12 @@ export const menuStory: Story = {
   },
   render: (args) => (
     <DropdownPlaygroundDemo
-      side={args.side as "bottom" | "top" | "left" | "right"}
-      align={args.align as "start" | "center" | "end"}
+      side={args.side as DropdownMenuSide}
+      align={args.align as DropdownMenuAlign}
       spacing={args.spacing as MenuSpacing}
       surfaceStyle={args.surfaceStyle as MenuSurfaceStyle}
       size={args.size as MenuItemSize}
+      dir={args.dir as "ltr" | "rtl"}
     />
   ),
   gallery: <DropdownMenuGallery />,
@@ -149,18 +181,23 @@ function DropdownPlaygroundDemo({
   spacing,
   surfaceStyle,
   size,
+  dir,
 }: {
-  side: "bottom" | "top" | "left" | "right";
-  align: "start" | "center" | "end";
+  side: DropdownMenuSide;
+  align: DropdownMenuAlign;
   spacing: MenuSpacing;
   surfaceStyle: MenuSurfaceStyle;
   size: MenuItemSize;
+  dir: "ltr" | "rtl";
 }) {
-  const [lastAction, setLastAction] = React.useState<string>("버튼을 클릭해 메뉴를 열어보세요");
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-center gap-sm">
-      <DropdownMenu>
+    <div dir={dir} className="flex flex-col items-center gap-sm">
+      <span className="h-lg text-xs text-muted-foreground">
+        {lastAction ?? "버튼을 클릭해 메뉴와 사이드 서브메뉴를 열어보세요"}
+      </span>
+      <DropdownMenu dir={dir}>
         <DropdownMenuTrigger render={<Button variant="outline" />}>
           Open
         </DropdownMenuTrigger>
@@ -169,28 +206,40 @@ function DropdownPlaygroundDemo({
           align={align}
           spacing={spacing}
           surfaceStyle={surfaceStyle}
-          className="w-[224px]"
+          className="w-[216px]"
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel size={size === "lg" ? "regular" : "sm"}>
               My Account
             </DropdownMenuLabel>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("Profile 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("Profile 선택")}
+            >
               <User />
               <span>Profile</span>
               <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("Billing 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("Billing 선택")}
+            >
               <CreditCard />
               <span>Billing</span>
               <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("Settings 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("Settings 선택")}
+            >
               <Settings />
               <span>Settings</span>
               <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("Keyboard shortcuts 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("Keyboard shortcuts 선택")}
+            >
               <Keyboard />
               <span>Keyboard shortcuts</span>
               <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
@@ -198,7 +247,10 @@ function DropdownPlaygroundDemo({
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("Team 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("Team 선택")}
+            >
               <Users />
               <span>Team</span>
             </DropdownMenuItem>
@@ -207,34 +259,77 @@ function DropdownPlaygroundDemo({
                 <UserPlus />
                 <span>Invite users</span>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent spacing={spacing} surfaceStyle={surfaceStyle}>
-                <DropdownMenuItem size={size} onSelect={() => setLastAction("Invite via Email")}>
-                  <Mail />
-                  <span>Email</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem size={size} onSelect={() => setLastAction("Invite via Message")}>
-                  <MessageSquare />
-                  <span>Message</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem size={size} onSelect={() => setLastAction("More invite options")}>
-                  <PlusCircle />
-                  <span>More...</span>
-                </DropdownMenuItem>
-              </DropdownMenuSubContent>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent
+                  spacing={spacing}
+                  surfaceStyle={surfaceStyle}
+                >
+                  <DropdownMenuItem
+                    size={size}
+                    onSelect={() => setLastAction("Invite via Email")}
+                  >
+                    <Mail />
+                    <span>Email</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    size={size}
+                    onSelect={() => setLastAction("Invite via Message")}
+                  >
+                    <MessageSquare />
+                    <span>Message</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger size={size}>
+                      <PlusCircle />
+                      <span>More...</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                      <DropdownMenuSubContent
+                        spacing={spacing}
+                        surfaceStyle={surfaceStyle}
+                      >
+                        <DropdownMenuItem
+                          size={size}
+                          onSelect={() => setLastAction("Invite via Slack")}
+                        >
+                          <MessageSquare />
+                          <span>Slack</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          size={size}
+                          onSelect={() => setLastAction("Copy invite link")}
+                        >
+                          <Link2 />
+                          <span>Copy link</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                  </DropdownMenuSub>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
             </DropdownMenuSub>
-            <DropdownMenuItem size={size} onSelect={() => setLastAction("New Team 선택")}>
+            <DropdownMenuItem
+              size={size}
+              onSelect={() => setLastAction("New Team 선택")}
+            >
               <Plus />
               <span>New Team</span>
               <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem size={size} onSelect={() => setLastAction("GitHub 선택")}>
+          <DropdownMenuItem
+            size={size}
+            onSelect={() => setLastAction("GitHub 선택")}
+          >
             <Code2 />
             <span>GitHub</span>
           </DropdownMenuItem>
-          <DropdownMenuItem size={size} onSelect={() => setLastAction("Support 선택")}>
+          <DropdownMenuItem
+            size={size}
+            onSelect={() => setLastAction("Support 선택")}
+          >
             <LifeBuoy />
             <span>Support</span>
           </DropdownMenuItem>
@@ -254,7 +349,6 @@ function DropdownPlaygroundDemo({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <span className="text-xs text-muted-foreground">{lastAction}</span>
     </div>
   );
 }
@@ -266,9 +360,12 @@ function DropdownMenuGallery() {
 
   const [notifyEmail, setNotifyEmail] = React.useState(true);
   const [notifySms, setNotifySms] = React.useState(false);
+  const [notifyPush, setNotifyPush] = React.useState(true);
 
   const [position, setPosition] = React.useState("bottom");
-  const [theme, setTheme] = React.useState("system");
+  const [paymentMethod, setPaymentMethod] = React.useState("card");
+  const [complexSidebar, setComplexSidebar] = React.useState(true);
+  const [complexStatusBar, setComplexStatusBar] = React.useState(false);
 
   const sizes: { key: MenuItemSize; label: string }[] = [
     { key: "sm", label: "Small (24px)" },
@@ -276,15 +373,21 @@ function DropdownMenuGallery() {
     { key: "lg", label: "Large (32px)" },
   ];
   const types: MenuItemType[] = ["default", "accent", "destructive"];
-  const states: MenuItemState[] = ["default", "hover", "focus", "active", "disabled"];
+  const states: MenuItemState[] = [
+    "default",
+    "hover",
+    "focus",
+    "active",
+    "disabled",
+  ];
   const spacings: MenuSpacing[] = ["none", "2px", "8px", "16px", "24px"];
 
   return (
     <div className="flex flex-col gap-2xl">
-      {/* 1. Interactive Patterns (shadcn/ui Composition Showcase) */}
+      {/* 1. Interactive Patterns (shadcn/ui Base UI Composition Showcase) */}
       <div className="flex flex-col gap-md">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Interactive Patterns (Basic · Submenu · Checkboxes · Radio · Destructive · Avatar · Complex)
+          Interactive Patterns (Basic · Submenu · Shortcuts · Icons · Checkboxes · Radio · Destructive · Avatar · Complex · RTL)
         </span>
         <div className="flex flex-wrap items-center gap-sm">
           {/* Basic */}
@@ -292,7 +395,7 @@ function DropdownMenuGallery() {
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Basic
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[192px]">
+            <DropdownMenuContent className="w-[180px]">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuItem>Profile</DropdownMenuItem>
@@ -307,54 +410,96 @@ function DropdownMenuGallery() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Submenu */}
+          {/* Submenu (2-level nested) */}
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Submenu
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[200px]">
-              <DropdownMenuItem>Team</DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuItem>Email</DropdownMenuItem>
-                  <DropdownMenuItem>Message</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>More options</DropdownMenuSubTrigger>
+            <DropdownMenuContent className="w-[180px]">
+              <DropdownMenuGroup>
+                <DropdownMenuItem>Team</DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>Invite users</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
                     <DropdownMenuSubContent>
-                      <DropdownMenuItem>Slack</DropdownMenuItem>
-                      <DropdownMenuItem>Copy invite link</DropdownMenuItem>
+                      <DropdownMenuItem>Email</DropdownMenuItem>
+                      <DropdownMenuItem>Message</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>More options</DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                            <DropdownMenuItem>Slack</DropdownMenuItem>
+                            <DropdownMenuItem>Copy invite link</DropdownMenuItem>
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
                     </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>New Team</DropdownMenuItem>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuItem>
+                  New Team
+                  <DropdownMenuShortcut>⌘+T</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Shortcuts & Icons */}
+          {/* Shortcuts */}
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" />}>
-              Shortcuts &amp; Icons
+              Shortcuts
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[216px]">
-              <DropdownMenuLabel>Quick Actions</DropdownMenuLabel>
+            <DropdownMenuContent className="w-[204px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuItem>
+                  Profile
+                  <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Billing
+                  <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Settings
+                  <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  Keyboard shortcuts
+                  <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                Log out
+                <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Icons */}
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              Icons
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-[180px]">
               <DropdownMenuItem>
                 <User />
                 <span>Profile</span>
-                <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <CreditCard />
                 <span>Billing</span>
-                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <Settings />
                 <span>Settings</span>
-                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">
+                <LogOut />
+                <span>Log out</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -364,53 +509,62 @@ function DropdownMenuGallery() {
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Checkboxes
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[210px]">
-              <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem
-                checked={showStatusBar}
-                onCheckedChange={setShowStatusBar}
-              >
-                Status Bar
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={showActivityBar}
-                onCheckedChange={setShowActivityBar}
-                disabled
-              >
-                Activity Bar
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={showPanel}
-                onCheckedChange={setShowPanel}
-              >
-                Panel
-              </DropdownMenuCheckboxItem>
+            <DropdownMenuContent className="w-[196px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={showStatusBar}
+                  onCheckedChange={setShowStatusBar}
+                >
+                  Status Bar
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={showActivityBar}
+                  onCheckedChange={setShowActivityBar}
+                  disabled
+                >
+                  Activity Bar
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={showPanel}
+                  onCheckedChange={setShowPanel}
+                >
+                  Panel
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Checkboxes with Icons */}
+          {/* Checkboxes Icons */}
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Checkboxes Icons
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[210px]">
-              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuCheckboxItem
-                checked={notifyEmail}
-                onCheckedChange={setNotifyEmail}
-              >
-                <Mail />
-                <span>Email alerts</span>
-              </DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem
-                checked={notifySms}
-                onCheckedChange={setNotifySms}
-              >
-                <Bell />
-                <span>Push alerts</span>
-              </DropdownMenuCheckboxItem>
+            <DropdownMenuContent className="w-[224px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Notification Preferences</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={notifyEmail}
+                  onCheckedChange={setNotifyEmail}
+                >
+                  <Mail />
+                  <span>Email notifications</span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={notifySms}
+                  onCheckedChange={setNotifySms}
+                >
+                  <MessageSquare />
+                  <span>SMS notifications</span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={notifyPush}
+                  onCheckedChange={setNotifyPush}
+                >
+                  <Bell />
+                  <span>Push notifications</span>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -419,39 +573,51 @@ function DropdownMenuGallery() {
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Radio Group ({position})
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[200px]">
-              <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuRadioGroup value={position} onValueChange={setPosition}>
-                <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
+            <DropdownMenuContent className="w-[180px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Panel Position</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={position}
+                  onValueChange={setPosition}
+                >
+                  <DropdownMenuRadioItem value="top">Top</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="bottom">
+                    Bottom
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="right">
+                    Right
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
           {/* Radio Icons */}
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="outline" />}>
-              Radio Icons ({theme})
+              Radio Icons ({paymentMethod})
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[196px]">
-              <DropdownMenuLabel>Theme</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-                <DropdownMenuRadioItem value="light">
-                  <Sun />
-                  <span>Light</span>
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="dark">
-                  <Moon />
-                  <span>Dark</span>
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="system">
-                  <Monitor />
-                  <span>System</span>
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
+            <DropdownMenuContent className="w-[216px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Payment Method</DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={paymentMethod}
+                  onValueChange={setPaymentMethod}
+                >
+                  <DropdownMenuRadioItem value="card">
+                    <CreditCard />
+                    <span>Credit Card</span>
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="paypal">
+                    <Wallet />
+                    <span>PayPal</span>
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="bank">
+                    <Building2 />
+                    <span>Bank Transfer</span>
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -460,10 +626,20 @@ function DropdownMenuGallery() {
             <DropdownMenuTrigger render={<Button variant="outline" />}>
               Destructive
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-[192px]">
-              <DropdownMenuItem>Edit</DropdownMenuItem>
-              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+            <DropdownMenuContent className="w-[180px]">
+              <DropdownMenuItem>
+                <Pencil />
+                <span>Edit</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Share2 />
+                <span>Share</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <Archive />
+                <span>Archive</span>
+              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive">
                 <Trash2 />
                 <span>Delete</span>
@@ -502,6 +678,104 @@ function DropdownMenuGallery() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Complex */}
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              Complex
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-[224px]">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Workspace</DropdownMenuLabel>
+                <DropdownMenuItem>
+                  <User />
+                  <span>Profile</span>
+                  <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings />
+                  <span>Settings</span>
+                  <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>View</DropdownMenuLabel>
+                <DropdownMenuCheckboxItem
+                  checked={complexSidebar}
+                  onCheckedChange={setComplexSidebar}
+                >
+                  <Sun />
+                  <span>Sidebar</span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={complexStatusBar}
+                  onCheckedChange={setComplexStatusBar}
+                >
+                  <Moon />
+                  <span>Status Bar</span>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Users />
+                  <span>Invite Users</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuItem>
+                      <Mail />
+                      <span>Email</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <MessageSquare />
+                      <span>Message</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>
+                      <Monitor />
+                      <span>More...</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">
+                <LogOut />
+                <span>Sign Out</span>
+                <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* RTL */}
+          <div dir="rtl">
+            <DropdownMenu dir="rtl">
+              <DropdownMenuTrigger render={<Button variant="outline" />}>
+                RTL (القائمة)
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-[196px]">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>حسابي</DropdownMenuLabel>
+                  <DropdownMenuItem>الملف الشخصي</DropdownMenuItem>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>دعوة مستخدمين</DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                      <DropdownMenuSubContent>
+                        <DropdownMenuItem>البريد الإلكتروني</DropdownMenuItem>
+                        <DropdownMenuItem>رسالة</DropdownMenuItem>
+                      </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                  </DropdownMenuSub>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive">
+                  تسجيل الخروج
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </div>
 
@@ -513,20 +787,26 @@ function DropdownMenuGallery() {
         <div className="flex flex-wrap items-start gap-md">
           {spacings.map((sp) => (
             <div key={sp} className="flex flex-col gap-2xs">
-              <span className="text-xs text-muted-foreground">spacing: {sp}</span>
+              <span className="text-xs text-muted-foreground">
+                spacing: {sp}
+              </span>
               <Menu spacing={sp} className="w-[164px]">
                 <MenuItem>Profile</MenuItem>
                 <MenuItem>Settings</MenuItem>
+                <MenuSeparator />
                 <MenuItem type="destructive">Delete</MenuItem>
               </Menu>
             </div>
           ))}
           <div className="flex flex-col gap-2xs">
-            <span className="text-xs text-muted-foreground">style: translucent</span>
+            <span className="text-xs text-muted-foreground">
+              style: translucent
+            </span>
             <div className="rounded-radius bg-primary/10 p-xs">
               <Menu surfaceStyle="translucent" className="w-[164px]">
                 <MenuItem>Profile</MenuItem>
                 <MenuItem>Settings</MenuItem>
+                <MenuSeparator />
                 <MenuItem type="destructive">Delete</MenuItem>
               </Menu>
             </div>
@@ -542,7 +822,9 @@ function DropdownMenuGallery() {
         <div className="grid grid-cols-1 gap-md lg:grid-cols-3">
           {sizes.map((sz) => (
             <div key={sz.key} className="flex flex-col gap-xs">
-              <span className="text-xs font-medium text-muted-foreground">{sz.label}</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                {sz.label}
+              </span>
               <Menu className="w-full max-w-[260px]">
                 <MenuOverflow direction="up" />
                 <MenuGroupTitle size={sz.key === "lg" ? "regular" : "sm"}>
@@ -557,7 +839,11 @@ function DropdownMenuGallery() {
                         size={sz.key}
                         type={t}
                         state={st}
-                        description={sz.key === "lg" && st === "default" ? "Secondary line" : undefined}
+                        description={
+                          sz.key === "lg" && st === "default"
+                            ? "Secondary line"
+                            : undefined
+                        }
                         shortcut={st === "default" ? "⌘K" : undefined}
                       >
                         {t} · {st}

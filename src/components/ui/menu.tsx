@@ -16,9 +16,17 @@ export type MenuItemSize = "sm" | "default" | "lg";
 export type MenuItemType = "default" | "accent" | "destructive" | "disabled";
 export type MenuItemState = "default" | "hover" | "focus" | "active" | "disabled";
 export type MenuGroupLabelSize = "sm" | "regular";
+export type DropdownMenuSide =
+  | "bottom"
+  | "top"
+  | "left"
+  | "right"
+  | "inline-start"
+  | "inline-end";
+export type DropdownMenuAlign = "start" | "center" | "end";
 
 /**
- * Menu / DropdownMenu — P.V UI Kit Dropdown Menu (Page `1953:9015`) + shadcn/ui 합성 API.
+ * Menu / DropdownMenu — P.V UI Kit Dropdown Menu (Page `1953:9015`) + shadcn/ui (Base UI `base-nova`) 합성 API.
  *
  * Figma P.V UI Kit 1:1 스펙 (`PUB=2428280273298549984`):
  * - **Dropdown Menu** (`1953:21264`):
@@ -33,16 +41,17 @@ export type MenuGroupLabelSize = "sm" | "regular";
  * - **Dropdown Menu Group Label** (`1953:21692`, 4종): `sm`(32px) / `regular`(36px) × `indented`
  * - **Dropdown Menu Overflow** (`1953:21672`, 2종): `up` / `down`
  *
- * 인터랙티브 합성 API (shadcn/ui 호환, 외부 의존성 0개):
- * - `DropdownMenu` → `DropdownMenuTrigger` (`render` / `asChild` 지원) → `DropdownMenuContent` (Portal + 자동 뷰포트 보정)
- * - `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuItem`, `DropdownMenuCheckboxItem`,
- *   `DropdownMenuRadioGroup`, `DropdownMenuRadioItem`, `DropdownMenuSub`, `DropdownMenuSubTrigger`,
- *   `DropdownMenuSubContent`, `DropdownMenuSeparator`, `DropdownMenuShortcut`, `DropdownMenuOverflow`
+ * 인터랙티브 합성 API (shadcn/ui `base-nova` 호환, 외부 프리미티브 의존성 0개):
+ * - `DropdownMenuContent`: `sideOffset=4`, `align="start"`, `alignOffset=0`, `min-w-9xl`(128px), `inline-start`/`inline-end` + RTL 자동 감지
+ * - `DropdownMenuSubContent`: `side="inline-end"`, `sideOffset=0`(부모 SubTrigger 우측 가장자리에 밀착, macOS/Base UI 스타일),
+ *   `align="start"`, `alignOffset=-3`(첫 항목이 SubTrigger 행과 수평 정렬), `shadow-overlay`(`shadow-lg`), `min-w-7xl`(96px),
+ *   다중 중첩 서브메뉴(2단 이상) 재귀 hover 유지·형제 서브메뉴 자동 전환·커스텀 `sideOffset` hover 브릿지 지원
+ * - `DropdownMenuCheckboxItem` / `DropdownMenuRadioItem`: 우측 `CheckIcon` 인디케이터 기본(`indicatorPosition="right" | "left"`)
  *
  * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-21361
  */
 const menuVariants = cva(
-  "flex flex-col gap-0 rounded-radius border border-border text-popover-foreground shadow-md",
+  "group/menu flex flex-col gap-0 rounded-radius border border-border text-popover-foreground shadow-md",
   {
     variants: {
       spacing: {
@@ -65,7 +74,7 @@ const menuVariants = cva(
 );
 
 const menuItemVariants = cva(
-  "flex w-full cursor-pointer select-none items-center rounded-radius-md text-left font-normal outline-none transition-colors duration-150 [&_svg]:size-md [&_svg]:shrink-0",
+  "relative flex w-full cursor-pointer select-none items-center rounded-radius-md text-left font-normal outline-none transition-colors duration-150 [&_svg]:size-md [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -97,16 +106,22 @@ const menuItemVariants = cva(
       { type: "destructive", state: "hover", className: "bg-destructive/5" },
       { type: "default", state: "focus", className: "bg-muted ring-2 ring-ring" },
       { type: "accent", state: "focus", className: "bg-accent ring-2 ring-ring" },
-      { type: "destructive", state: "focus", className: "bg-destructive/5 ring-2 ring-ring" },
+      {
+        type: "destructive",
+        state: "focus",
+        className: "bg-destructive/5 ring-2 ring-ring",
+      },
       {
         type: "default",
         state: "active",
-        className: "bg-muted [box-shadow:inset_0_0_0_9999px_rgb(var(--foreground)/0.05)]",
+        className:
+          "bg-muted [box-shadow:inset_0_0_0_9999px_rgb(var(--foreground)/0.05)]",
       },
       {
         type: "accent",
         state: "active",
-        className: "bg-accent [box-shadow:inset_0_0_0_9999px_rgb(var(--foreground)/0.05)]",
+        className:
+          "bg-accent [box-shadow:inset_0_0_0_9999px_rgb(var(--foreground)/0.05)]",
       },
       { type: "destructive", state: "active", className: "bg-destructive/10" },
       { type: "accent", state: "disabled", className: "bg-accent" },
@@ -131,13 +146,132 @@ const menuGroupTitleVariants = cva(
         true: "pl-3xl",
         false: "",
       },
+      inset: {
+        true: "pl-2xl",
+        false: "",
+      },
     },
     defaultVariants: {
       size: "sm",
       indented: false,
+      inset: false,
     },
   }
 );
+
+// ---------------------------------------------------------------------------
+// Internal helpers & contexts
+// ---------------------------------------------------------------------------
+
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const r of refs) {
+      if (!r) continue;
+      if (typeof r === "function") r(node);
+      else (r as React.MutableRefObject<T | null>).current = node;
+    }
+  };
+}
+
+function resolveDirection(
+  explicitDir: "ltr" | "rtl" | undefined,
+  el: HTMLElement | null
+): "ltr" | "rtl" {
+  if (explicitDir) return explicitDir;
+  if (el && typeof window !== "undefined") {
+    const computed = window.getComputedStyle(el).direction;
+    if (computed === "rtl") return "rtl";
+  }
+  return "ltr";
+}
+
+function resolvePhysicalSide(
+  side: DropdownMenuSide,
+  dir: "ltr" | "rtl"
+): "bottom" | "top" | "left" | "right" {
+  if (side === "inline-start") return dir === "rtl" ? "right" : "left";
+  if (side === "inline-end") return dir === "rtl" ? "left" : "right";
+  return side;
+}
+
+/** Per-menu-panel sibling submenu coordinator (hovering sibling closes previous open sub) */
+interface MenuLevelContextValue {
+  registerSub: (id: string, closeFn: () => void) => () => void;
+  notifySubOpen: (id: string) => void;
+  closeAllSiblingSubs: (exceptId?: string) => void;
+}
+
+const MenuLevelContext = React.createContext<MenuLevelContextValue | null>(null);
+
+function MenuLevelProvider({ children }: { children: React.ReactNode }) {
+  const subsRef = React.useRef<Map<string, () => void>>(new Map());
+
+  const value = React.useMemo<MenuLevelContextValue>(
+    () => ({
+      registerSub(id, closeFn) {
+        subsRef.current.set(id, closeFn);
+        return () => {
+          subsRef.current.delete(id);
+        };
+      },
+      notifySubOpen(id) {
+        subsRef.current.forEach((closeFn, key) => {
+          if (key !== id) closeFn();
+        });
+      },
+      closeAllSiblingSubs(exceptId) {
+        subsRef.current.forEach((closeFn, key) => {
+          if (key !== exceptId) closeFn();
+        });
+      },
+    }),
+    []
+  );
+
+  return (
+    <MenuLevelContext.Provider value={value}>
+      {children}
+    </MenuLevelContext.Provider>
+  );
+}
+
+interface DropdownMenuContextValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  closeAll: () => void;
+  triggerRef: React.MutableRefObject<HTMLElement | null>;
+  contentRef: React.MutableRefObject<HTMLDivElement | null>;
+  menuId: string;
+  dir?: "ltr" | "rtl";
+}
+
+const DropdownMenuContext =
+  React.createContext<DropdownMenuContextValue | null>(null);
+
+function useDropdownMenu() {
+  const ctx = React.useContext(DropdownMenuContext);
+  if (!ctx) {
+    throw new Error(
+      "DropdownMenu sub-components must be used within <DropdownMenu>"
+    );
+  }
+  return ctx;
+}
+
+interface DropdownMenuSubContextValue {
+  id: string;
+  depth: number;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  triggerRef: React.MutableRefObject<HTMLButtonElement | null>;
+  openWithCancel: () => void;
+  cancelCloseChain: () => void;
+  closeDelayed: () => void;
+  scheduleCloseChain: () => void;
+}
+
+const DropdownMenuSubContext =
+  React.createContext<DropdownMenuSubContextValue | null>(null);
 
 // ---------------------------------------------------------------------------
 // 1. Static Menu Primitives (Figma 1:1 — backward-compatible with existing code)
@@ -148,7 +282,10 @@ export interface MenuProps
     VariantProps<typeof menuVariants> {}
 
 const Menu = React.forwardRef<HTMLDivElement, MenuProps>(
-  ({ className, spacing, surfaceStyle, children, onKeyDown, ...props }, ref) => {
+  (
+    { className, spacing = "2px", surfaceStyle = "default", children, onKeyDown, ...props },
+    ref
+  ) => {
     const innerRef = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => innerRef.current as HTMLDivElement);
 
@@ -171,6 +308,7 @@ const Menu = React.forwardRef<HTMLDivElement, MenuProps>(
         role="menu"
         aria-orientation="vertical"
         data-slot="menu"
+        data-spacing={spacing ?? "2px"}
         data-node-id="1953:21264"
         className={cn(menuVariants({ spacing, surfaceStyle }), className)}
         onKeyDown={(e) => {
@@ -254,6 +392,7 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
       closeOnSelect = true,
       onSelect,
       onClick,
+      onMouseEnter,
       children,
       disabled,
       ...props
@@ -261,11 +400,14 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
     ref
   ) => {
     const dropdownCtx = React.useContext(DropdownMenuContext);
+    const levelCtx = React.useContext(MenuLevelContext);
     const effectiveType = type ?? variant ?? "default";
-    const isDisabled = disabled || effectiveType === "disabled" || state === "disabled";
+    const isDisabled =
+      disabled || effectiveType === "disabled" || state === "disabled";
     const resolvedType = effectiveType === "disabled" ? "default" : effectiveType;
     const resolvedState = isDisabled ? "disabled" : state;
-    const isCheckable = showSwitch || selected !== undefined || checked !== undefined;
+    const isCheckable =
+      showSwitch || selected !== undefined || checked !== undefined;
     const slotSizeClass = size === "sm" ? "size-md" : "size-lg";
 
     return (
@@ -277,14 +419,20 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
         disabled={isDisabled}
         data-slot="dropdown-menu-item"
         data-menu-item=""
+        data-inset={inset ? "true" : undefined}
         data-variant={resolvedType}
         data-selected={selected || checked ? "true" : undefined}
         data-state={resolvedState}
         data-node-id="1953:21361"
         className={cn(
           menuItemVariants({ size, type: resolvedType, state: resolvedState }),
+          inset && !leftDecoration && !selected && !icon && "pl-2xl",
           className
         )}
+        onMouseEnter={(e) => {
+          if (!isDisabled) levelCtx?.closeAllSiblingSubs();
+          onMouseEnter?.(e);
+        }}
         onClick={(e) => {
           if (showSwitch) {
             onSwitchChange?.(!switchChecked);
@@ -321,8 +469,6 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
           >
             {icon}
           </span>
-        ) : inset ? (
-          <span className={cn("inline-flex shrink-0", slotSizeClass)} aria-hidden />
         ) : null}
 
         {description != null ? (
@@ -410,7 +556,7 @@ const MenuShortcut = React.forwardRef<
     ref={ref}
     data-slot="dropdown-menu-shortcut"
     className={cn(
-      "ml-auto shrink-0 text-xs font-normal tracking-wide text-muted-foreground",
+      "ms-auto shrink-0 text-xs font-normal tracking-widest text-muted-foreground",
       className
     )}
     {...props}
@@ -420,10 +566,10 @@ MenuShortcut.displayName = "MenuShortcut";
 
 export interface MenuGroupTitleProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof menuGroupTitleVariants> {
+    Omit<VariantProps<typeof menuGroupTitleVariants>, "inset"> {
   /** 그룹 라벨 상단 구분선 표시 여부 */
   separator?: boolean;
-  /** shadcn/ui 호환 inset alias (`indented`와 동일) */
+  /** shadcn/ui 호환 inset (아이콘 열에 맞춘 32px 좌측 들여쓰기) */
   inset?: boolean;
 }
 
@@ -436,6 +582,7 @@ const MenuGroupTitle = React.forwardRef<HTMLDivElement, MenuGroupTitleProps>(
       ref={ref}
       role="presentation"
       data-slot="dropdown-menu-label"
+      data-inset={inset || indented ? "true" : undefined}
       data-node-id="1953:21692"
       className="flex flex-col"
       {...props}
@@ -444,7 +591,11 @@ const MenuGroupTitle = React.forwardRef<HTMLDivElement, MenuGroupTitleProps>(
       {children != null ? (
         <div
           className={cn(
-            menuGroupTitleVariants({ size, indented: indented ?? inset }),
+            menuGroupTitleVariants({
+              size,
+              indented: Boolean(indented),
+              inset: !indented && Boolean(inset),
+            }),
             className
           )}
         >
@@ -466,11 +617,17 @@ const MenuSeparator = React.forwardRef<
     aria-orientation="horizontal"
     data-slot="dropdown-menu-separator"
     data-node-id="1953:21889"
-    className={cn("py-2xs", className)}
+    className={cn(
+      "my-2xs h-px bg-border",
+      "group-data-[spacing=none]/menu:mx-0",
+      "group-data-[spacing=2px]/menu:-mx-3xs",
+      "group-data-[spacing=8px]/menu:-mx-xs",
+      "group-data-[spacing=16px]/menu:-mx-md",
+      "group-data-[spacing=24px]/menu:-mx-xl",
+      className
+    )}
     {...props}
-  >
-    <div className="h-px w-full bg-border" />
-  </div>
+  />
 ));
 MenuSeparator.displayName = "MenuSeparator";
 
@@ -505,31 +662,8 @@ const MenuOverflow = React.forwardRef<HTMLButtonElement, MenuOverflowProps>(
 MenuOverflow.displayName = "MenuOverflow";
 
 // ---------------------------------------------------------------------------
-// 2. Interactive Compositional DropdownMenu API (shadcn/ui compatible)
+// 2. Interactive Compositional DropdownMenu API (shadcn/ui base-nova compatible)
 // ---------------------------------------------------------------------------
-
-interface DropdownMenuContextValue {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  closeAll: () => void;
-  triggerRef: React.MutableRefObject<HTMLElement | null>;
-  contentRef: React.MutableRefObject<HTMLDivElement | null>;
-  menuId: string;
-  dir?: "ltr" | "rtl";
-}
-
-const DropdownMenuContext =
-  React.createContext<DropdownMenuContextValue | null>(null);
-
-function useDropdownMenu() {
-  const ctx = React.useContext(DropdownMenuContext);
-  if (!ctx) {
-    throw new Error(
-      "DropdownMenu sub-components must be used within <DropdownMenu>"
-    );
-  }
-  return ctx;
-}
 
 export interface DropdownMenuProps {
   /** 제어 열림 상태 */
@@ -538,7 +672,7 @@ export interface DropdownMenuProps {
   defaultOpen?: boolean;
   /** 열림 상태 변경 콜백 */
   onOpenChange?: (open: boolean) => void;
-  /** 텍스트 방향 (LTR / RTL) */
+  /** 텍스트 방향 (LTR / RTL, 미지정 시 조상 `dir` 자동 감지) */
   dir?: "ltr" | "rtl";
   children?: React.ReactNode;
 }
@@ -580,16 +714,6 @@ function DropdownMenu({
 }
 DropdownMenu.displayName = "DropdownMenu";
 
-function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
-  return (node: T | null) => {
-    for (const r of refs) {
-      if (!r) continue;
-      if (typeof r === "function") r(node);
-      else (r as React.MutableRefObject<T | null>).current = node;
-    }
-  };
-}
-
 export interface DropdownMenuTriggerProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Radix 스타일: 단일 자식 요소에 트리거 props 병합 */
@@ -610,10 +734,12 @@ const DropdownMenuTrigger = React.forwardRef<
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-    (onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(e);
+    (onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(
+      e
+    );
     if (e.defaultPrevented) return;
-    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-      if (!open && e.key === "ArrowDown") {
+    if (e.key === "ArrowDown") {
+      if (!open) {
         e.preventDefault();
         setOpen(true);
       }
@@ -629,6 +755,7 @@ const DropdownMenuTrigger = React.forwardRef<
     "aria-controls": open ? menuId : undefined,
     "data-slot": "dropdown-menu-trigger",
     "data-state": open ? "open" : "closed",
+    "data-popup-open": open ? "" : undefined,
   };
 
   if (render && React.isValidElement(render)) {
@@ -638,17 +765,29 @@ const DropdownMenuTrigger = React.forwardRef<
       {
         ...props,
         ...triggerAria,
+        className: cn(
+          existingProps.className as string | undefined,
+          props.className
+        ),
         ref: mergeRefs(
           ref as React.Ref<HTMLElement>,
           triggerRef,
           (render as unknown as { ref?: React.Ref<HTMLElement> }).ref
         ),
         onClick: (e: React.MouseEvent<HTMLElement>) => {
-          (existingProps.onClick as ((ev: React.MouseEvent<HTMLElement>) => void) | undefined)?.(e);
+          (
+            existingProps.onClick as
+              | ((ev: React.MouseEvent<HTMLElement>) => void)
+              | undefined
+          )?.(e);
           handleClick(e);
         },
         onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
-          (existingProps.onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(e);
+          (
+            existingProps.onKeyDown as
+              | ((ev: React.KeyboardEvent<HTMLElement>) => void)
+              | undefined
+          )?.(e);
           handleKeyDown(e);
         },
       },
@@ -662,17 +801,29 @@ const DropdownMenuTrigger = React.forwardRef<
     return React.cloneElement(child, {
       ...props,
       ...triggerAria,
+      className: cn(
+        existingProps.className as string | undefined,
+        props.className
+      ),
       ref: mergeRefs(
         ref as React.Ref<HTMLElement>,
         triggerRef,
         (child as unknown as { ref?: React.Ref<HTMLElement> }).ref
       ),
       onClick: (e: React.MouseEvent<HTMLElement>) => {
-        (existingProps.onClick as ((ev: React.MouseEvent<HTMLElement>) => void) | undefined)?.(e);
+        (
+          existingProps.onClick as
+            | ((ev: React.MouseEvent<HTMLElement>) => void)
+            | undefined
+        )?.(e);
         handleClick(e);
       },
       onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
-        (existingProps.onKeyDown as ((ev: React.KeyboardEvent<HTMLElement>) => void) | undefined)?.(e);
+        (
+          existingProps.onKeyDown as
+            | ((ev: React.KeyboardEvent<HTMLElement>) => void)
+            | undefined
+        )?.(e);
         handleKeyDown(e);
       },
     });
@@ -700,12 +851,14 @@ function DropdownMenuPortal({ children }: { children?: React.ReactNode }) {
 DropdownMenuPortal.displayName = "DropdownMenuPortal";
 
 export interface DropdownMenuContentProps extends MenuProps {
-  /** 팝업 방향 */
-  side?: "bottom" | "top" | "left" | "right";
+  /** 팝업 방향 (`inline-start` / `inline-end` 포함, RTL 자동 반전) */
+  side?: DropdownMenuSide;
   /** 트리거 기준 정렬 */
-  align?: "start" | "center" | "end";
-  /** 트리거와의 간격 (px) */
+  align?: DropdownMenuAlign;
+  /** 트리거와의 주축 간격 (px, shadcn base-nova 기본 4) */
   sideOffset?: number;
+  /** 트리거 기준 교차축 오프셋 (px, 기본 0) */
+  alignOffset?: number;
 }
 
 const DropdownMenuContent = React.forwardRef<
@@ -717,7 +870,8 @@ const DropdownMenuContent = React.forwardRef<
       className,
       side = "bottom",
       align = "start",
-      sideOffset = 6,
+      sideOffset = 4,
+      alignOffset = 0,
       spacing = "2px",
       surfaceStyle = "default",
       style,
@@ -729,68 +883,102 @@ const DropdownMenuContent = React.forwardRef<
   ) => {
     const { open, setOpen, closeAll, triggerRef, contentRef, menuId, dir } =
       useDropdownMenu();
-    const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(
-      null
-    );
+    const [pos, setPos] = React.useState<{
+      top: number;
+      left: number;
+      side: "bottom" | "top" | "left" | "right";
+      dir: "ltr" | "rtl";
+    } | null>(null);
 
     const updatePosition = React.useCallback(() => {
       const trigger = triggerRef.current;
       const content = contentRef.current;
       if (!trigger || !content) return;
 
+      const effectiveDir = resolveDirection(dir, trigger);
       const t = trigger.getBoundingClientRect();
-      const c = content.getBoundingClientRect();
+      const cw = content.offsetWidth;
+      const ch = content.offsetHeight;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const margin = 8;
 
+      const physical = resolvePhysicalSide(side, effectiveDir);
+      let resolvedSide = physical;
+
+      if (
+        physical === "bottom" &&
+        t.bottom + sideOffset + ch > vh - margin &&
+        t.top - sideOffset - ch >= margin
+      ) {
+        resolvedSide = "top";
+      } else if (
+        physical === "top" &&
+        t.top - sideOffset - ch < margin &&
+        t.bottom + sideOffset + ch <= vh - margin
+      ) {
+        resolvedSide = "bottom";
+      } else if (
+        physical === "right" &&
+        t.right + sideOffset + cw > vw - margin &&
+        t.left - sideOffset - cw >= margin
+      ) {
+        resolvedSide = "left";
+      } else if (
+        physical === "left" &&
+        t.left - sideOffset - cw < margin &&
+        t.right + sideOffset + cw <= vw - margin
+      ) {
+        resolvedSide = "right";
+      }
+
       let top = 0;
       let left = 0;
-
-      const resolvedSide =
-        side === "bottom" && t.bottom + sideOffset + c.height > vh - margin && t.top - sideOffset - c.height >= margin
-          ? "top"
-          : side === "top" && t.top - sideOffset - c.height < margin && t.bottom + sideOffset + c.height <= vh - margin
-            ? "bottom"
-            : side;
 
       if (resolvedSide === "bottom") {
         top = t.bottom + sideOffset;
       } else if (resolvedSide === "top") {
-        top = t.top - c.height - sideOffset;
+        top = t.top - ch - sideOffset;
       } else if (resolvedSide === "left") {
-        left = t.left - c.width - sideOffset;
+        left = t.left - cw - sideOffset;
       } else {
         left = t.right + sideOffset;
       }
 
       if (resolvedSide === "bottom" || resolvedSide === "top") {
         const effectiveAlign =
-          dir === "rtl"
+          effectiveDir === "rtl"
             ? align === "start"
               ? "end"
               : align === "end"
                 ? "start"
                 : "center"
             : align;
-        if (effectiveAlign === "start") left = t.left;
-        else if (effectiveAlign === "end") left = t.right - c.width;
-        else left = t.left + (t.width - c.width) / 2;
+        if (effectiveAlign === "start") {
+          left = t.left + (effectiveDir === "rtl" ? -alignOffset : alignOffset);
+        } else if (effectiveAlign === "end") {
+          left =
+            t.right -
+            cw +
+            (effectiveDir === "rtl" ? -alignOffset : alignOffset);
+        } else {
+          left = t.left + (t.width - cw) / 2 + alignOffset;
+        }
       } else {
-        if (align === "start") top = t.top;
-        else if (align === "end") top = t.bottom - c.height;
-        else top = t.top + (t.height - c.height) / 2;
+        if (align === "start") top = t.top + alignOffset;
+        else if (align === "end") top = t.bottom - ch + alignOffset;
+        else top = t.top + (t.height - ch) / 2 + alignOffset;
       }
 
-      left = Math.max(margin, Math.min(left, vw - c.width - margin));
-      top = Math.max(margin, Math.min(top, vh - c.height - margin));
+      left = Math.max(margin, Math.min(left, vw - cw - margin));
+      top = Math.max(margin, Math.min(top, vh - ch - margin));
 
-      setCoords({ top, left });
-    }, [align, dir, side, sideOffset, triggerRef, contentRef]);
+      setPos({ top, left, side: resolvedSide, dir: effectiveDir });
+    }, [align, alignOffset, dir, side, sideOffset, triggerRef, contentRef]);
 
     React.useLayoutEffect(() => {
       if (!open) {
-        setCoords(null);
+        setPos(null);
         return;
       }
       updatePosition();
@@ -810,7 +998,6 @@ const DropdownMenuContent = React.forwardRef<
         const target = e.target as Node;
         if (triggerRef.current?.contains(target)) return;
         if (contentRef.current?.contains(target)) return;
-        // 서브메뉴 포털 내부 클릭 허용
         if (
           target instanceof Element &&
           target.closest('[data-slot="dropdown-menu-sub-content"]')
@@ -837,41 +1024,49 @@ const DropdownMenuContent = React.forwardRef<
 
     if (!open) return null;
 
+    const slideTransform = !pos
+      ? "scale(0.97)"
+      : "scale(1)";
+
     return (
       <DropdownMenuPortal>
-        <Menu
-          ref={mergeRefs(ref, contentRef)}
-          id={menuId}
-          dir={dir}
-          spacing={spacing}
-          surfaceStyle={surfaceStyle}
-          data-slot="dropdown-menu-content"
-          data-state="open"
-          data-side={side}
-          style={{
-            position: "fixed",
-            top: coords ? `${coords.top}px` : "-9999px",
-            left: coords ? `${coords.left}px` : "-9999px",
-            zIndex: 50,
-            ...style,
-          }}
-          className={cn(
-            "min-w-[180px] max-h-[min(420px,calc(100vh-16px))] overflow-y-auto",
-            "transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-            coords ? "opacity-100" : "opacity-0",
-            className
-          )}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.preventDefault();
-              closeAll();
-            }
-            onKeyDown?.(e);
-          }}
-          {...props}
-        >
-          {children}
-        </Menu>
+        <MenuLevelProvider>
+          <Menu
+            ref={mergeRefs(ref, contentRef)}
+            id={menuId}
+            dir={pos?.dir ?? dir}
+            spacing={spacing}
+            surfaceStyle={surfaceStyle}
+            data-slot="dropdown-menu-content"
+            data-state="open"
+            data-side={pos?.side ?? side}
+            data-align={align}
+            style={{
+              position: "fixed",
+              top: pos ? `${pos.top}px` : "-9999px",
+              left: pos ? `${pos.left}px` : "-9999px",
+              zIndex: 50,
+              transform: slideTransform,
+              ...style,
+            }}
+            className={cn(
+              "min-w-9xl max-h-[min(420px,calc(100vh-16px))] overflow-x-hidden overflow-y-auto",
+              "transition-[opacity,transform] duration-100 ease-out",
+              pos ? "opacity-100" : "opacity-0",
+              className
+            )}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                closeAll();
+              }
+              onKeyDown?.(e);
+            }}
+            {...props}
+          >
+            {children}
+          </Menu>
+        </MenuLevelProvider>
       </DropdownMenuPortal>
     );
   }
@@ -900,6 +1095,10 @@ export interface DropdownMenuCheckboxItemProps
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   size?: MenuItemSize;
+  /** 좌측 아이콘 열 맞춤 들여쓰기 */
+  inset?: boolean;
+  /** 체크 인디케이터 위치 (shadcn base-nova & P.V UI Kit 기본 `"right"`) */
+  indicatorPosition?: "right" | "left";
   /** 체크 변경 시 메뉴를 닫을지 여부 (기본 false — 연속 체크 편의) */
   closeOnSelect?: boolean;
 }
@@ -915,14 +1114,18 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       checked = false,
       onCheckedChange,
       size = "default",
+      inset = false,
+      indicatorPosition = "right",
       closeOnSelect = false,
       disabled,
       onClick,
+      onMouseEnter,
       ...props
     },
     ref
   ) => {
     const dropdownCtx = React.useContext(DropdownMenuContext);
+    const levelCtx = React.useContext(MenuLevelContext);
 
     return (
       <button
@@ -933,6 +1136,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
         disabled={disabled}
         data-slot="dropdown-menu-checkbox-item"
         data-menu-item=""
+        data-inset={inset ? "true" : undefined}
         data-state={checked ? "checked" : "unchecked"}
         data-node-id="1953:21361"
         className={cn(
@@ -941,8 +1145,14 @@ const DropdownMenuCheckboxItem = React.forwardRef<
             type: "default",
             state: disabled ? "disabled" : "default",
           }),
+          indicatorPosition === "right" ? "pe-2xl" : "",
+          inset && indicatorPosition === "right" && "ps-2xl",
           className
         )}
+        onMouseEnter={(e) => {
+          if (!disabled) levelCtx?.closeAllSiblingSubs();
+          onMouseEnter?.(e);
+        }}
         onClick={(e) => {
           onCheckedChange?.(!checked);
           onClick?.(e);
@@ -952,15 +1162,29 @@ const DropdownMenuCheckboxItem = React.forwardRef<
         }}
         {...props}
       >
-        <span
-          aria-hidden
-          className="inline-flex size-md shrink-0 items-center justify-center text-foreground"
-        >
-          {checked ? <CheckIcon className="size-md" /> : null}
-        </span>
+        {indicatorPosition === "left" ? (
+          <span
+            aria-hidden
+            data-slot="dropdown-menu-checkbox-item-indicator"
+            className="inline-flex size-md shrink-0 items-center justify-center text-foreground"
+          >
+            {checked ? <CheckIcon className="size-md" /> : null}
+          </span>
+        ) : null}
+
         <span className="flex min-w-0 flex-1 items-center gap-xs">
           {children}
         </span>
+
+        {indicatorPosition === "right" ? (
+          <span
+            aria-hidden
+            data-slot="dropdown-menu-checkbox-item-indicator"
+            className="pointer-events-none absolute end-xs flex size-md items-center justify-center text-foreground"
+          >
+            {checked ? <CheckIcon className="size-md" /> : null}
+          </span>
+        ) : null}
       </button>
     );
   }
@@ -985,39 +1209,48 @@ export interface DropdownMenuRadioGroupProps
 const DropdownMenuRadioGroup = React.forwardRef<
   HTMLDivElement,
   DropdownMenuRadioGroupProps
->(({ className, value, defaultValue, onValueChange, children, ...props }, ref) => {
-  const isControlled = value !== undefined;
-  const [internal, setInternal] = React.useState(defaultValue);
-  const current = isControlled ? value : internal;
+>(
+  (
+    { className, value, defaultValue, onValueChange, children, ...props },
+    ref
+  ) => {
+    const isControlled = value !== undefined;
+    const [internal, setInternal] = React.useState(defaultValue);
+    const current = isControlled ? value : internal;
 
-  return (
-    <DropdownMenuRadioGroupContext.Provider
-      value={{
-        value: current,
-        onValueChange: (next) => {
-          if (!isControlled) setInternal(next);
-          onValueChange?.(next);
-        },
-      }}
-    >
-      <div
-        ref={ref}
-        role="group"
-        data-slot="dropdown-menu-radio-group"
-        className={cn("flex flex-col", className)}
-        {...props}
+    return (
+      <DropdownMenuRadioGroupContext.Provider
+        value={{
+          value: current,
+          onValueChange: (next) => {
+            if (!isControlled) setInternal(next);
+            onValueChange?.(next);
+          },
+        }}
       >
-        {children}
-      </div>
-    </DropdownMenuRadioGroupContext.Provider>
-  );
-});
+        <div
+          ref={ref}
+          role="group"
+          data-slot="dropdown-menu-radio-group"
+          className={cn("flex flex-col", className)}
+          {...props}
+        >
+          {children}
+        </div>
+      </DropdownMenuRadioGroupContext.Provider>
+    );
+  }
+);
 DropdownMenuRadioGroup.displayName = "DropdownMenuRadioGroup";
 
 export interface DropdownMenuRadioItemProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
   value: string;
   size?: MenuItemSize;
+  /** 좌측 아이콘 열 맞춤 들여쓰기 */
+  inset?: boolean;
+  /** 선택 인디케이터 위치 (shadcn base-nova & P.V UI Kit 기본 `"right"`) */
+  indicatorPosition?: "right" | "left";
   closeOnSelect?: boolean;
 }
 
@@ -1031,15 +1264,19 @@ const DropdownMenuRadioItem = React.forwardRef<
       children,
       value,
       size = "default",
+      inset = false,
+      indicatorPosition = "right",
       closeOnSelect = false,
       disabled,
       onClick,
+      onMouseEnter,
       ...props
     },
     ref
   ) => {
     const radioCtx = React.useContext(DropdownMenuRadioGroupContext);
     const dropdownCtx = React.useContext(DropdownMenuContext);
+    const levelCtx = React.useContext(MenuLevelContext);
     const isChecked = radioCtx?.value === value;
 
     return (
@@ -1051,6 +1288,7 @@ const DropdownMenuRadioItem = React.forwardRef<
         disabled={disabled}
         data-slot="dropdown-menu-radio-item"
         data-menu-item=""
+        data-inset={inset ? "true" : undefined}
         data-state={isChecked ? "checked" : "unchecked"}
         data-node-id="1953:21361"
         className={cn(
@@ -1059,8 +1297,14 @@ const DropdownMenuRadioItem = React.forwardRef<
             type: "default",
             state: disabled ? "disabled" : "default",
           }),
+          indicatorPosition === "right" ? "pe-2xl" : "",
+          inset && indicatorPosition === "right" && "ps-2xl",
           className
         )}
+        onMouseEnter={(e) => {
+          if (!disabled) levelCtx?.closeAllSiblingSubs();
+          onMouseEnter?.(e);
+        }}
         onClick={(e) => {
           radioCtx?.onValueChange?.(value);
           onClick?.(e);
@@ -1070,17 +1314,29 @@ const DropdownMenuRadioItem = React.forwardRef<
         }}
         {...props}
       >
-        <span
-          aria-hidden
-          className="inline-flex size-md shrink-0 items-center justify-center"
-        >
-          {isChecked ? (
-            <span className="size-1.5 rounded-radius-full bg-foreground" />
-          ) : null}
-        </span>
+        {indicatorPosition === "left" ? (
+          <span
+            aria-hidden
+            data-slot="dropdown-menu-radio-item-indicator"
+            className="inline-flex size-md shrink-0 items-center justify-center text-foreground"
+          >
+            {isChecked ? <CheckIcon className="size-md" /> : null}
+          </span>
+        ) : null}
+
         <span className="flex min-w-0 flex-1 items-center gap-xs">
           {children}
         </span>
+
+        {indicatorPosition === "right" ? (
+          <span
+            aria-hidden
+            data-slot="dropdown-menu-radio-item-indicator"
+            className="pointer-events-none absolute end-xs flex size-md items-center justify-center text-foreground"
+          >
+            {isChecked ? <CheckIcon className="size-md" /> : null}
+          </span>
+        ) : null}
       </button>
     );
   }
@@ -1090,17 +1346,6 @@ DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem";
 // ---------------------------------------------------------------------------
 // 3. Nested Submenu (`DropdownMenuSub` / `SubTrigger` / `SubContent`)
 // ---------------------------------------------------------------------------
-
-interface DropdownMenuSubContextValue {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  triggerRef: React.MutableRefObject<HTMLButtonElement | null>;
-  openWithCancel: () => void;
-  closeDelayed: () => void;
-}
-
-const DropdownMenuSubContext =
-  React.createContext<DropdownMenuSubContextValue | null>(null);
 
 export interface DropdownMenuSubProps {
   open?: boolean;
@@ -1115,11 +1360,23 @@ function DropdownMenuSub({
   onOpenChange,
   children,
 }: DropdownMenuSubProps) {
+  const parentSub = React.useContext(DropdownMenuSubContext);
+  const levelCtx = React.useContext(MenuLevelContext);
+  const id = React.useId();
+  const depth = (parentSub?.depth ?? 0) + 1;
+
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const open = isControlled ? controlledOpen : uncontrolledOpen;
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const timerRef = React.useRef<number | null>(null);
+
+  const clearTimer = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -1129,30 +1386,55 @@ function DropdownMenuSub({
     [isControlled, onOpenChange]
   );
 
+  // Cancel close timers on this sub AND all ancestor subs (fixes 2nd+ level hover closing!)
+  const cancelCloseChain = React.useCallback(() => {
+    clearTimer();
+    parentSub?.cancelCloseChain();
+  }, [clearTimer, parentSub]);
+
   const openWithCancel = React.useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    cancelCloseChain();
+    levelCtx?.notifySubOpen(id);
     setOpen(true);
-  }, [setOpen]);
+  }, [cancelCloseChain, id, levelCtx, setOpen]);
 
   const closeDelayed = React.useCallback(() => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    clearTimer();
     timerRef.current = window.setTimeout(() => {
       setOpen(false);
-    }, 120);
-  }, [setOpen]);
+    }, 150);
+  }, [clearTimer, setOpen]);
+
+  const scheduleCloseChain = React.useCallback(() => {
+    closeDelayed();
+    parentSub?.scheduleCloseChain();
+  }, [closeDelayed, parentSub]);
 
   React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
+    if (!levelCtx) return;
+    return levelCtx.registerSub(id, () => {
+      clearTimer();
+      setOpen(false);
+    });
+  }, [clearTimer, id, levelCtx, setOpen]);
+
+  React.useEffect(() => {
+    return () => clearTimer();
+  }, [clearTimer]);
 
   return (
     <DropdownMenuSubContext.Provider
-      value={{ open, setOpen, triggerRef, openWithCancel, closeDelayed }}
+      value={{
+        id,
+        depth,
+        open,
+        setOpen,
+        triggerRef,
+        openWithCancel,
+        cancelCloseChain,
+        closeDelayed,
+        scheduleCloseChain,
+      }}
     >
       {children}
     </DropdownMenuSubContext.Provider>
@@ -1169,67 +1451,113 @@ export interface DropdownMenuSubTriggerProps
 const DropdownMenuSubTrigger = React.forwardRef<
   HTMLButtonElement,
   DropdownMenuSubTriggerProps
->(({ className, inset = false, size = "default", disabled, children, onClick, onKeyDown, ...props }, ref) => {
-  const subCtx = React.useContext(DropdownMenuSubContext);
-  if (!subCtx) {
-    throw new Error(
-      "DropdownMenuSubTrigger must be used within <DropdownMenuSub>"
+>(
+  (
+    {
+      className,
+      inset = false,
+      size = "default",
+      disabled,
+      children,
+      onClick,
+      onKeyDown,
+      onMouseEnter,
+      onMouseLeave,
+      ...props
+    },
+    ref
+  ) => {
+    const rootCtx = React.useContext(DropdownMenuContext);
+    const subCtx = React.useContext(DropdownMenuSubContext);
+    if (!subCtx) {
+      throw new Error(
+        "DropdownMenuSubTrigger must be used within <DropdownMenuSub>"
+      );
+    }
+
+    const isRtl =
+      rootCtx?.dir === "rtl" ||
+      (subCtx.triggerRef.current != null &&
+        typeof window !== "undefined" &&
+        window.getComputedStyle(subCtx.triggerRef.current).direction === "rtl");
+
+    return (
+      <button
+        ref={mergeRefs(ref, subCtx.triggerRef)}
+        type="button"
+        role="menuitem"
+        aria-haspopup="menu"
+        aria-expanded={subCtx.open}
+        disabled={disabled}
+        data-slot="dropdown-menu-sub-trigger"
+        data-menu-item=""
+        data-inset={inset ? "true" : undefined}
+        data-state={subCtx.open ? "open" : "closed"}
+        data-popup-open={subCtx.open ? "" : undefined}
+        data-node-id="1953:21361"
+        className={cn(
+          menuItemVariants({
+            size,
+            type: "default",
+            state: disabled ? "disabled" : subCtx.open ? "hover" : "default",
+          }),
+          inset && "ps-2xl",
+          className
+        )}
+        onMouseEnter={(e) => {
+          if (!disabled) subCtx.openWithCancel();
+          onMouseEnter?.(e);
+        }}
+        onMouseLeave={(e) => {
+          subCtx.closeDelayed();
+          onMouseLeave?.(e);
+        }}
+        onClick={(e) => {
+          if (!disabled) {
+            if (subCtx.open) subCtx.setOpen(false);
+            else subCtx.openWithCancel();
+          }
+          onClick?.(e);
+        }}
+        onKeyDown={(e) => {
+          const openKey = isRtl ? "ArrowLeft" : "ArrowRight";
+          const closeKey = isRtl ? "ArrowRight" : "ArrowLeft";
+          if (!disabled && (e.key === openKey || e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            subCtx.openWithCancel();
+          } else if (e.key === closeKey && subCtx.open) {
+            e.preventDefault();
+            subCtx.setOpen(false);
+          }
+          onKeyDown?.(e);
+        }}
+        {...props}
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-xs">
+          {children}
+        </span>
+        <ChevronRightIcon
+          className={cn(
+            "ms-auto size-md shrink-0 text-muted-foreground transition-transform",
+            "rtl:rotate-180",
+            isRtl && "rotate-180"
+          )}
+        />
+      </button>
     );
   }
-  const slotSizeClass = size === "sm" ? "size-md" : "size-lg";
-
-  return (
-    <button
-      ref={mergeRefs(ref, subCtx.triggerRef)}
-      type="button"
-      role="menuitem"
-      aria-haspopup="menu"
-      aria-expanded={subCtx.open}
-      disabled={disabled}
-      data-slot="dropdown-menu-sub-trigger"
-      data-menu-item=""
-      data-state={subCtx.open ? "open" : "closed"}
-      data-node-id="1953:21361"
-      className={cn(
-        menuItemVariants({
-          size,
-          type: "default",
-          state: disabled ? "disabled" : subCtx.open ? "hover" : "default",
-        }),
-        className
-      )}
-      onMouseEnter={() => {
-        if (!disabled) subCtx.openWithCancel();
-      }}
-      onMouseLeave={() => subCtx.closeDelayed()}
-      onClick={(e) => {
-        if (!disabled) subCtx.setOpen(!subCtx.open);
-        onClick?.(e);
-      }}
-      onKeyDown={(e) => {
-        if (!disabled && (e.key === "ArrowRight" || e.key === "Enter")) {
-          e.preventDefault();
-          subCtx.openWithCancel();
-        } else if (e.key === "ArrowLeft" && subCtx.open) {
-          e.preventDefault();
-          subCtx.setOpen(false);
-        }
-        onKeyDown?.(e);
-      }}
-      {...props}
-    >
-      {inset ? (
-        <span className={cn("inline-flex shrink-0", slotSizeClass)} aria-hidden />
-      ) : null}
-      <span className="flex min-w-0 flex-1 items-center gap-xs">{children}</span>
-      <ChevronRightIcon className="ml-auto size-md shrink-0 text-muted-foreground" />
-    </button>
-  );
-});
+);
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
 
 export interface DropdownMenuSubContentProps extends MenuProps {
+  /** 서브메뉴 열림 방향 (`inline-end` 기본 — LTR: 우측, RTL: 좌측) */
+  side?: "right" | "left" | "inline-end" | "inline-start";
+  /** SubTrigger 가장자리 기준 수평 오프셋 (px, shadcn base-nova 기본 0 — 부모 패널 가장자리에 밀착) */
   sideOffset?: number;
+  /** 수직 정렬 */
+  align?: DropdownMenuAlign;
+  /** 수직 정렬 오프셋 (px, 미지정 시 서브메뉴 상단 border+padding 만큼 자동 보정 — 기본 spacing="2px"에서 -3px) */
+  alignOffset?: number;
 }
 
 const DropdownMenuSubContent = React.forwardRef<
@@ -1241,10 +1569,15 @@ const DropdownMenuSubContent = React.forwardRef<
       className,
       spacing = "2px",
       surfaceStyle = "default",
-      sideOffset = 4,
+      side = "inline-end",
+      sideOffset = 0,
+      align = "start",
+      alignOffset,
       style,
       children,
       onKeyDown,
+      onMouseEnter,
+      onMouseLeave,
       ...props
     },
     ref
@@ -1252,9 +1585,13 @@ const DropdownMenuSubContent = React.forwardRef<
     const subCtx = React.useContext(DropdownMenuSubContext);
     const rootCtx = React.useContext(DropdownMenuContext);
     const localRef = React.useRef<HTMLDivElement | null>(null);
-    const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(
-      null
-    );
+    const [pos, setPos] = React.useState<{
+      top: number;
+      left: number;
+      side: "left" | "right";
+      dir: "ltr" | "rtl";
+      bridge?: { top: number; left: number; width: number; height: number };
+    } | null>(null);
 
     if (!subCtx) {
       throw new Error(
@@ -1267,72 +1604,178 @@ const DropdownMenuSubContent = React.forwardRef<
       const content = localRef.current;
       if (!trigger || !content) return;
 
+      const effectiveDir = resolveDirection(rootCtx?.dir, trigger);
       const t = trigger.getBoundingClientRect();
-      const c = content.getBoundingClientRect();
+      const cw = content.offsetWidth;
+      const ch = content.offsetHeight;
+      const parentPanel = trigger.closest<HTMLElement>(
+        '[data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]'
+      );
+      const p = parentPanel?.getBoundingClientRect() ?? null;
+
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const margin = 8;
 
-      const preferLeft = rootCtx?.dir === "rtl";
-      let left = preferLeft ? t.left - c.width - sideOffset : t.right + sideOffset;
-      if (!preferLeft && left + c.width > vw - margin) {
-        left = t.left - c.width - sideOffset;
-      } else if (preferLeft && left < margin) {
-        left = t.right + sideOffset;
+      const preferredSide =
+        resolvePhysicalSide(side, effectiveDir) === "left" ? "left" : "right";
+
+      // Anchor to SubTrigger edge (exact shadcn base-nova `sideOffset=0` overlap of ~3-4px over parent padding),
+      // while clamping max overlap to 4px if parent panel uses generous spacing (`8px`/`16px`/`24px`).
+      const anchorRight = p ? Math.max(t.right, p.right - 4) : t.right;
+      const anchorLeft = p ? Math.min(t.left, p.left + 4) : t.left;
+
+      let resolvedSide: "left" | "right" = preferredSide;
+      let left =
+        preferredSide === "right"
+          ? anchorRight + sideOffset
+          : anchorLeft - cw - sideOffset;
+
+      if (preferredSide === "right" && left + cw > vw - margin) {
+        const flippedLeft = anchorLeft - cw - sideOffset;
+        if (flippedLeft >= margin) {
+          resolvedSide = "left";
+          left = flippedLeft;
+        }
+      } else if (preferredSide === "left" && left < margin) {
+        const flippedRight = anchorRight + sideOffset;
+        if (flippedRight + cw <= vw - margin) {
+          resolvedSide = "right";
+          left = flippedRight;
+        }
       }
-      left = Math.max(margin, Math.min(left, vw - c.width - margin));
 
-      let top = t.top - 2;
-      top = Math.max(margin, Math.min(top, vh - c.height - margin));
+      left = Math.max(margin, Math.min(left, vw - cw - margin));
 
-      setCoords({ top, left });
-    }, [rootCtx?.dir, sideOffset, subCtx.triggerRef]);
+      // Vertical alignment: default aligns first submenu item row exactly with SubTrigger row
+      // (at spacing="2px": 2px padding + 1px border = -3px, identical to shadcn base-nova `alignOffset=-3`).
+      let effectiveAlignOffset = alignOffset;
+      if (effectiveAlignOffset === undefined) {
+        const cs = window.getComputedStyle(content);
+        const padTop = parseFloat(cs.paddingTop) || 0;
+        const borderTop = parseFloat(cs.borderTopWidth) || 0;
+        effectiveAlignOffset = -(padTop + borderTop);
+      }
+
+      let top: number;
+      if (align === "start") {
+        top = t.top + effectiveAlignOffset;
+      } else if (align === "end") {
+        top = t.bottom - ch - effectiveAlignOffset;
+      } else {
+        top = t.top + (t.height - ch) / 2;
+      }
+      top = Math.max(margin, Math.min(top, vh - ch - margin));
+
+      // Hover bridge for positive custom sideOffset gaps so pointer never drops submenu while crossing
+      let bridge:
+        | { top: number; left: number; width: number; height: number }
+        | undefined;
+      if (resolvedSide === "right" && left > t.right) {
+        bridge = {
+          top: Math.min(t.top, top),
+          left: t.right,
+          width: left - t.right + 2,
+          height: Math.max(t.bottom, top + ch) - Math.min(t.top, top),
+        };
+      } else if (resolvedSide === "left" && t.left > left + cw) {
+        bridge = {
+          top: Math.min(t.top, top),
+          left: left + cw - 2,
+          width: t.left - (left + cw) + 2,
+          height: Math.max(t.bottom, top + ch) - Math.min(t.top, top),
+        };
+      }
+
+      setPos({ top, left, side: resolvedSide, dir: effectiveDir, bridge });
+    }, [align, alignOffset, rootCtx?.dir, side, sideOffset, subCtx.triggerRef]);
 
     React.useLayoutEffect(() => {
       if (!subCtx.open) {
-        setCoords(null);
+        setPos(null);
         return;
       }
       updatePos();
+      const onScrollOrResize = () => updatePos();
+      window.addEventListener("resize", onScrollOrResize);
+      window.addEventListener("scroll", onScrollOrResize, true);
+      return () => {
+        window.removeEventListener("resize", onScrollOrResize);
+        window.removeEventListener("scroll", onScrollOrResize, true);
+      };
     }, [subCtx.open, updatePos]);
 
     if (!subCtx.open) return null;
 
+    const zIndex = 50 + subCtx.depth * 5;
+
     return (
       <DropdownMenuPortal>
-        <Menu
-          ref={mergeRefs(ref, localRef)}
-          dir={rootCtx?.dir}
-          spacing={spacing}
-          surfaceStyle={surfaceStyle}
-          data-slot="dropdown-menu-sub-content"
-          data-state="open"
-          style={{
-            position: "fixed",
-            top: coords ? `${coords.top}px` : "-9999px",
-            left: coords ? `${coords.left}px` : "-9999px",
-            zIndex: 55,
-            ...style,
-          }}
-          className={cn(
-            "min-w-[160px] transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-            coords ? "opacity-100" : "opacity-0",
-            className
-          )}
-          onMouseEnter={() => subCtx.openWithCancel()}
-          onMouseLeave={() => subCtx.closeDelayed()}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              subCtx.setOpen(false);
-              subCtx.triggerRef.current?.focus();
-            }
-            onKeyDown?.(e);
-          }}
-          {...props}
-        >
-          {children}
-        </Menu>
+        {pos?.bridge ? (
+          <div
+            aria-hidden
+            data-slot="dropdown-menu-sub-bridge"
+            style={{
+              position: "fixed",
+              top: `${pos.bridge.top}px`,
+              left: `${pos.bridge.left}px`,
+              width: `${pos.bridge.width}px`,
+              height: `${pos.bridge.height}px`,
+              zIndex: zIndex - 1,
+            }}
+            onMouseEnter={() => subCtx.openWithCancel()}
+            onMouseLeave={() => subCtx.scheduleCloseChain()}
+          />
+        ) : null}
+        <MenuLevelProvider>
+          <Menu
+            ref={mergeRefs(ref, localRef)}
+            dir={pos?.dir ?? rootCtx?.dir}
+            spacing={spacing}
+            surfaceStyle={surfaceStyle}
+            data-slot="dropdown-menu-sub-content"
+            data-state="open"
+            data-side={pos?.side ?? side}
+            data-align={align}
+            style={{
+              position: "fixed",
+              top: pos ? `${pos.top}px` : "-9999px",
+              left: pos ? `${pos.left}px` : "-9999px",
+              zIndex,
+              transform: pos ? "scale(1)" : "scale(0.97)",
+              ...style,
+            }}
+            className={cn(
+              "w-auto min-w-7xl shadow-overlay",
+              "transition-[opacity,transform] duration-100 ease-out",
+              pos ? "opacity-100" : "opacity-0",
+              className
+            )}
+            onMouseEnter={(e) => {
+              subCtx.openWithCancel();
+              onMouseEnter?.(e);
+            }}
+            onMouseLeave={(e) => {
+              subCtx.scheduleCloseChain();
+              onMouseLeave?.(e);
+            }}
+            onKeyDown={(e) => {
+              const closeKey = pos?.dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+              if (e.key === closeKey) {
+                e.preventDefault();
+                subCtx.setOpen(false);
+                subCtx.triggerRef.current?.focus();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                rootCtx?.closeAll();
+              }
+              onKeyDown?.(e);
+            }}
+            {...props}
+          >
+            {children}
+          </Menu>
+        </MenuLevelProvider>
       </DropdownMenuPortal>
     );
   }
