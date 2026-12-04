@@ -43,10 +43,10 @@ const STORIES = [
   "Pagination",
   "Popover",
   "Progress",
-  "Radio Group",
+  "Radio & Radio Group",
   "Resizable",
   "Scroll Area",
-  "Select",
+  "Select & Combobox",
   "Separator",
   "Sheet",
   "Sidebar",
@@ -75,7 +75,7 @@ for (const name of STORIES) {
       .getByRole("button", { name, exact: true })
       .click();
     await page.waitForTimeout(400); // 탭 전환 렌더 안정화
-    await expect(page.locator("main")).toHaveScreenshot(`${name}.png`, {
+    await expect(page.locator("main").first()).toHaveScreenshot(`${name}.png`, {
       fullPage: false,
     });
   });
@@ -91,7 +91,7 @@ for (const name of STORIES) {
         .getByRole("button", { name, exact: true })
         .click();
       await page.waitForTimeout(400);
-      await expect(page.locator("main")).toHaveScreenshot(`${name}-dark.png`, {
+      await expect(page.locator("main").first()).toHaveScreenshot(`${name}-dark.png`, {
         fullPage: false,
       });
     });

@@ -521,6 +521,7 @@
     },
     {
       "name": "Radio Group",
+      "storyName": "Radio & Radio Group",
       "file": "src/components/ui/radio-group.tsx",
       "story": "src/stories/radio-group.story.tsx",
       "figmaNodeId": "1953:15087",
