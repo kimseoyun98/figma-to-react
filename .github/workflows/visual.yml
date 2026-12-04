@@ -37,7 +37,8 @@ jobs:
     # 무관 — figma-sync/* 수동 PR 포함)은 pull_request 로 visual 게이트 + 증거 코멘트를 실행한다.
     # (만약 봇 PR 이 pull_request 를 발생시키더라도 작성자 검사로 dispatch 와 중복 실행되지 않게 건너뛴다.)
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.user.login != 'github-actions[bot]' }}
-    runs-on: ubuntu-latest
+    # Playwright 1.60.0 + deterministic Linux visual baselines: pin ubuntu-24.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
