@@ -54,7 +54,7 @@ export function Playground({ story }: { story: Story }) {
           >
             {copied ? "링크 복사됨 ✓" : "딥링크 복사"}
           </button>
-          {story.docs && (
+          {story.docs ? (
             <a
               href={story.docs}
               target="_blank"
@@ -65,6 +65,27 @@ export function Playground({ story }: { story: Story }) {
               <span>Figma 원본</span>
               <span aria-hidden="true">↗</span>
             </a>
+          ) : (
+            <>
+              <span
+                className="inline-flex items-center gap-1.5 rounded-radius-md border border-dashed border-border bg-muted/50 px-sm py-1.5 text-xs font-medium text-muted-foreground"
+                title="Figma P.V UI Kit에 아직 등록되지 않은 컴포넌트"
+              >
+                Figma 없음
+              </span>
+              {story.externalDocs && (
+                <a
+                  href={story.externalDocs.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-radius-md border border-border bg-card px-sm py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                  title={`${story.externalDocs.label} 열기`}
+                >
+                  <span>{story.externalDocs.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
+            </>
           )}
         </div>
       </header>

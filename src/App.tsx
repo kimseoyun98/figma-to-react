@@ -16,6 +16,7 @@ import { cardStory } from "./stories/card.story";
 import { carouselStory } from "./stories/carousel.story";
 import { chartStory } from "./stories/chart.story";
 import { checkboxStory } from "./stories/checkbox.story";
+import { codeBlockStory } from "./stories/code-block.story";
 import { collapsibleStory } from "./stories/collapsible.story";
 import { comboboxStory } from "./stories/combobox.story";
 import { commandStory } from "./stories/command.story";
@@ -74,6 +75,7 @@ const STORIES: Story[] = [
   carouselStory,
   chartStory,
   checkboxStory,        // Checkbox & Checkbox Group 통합
+  codeBlockStory,
   collapsibleStory,
   comboboxStory,
   commandStory,

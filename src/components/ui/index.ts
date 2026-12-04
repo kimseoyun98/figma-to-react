@@ -12,6 +12,7 @@ export * from "./calendar";
 export * from "./card";
 export * from "./checkbox";
 export * from "./checkbox-group";
+export * from "./code-block";
 export * from "./collapsible";
 export * from "./combobox";
 export * from "./date-picker";

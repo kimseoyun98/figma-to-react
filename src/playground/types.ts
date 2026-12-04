@@ -18,6 +18,8 @@ export interface Story {
   name: string;
   /** Figma 문서 링크 (선택) */
   docs?: string;
+  /** 외부 참고 문서 링크 — Figma에 없는 컴포넌트용 (예: shadcn/ui 문서) */
+  externalDocs?: { label: string; url: string };
   /** 컨트롤 패널 구성 */
   controls: Control[];
   /**
