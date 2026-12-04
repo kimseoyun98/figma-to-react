@@ -32,7 +32,7 @@ export const toastStory: Story = {
     <div className="w-[356px]">
       <Toast
         type={args.type as ToastProps["type"]}
-        stack={Number(args.stack) as ToastProps["stack"]}
+        stack={(Number(args.stack) || 1) as ToastProps["stack"]}
         order={args.order as ToastProps["order"]}
         title={String(args.title)}
         description={args.description ? String(args.description) : undefined}

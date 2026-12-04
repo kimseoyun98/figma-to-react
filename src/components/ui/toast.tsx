@@ -134,7 +134,9 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
       </div>
     );
 
-    if (stack <= 1) {
+    const resolvedStack = stack === 2 || stack === 3 ? stack : 1;
+
+    if (resolvedStack <= 1) {
       return card;
     }
 
@@ -143,15 +145,15 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
     return (
       <div
         data-slot="sonner-stack"
-        data-stack={stack}
+        data-stack={resolvedStack}
         data-order={order}
         className={cn(
           "relative w-full max-w-[356px]",
-          stack === 2 && (isBottomToTop ? "pt-[15px]" : "pb-[15px]"),
-          stack === 3 && (isBottomToTop ? "pt-[30px]" : "pb-[30px]")
+          resolvedStack === 2 && (isBottomToTop ? "pt-[15px]" : "pb-[15px]"),
+          resolvedStack === 3 && (isBottomToTop ? "pt-[30px]" : "pb-[30px]")
         )}
       >
-        {stack === 3 && (
+        {resolvedStack === 3 && (
           <div
             aria-hidden="true"
             className={cn(
@@ -165,10 +167,10 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
           className={cn(
             "pointer-events-none absolute left-xs right-xs z-10 h-[52px] rounded-radius border border-border bg-background shadow-sm",
             isBottomToTop
-              ? stack === 3
+              ? resolvedStack === 3
                 ? "top-[15px]"
                 : "top-0"
-              : stack === 3
+              : resolvedStack === 3
                 ? "bottom-[15px]"
                 : "bottom-0"
           )}

@@ -139,26 +139,26 @@ Figma 컴포넌트의 variant 속성을 코드 prop 으로 옮길 때 반드시 
 
 - 인터랙티브 요소는 네이티브 요소를 기반으로 하고(예: 숨긴 `<input>`), 포커스 링(`focus-visible:ring`) 과 `aria-*` 를 갖춘다.
 
-### 다크 모드 — ⚠️ 현재 토큰은 Figma 와 다르다(미추출 상태)
+### 다크 모드 — P.V UI Kit Neutral/Blue `.dark` 토큰 (55개 스토리 검증 완료)
 
-- `.dark` 클래스로 토큰을 전환한다(상단 바 토글).
-- **Figma 에는 다크 디자인이 실재한다.** 각 컴포넌트 페이지 안에 `Dark Mode Preview`
-  **프레임**이 하나씩 있다(페이지가 아니라 프레임 — 예: Button 페이지 `1606:9458` →
-  `7968:4819`, Input `5651:4474` → `7968:8582`, Dialog `5651:4432` → `7968:7276`).
-  확인한 컴포넌트 전부에 존재한다.
-- **그런데 `src/tokens.css` 의 `.dark` 값은 여기서 추출한 게 아니다** — 초기 커밋 때 손으로
-  넣은 근사값이고, 이후 sync 가 갱신한 적이 없다. 실측 차이:
-  | | Figma 다크 프레임 | 현재 `.dark` |
-  |---|---|---|
-  | 배경 | `#141414` (중성 그레이) | `#020618` (남색 계열) |
-  | 카드/헤더 | `#101012` | `#0f172b` |
-  | Secondary 채움 | `#262626` | `#1e293b` |
-- 다크를 실제로 지원하려면 위 프레임들을 **추적 노드로 등록해 라이트와 같은 방식으로 추출**해야
-  한다(값 기준 매핑). 그 전까지 다크는 **미검증**이며, 소비처에 다크 지원을 약속하지 말 것.
-- 참고: 라이트/다크가 Figma 변수의 **모드(mode)** 로 되어 있어도 REST `boundVariables` 는
-  기본 모드 값만 준다. 모드별 값을 읽는 `/v1/files/:key/variables/local` 은
-  `file_variables:read` 스코프(Enterprise 플랜)가 필요해 현재 403 이다. → **프레임 추출이
-  플랜 무관한 유일한 경로다.**
+- `.dark` 클래스로 토큰을 전환한다(상단 바 토글 또는 `/?theme=dark`).
+- **P.V UI Kit(Obra shadcn/ui 기반)의 다크 구조**: 구 BO UI Kit 처럼 컴포넌트 페이지마다 별도
+  `Dark Mode Preview` 프레임이 있지 않고, Figma `shadcn colors` 변수 컬렉션의 **Dark 모드**로
+  관리된다(페이지 `1953:8991` Theming 문서 참조).
+- `src/tokens.css` 의 `.dark` 토큰은 P.V UI Kit Neutral/Blue 팔레트(`--background` `#0a0a0a`,
+  `--card`/`--popover`/`--sidebar` `#171717`, `--secondary`/`--muted`/`--border` `#262626`,
+  `--primary` `#3b82f6`)로 정비되어 있으며, 전체 55개 스토리 Chrome 다크 렌더 감사에서
+  하드코딩 화이트/블랙 누출 0건을 확인했다.
+- 참고: Figma REST API `/v1/files/:key/variables/local` 은 `file_variables:read`(Enterprise 플랜)가
+  필요해 기본 모드의 변수 값만 자동 조회된다. 추후 디자이너가 Dark 모드 값을 커스터마이징하면
+  Figma 에 `explicitVariableModes` 가 Dark 로 지정된 스와치 프레임 1개를 두고 `figma.manifest.json` 에
+  등록하면 REST 로도 1:1 자동 추적이 가능하다.
+
+### CI 러너 고정 (Playwright)
+
+- GitHub Actions `ubuntu-latest` 가 Ubuntu 26.04 로 올라가면서 Playwright 1.60.0 이 브라우저 의존성을
+  설치하지 못하는 문제가 발생한다. `.github/workflows/smoke.yml` 과 `.github/workflows/visual.yml` 은
+  **`runs-on: ubuntu-24.04`** 로 고정 유지해 Playwright 호환성과 Linux 시각 baseline 결정성을 보장한다.
 
 ---
 
