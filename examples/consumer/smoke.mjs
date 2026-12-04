@@ -60,7 +60,7 @@ try {
   await page.screenshot({ path: SHOT });
 
   // ── 단언: styles.css 가 P.V UI Kit 토큰을 실제로 적용했는지 ──
-  assertEq("Default 버튼 = primary (#18181b)", d.defaultButtonBg, "rgb(24, 24, 27)");
+  assertEq("Default 버튼 = primary (#1e3a8a)", d.defaultButtonBg, "rgb(30, 58, 138)");
   assertTrue("Progress/Input/Label 렌더", d.hasProgress && d.hasInput && d.hasLabel);
 
   console.log("\n✅ 스모크 통과 — pv-ui-kit 라이브러리가 외부 프로젝트에서 정상 렌더+스타일됨");
