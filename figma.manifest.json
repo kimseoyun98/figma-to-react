@@ -2,8 +2,8 @@
   "$schema": "./figma.manifest.schema.json",
   "fileKey": "nWWbXWk6UCKXHM28os0NTd",
   "fileName": "P.V UI Kit",
-  "lastSyncedVersion": "2428280273298549984",
-  "lastSyncedAt": "2026-12-03T01:49:56.345Z",
+  "lastSyncedVersion": "2428967498120854686",
+  "lastSyncedAt": "2026-12-04T03:20:53.809Z",
   "tokens": {
     "css": "src/tokens.css",
     "tailwind": "tailwind.config.js",
