@@ -1,4 +1,21 @@
 import * as React from "react";
+import { Avatar } from "../components/ui/avatar";
+import { Breadcrumb } from "../components/ui/breadcrumb";
+import { Card, CardContent } from "../components/ui/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../components/ui/menu";
+import { Separator } from "../components/ui/separator";
 import {
   SidebarProvider,
   Sidebar,
@@ -36,30 +53,98 @@ import {
 import { Kbd } from "../components/ui/kbd";
 import type { Story } from "../playground/types";
 
+const WORKSPACES = [
+  { id: "hq", name: "Payverse HQ", plan: "Enterprise Plan", initials: "PV" },
+  { id: "sandbox", name: "Payverse Sandbox", plan: "Staging Env", initials: "SB" },
+  { id: "global", name: "Payverse Global", plan: "Multi-Currency", initials: "GL" },
+] as const;
+
+const NAV_LABELS: Record<string, string> = {
+  dashboard: "대시보드",
+  orders: "주문/결제 관리",
+  customers: "고객 관리",
+  settlement: "정산 리포트",
+  settings: "API 및 웹훅",
+  system: "시스템 상태",
+};
+
+const SUB_LABELS: Record<string, string> = {
+  daily: "일별 정산 현황",
+  monthly: "월별 마감 리포트",
+  refund: "환불 및 취소 원장",
+};
+
 function InteractiveSidebarDemo() {
+  const [workspaceId, setWorkspaceId] = React.useState<(typeof WORKSPACES)[number]["id"]>("hq");
   const [activeItem, setActiveItem] = React.useState("dashboard");
   const [settlementOpen, setSettlementOpen] = React.useState(true);
   const [subItem, setSubItem] = React.useState("daily");
+
+  const workspace = WORKSPACES.find((w) => w.id === workspaceId) ?? WORKSPACES[0];
+
+  const breadcrumbItems =
+    activeItem === "settlement"
+      ? [
+          { label: "홈", onClick: () => setActiveItem("dashboard") },
+          { label: NAV_LABELS.settlement, onClick: () => setSettlementOpen(true) },
+          { label: SUB_LABELS[subItem] ?? subItem },
+        ]
+      : [
+          { label: "홈", onClick: () => setActiveItem("dashboard") },
+          { label: NAV_LABELS[activeItem] ?? activeItem },
+        ];
 
   return (
     <div className="flex h-[560px] w-full overflow-hidden rounded-radius border border-border bg-background">
       <SidebarProvider defaultOpen={true}>
         <Sidebar collapsible="icon">
           <SidebarHeader>
-            <div className="flex items-center gap-xs rounded-radius-md p-2xs transition-colors hover:bg-sidebar-accent">
-              <div className="flex size-2xl shrink-0 items-center justify-center rounded-radius-md bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground">
-                PV
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-semibold leading-5 text-foreground">
-                  Payverse HQ
-                </span>
-                <span className="truncate text-xs leading-4 text-muted-foreground">
-                  Enterprise Plan
-                </span>
-              </div>
-              <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-            </div>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <SidebarMenuButton size="lg" tooltip={workspace.name}>
+                      <Avatar
+                        size="default"
+                        shape="square"
+                        fallback={workspace.initials}
+                        className="rounded-radius-md border-transparent bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
+                        <span className="truncate text-sm font-semibold leading-5 text-foreground">
+                          {workspace.name}
+                        </span>
+                        <span className="truncate text-xs leading-4 text-muted-foreground">
+                          {workspace.plan}
+                        </span>
+                      </div>
+                      <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="right" align="start" className="min-w-[220px]">
+                    <DropdownMenuLabel>워크스페이스 전환</DropdownMenuLabel>
+                    {WORKSPACES.map((ws) => (
+                      <DropdownMenuItem
+                        key={ws.id}
+                        checked={ws.id === workspace.id}
+                        description={ws.plan}
+                        leftDecoration={
+                          <Avatar
+                            size="sm"
+                            shape="square"
+                            fallback={ws.initials}
+                            className="rounded-radius-sm border-transparent bg-sidebar-primary text-[10px] font-semibold text-sidebar-primary-foreground"
+                          />
+                        }
+                        onSelect={() => setWorkspaceId(ws.id)}
+                      >
+                        {ws.name}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </SidebarHeader>
 
           <SidebarContent>
@@ -109,64 +194,69 @@ function InteractiveSidebarDemo() {
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton
-                      isActive={activeItem === "settlement"}
-                      onClick={() => {
-                        setActiveItem("settlement");
-                        setSettlementOpen((o) => !o);
-                      }}
-                      tooltip="정산 리포트"
+                    <Collapsible
+                      open={settlementOpen}
+                      onOpenChange={setSettlementOpen}
+                      className="gap-0"
                     >
-                      <CalendarIcon />
-                      <span className="flex-1 truncate group-data-[collapsible=icon]:hidden">
-                        정산 리포트
-                      </span>
-                      <span className="group-data-[collapsible=icon]:hidden">
-                        {settlementOpen ? (
-                          <ChevronDownIcon className="size-md text-sidebar-foreground" />
-                        ) : (
-                          <ChevronRightIcon className="size-md text-sidebar-foreground" />
-                        )}
-                      </span>
-                    </SidebarMenuButton>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton
+                          isActive={activeItem === "settlement"}
+                          onClick={() => setActiveItem("settlement")}
+                          tooltip="정산 리포트"
+                        >
+                          <CalendarIcon />
+                          <span className="flex-1 truncate group-data-[collapsible=icon]:hidden">
+                            정산 리포트
+                          </span>
+                          <span className="group-data-[collapsible=icon]:hidden">
+                            {settlementOpen ? (
+                              <ChevronDownIcon className="size-md text-sidebar-foreground" />
+                            ) : (
+                              <ChevronRightIcon className="size-md text-sidebar-foreground" />
+                            )}
+                          </span>
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
 
-                    {settlementOpen && (
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton
-                            isActive={subItem === "daily"}
-                            onClick={() => {
-                              setActiveItem("settlement");
-                              setSubItem("daily");
-                            }}
-                          >
-                            일별 정산 현황
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton
-                            isActive={subItem === "monthly"}
-                            onClick={() => {
-                              setActiveItem("settlement");
-                              setSubItem("monthly");
-                            }}
-                          >
-                            월별 마감 리포트
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton
-                            isActive={subItem === "refund"}
-                            onClick={() => {
-                              setActiveItem("settlement");
-                              setSubItem("refund");
-                            }}
-                          >
-                            환불 및 취소 원장
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    )}
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton
+                              isActive={activeItem === "settlement" && subItem === "daily"}
+                              onClick={() => {
+                                setActiveItem("settlement");
+                                setSubItem("daily");
+                              }}
+                            >
+                              일별 정산 현황
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton
+                              isActive={activeItem === "settlement" && subItem === "monthly"}
+                              onClick={() => {
+                                setActiveItem("settlement");
+                                setSubItem("monthly");
+                              }}
+                            >
+                              월별 마감 리포트
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton
+                              isActive={activeItem === "settlement" && subItem === "refund"}
+                              onClick={() => {
+                                setActiveItem("settlement");
+                                setSubItem("refund");
+                              }}
+                            >
+                              환불 및 취소 원장
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </Collapsible>
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -177,7 +267,7 @@ function InteractiveSidebarDemo() {
             <SidebarGroup>
               <div className="relative">
                 <SidebarGroupLabel>Management</SidebarGroupLabel>
-                <SidebarGroupAction title="설정 추가">
+                <SidebarGroupAction aria-label="설정 추가" title="설정 추가">
                   <PlusIcon />
                 </SidebarGroupAction>
               </div>
@@ -215,40 +305,64 @@ function InteractiveSidebarDemo() {
           </SidebarContent>
 
           <SidebarFooter>
-            <div className="flex items-center gap-xs rounded-radius-md p-2xs transition-colors hover:bg-sidebar-accent">
-              <div className="flex size-2xl shrink-0 items-center justify-center rounded-radius-full bg-muted text-xs font-semibold text-foreground">
-                SY
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-medium leading-5 text-foreground">
-                  김서연
-                </span>
-                <span className="truncate text-xs leading-4 text-muted-foreground">
-                  seoyeon@payverse.io
-                </span>
-              </div>
-              <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-            </div>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <SidebarMenuButton size="lg" tooltip="김서연">
+                      <Avatar
+                        size="default"
+                        shape="circle"
+                        fallback="SY"
+                        status="online"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
+                        <span className="truncate text-sm font-medium leading-5 text-foreground">
+                          김서연
+                        </span>
+                        <span className="truncate text-xs leading-4 text-muted-foreground">
+                          seoyeon@payverse.io
+                        </span>
+                      </div>
+                      <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent side="top" align="start" className="min-w-[200px]">
+                    <DropdownMenuLabel>내 계정</DropdownMenuLabel>
+                    <DropdownMenuItem
+                      icon={<UserIcon className="size-md" />}
+                      onSelect={() => setActiveItem("customers")}
+                    >
+                      프로필 설정
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      icon={<SettingsIcon className="size-md" />}
+                      onSelect={() => setActiveItem("settings")}
+                    >
+                      워크스페이스 설정
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive">
+                      로그아웃
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
+            </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
 
         <SidebarInset>
           <header className="flex h-4xl items-center gap-sm border-b border-border bg-background px-md">
             <SidebarTrigger />
-            <div className="h-md w-px bg-border" />
-            <div className="flex items-center gap-xs text-xs">
-              <span className="text-muted-foreground">홈</span>
-              <span className="text-muted-foreground">/</span>
-              <span className="font-medium capitalize text-foreground">
-                {activeItem}
-              </span>
-            </div>
+            <Separator orientation="vertical" className="h-md" />
+            <Breadcrumb separator="slash" items={breadcrumbItems} />
           </header>
 
           <div className="flex flex-1 flex-col gap-md overflow-y-auto p-xl">
             <div>
               <h2 className="text-base font-semibold text-foreground">
-                대시보드 개요
+                {workspace.name} · {NAV_LABELS[activeItem] ?? activeItem}
               </h2>
               <p className="mt-2xs text-xs text-muted-foreground">
                 좌측 상단 토글 버튼 또는 <Kbd>⌘B</Kbd> 단축키로 240px / 52px 모드를 전환할 수 있습니다.
@@ -256,33 +370,39 @@ function InteractiveSidebarDemo() {
             </div>
 
             <div className="grid grid-cols-1 gap-md sm:grid-cols-3">
-              <div className="rounded-radius border border-border bg-card p-md">
-                <span className="text-xs text-muted-foreground">오늘 총 결제액</span>
-                <div className="mt-2xs text-lg font-semibold text-foreground">
-                  ₩ 14,250,000
-                </div>
-                <span className="mt-2xs inline-block text-xs font-medium text-success">
-                  ↑ 전일 대비 12.4%
-                </span>
-              </div>
-              <div className="rounded-radius border border-border bg-card p-md">
-                <span className="text-xs text-muted-foreground">신규 주문 건수</span>
-                <div className="mt-2xs text-lg font-semibold text-foreground">
-                  1,248건
-                </div>
-                <span className="mt-2xs inline-block text-xs font-medium text-success">
-                  ↑ 전일 대비 5.8%
-                </span>
-              </div>
-              <div className="rounded-radius border border-border bg-card p-md">
-                <span className="text-xs text-muted-foreground">정산 대기액</span>
-                <div className="mt-2xs text-lg font-semibold text-foreground">
-                  ₩ 3,820,000
-                </div>
-                <span className="mt-2xs inline-block text-xs text-muted-foreground">
-                  금일 18:00 자동 정산
-                </span>
-              </div>
+              <Card spacing="default">
+                <CardContent className="gap-2xs">
+                  <span className="text-xs text-muted-foreground">오늘 총 결제액</span>
+                  <div className="text-lg font-semibold text-foreground">
+                    ₩ 14,250,000
+                  </div>
+                  <span className="text-xs font-medium text-success">
+                    ↑ 전일 대비 12.4%
+                  </span>
+                </CardContent>
+              </Card>
+              <Card spacing="default">
+                <CardContent className="gap-2xs">
+                  <span className="text-xs text-muted-foreground">신규 주문 건수</span>
+                  <div className="text-lg font-semibold text-foreground">
+                    1,248건
+                  </div>
+                  <span className="text-xs font-medium text-success">
+                    ↑ 전일 대비 5.8%
+                  </span>
+                </CardContent>
+              </Card>
+              <Card spacing="default">
+                <CardContent className="gap-2xs">
+                  <span className="text-xs text-muted-foreground">정산 대기액</span>
+                  <div className="text-lg font-semibold text-foreground">
+                    ₩ 3,820,000
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    금일 18:00 자동 정산
+                  </span>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </SidebarInset>

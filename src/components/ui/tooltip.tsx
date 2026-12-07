@@ -221,7 +221,7 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
               }
             : undefined
         }
-        className={cn("group relative inline-flex", className)}
+        className={cn("group/tooltip relative inline-flex", className)}
         {...props}
       >
         {trigger}
@@ -241,7 +241,7 @@ const Tooltip = React.forwardRef<HTMLSpanElement, TooltipProps>(
               : cn(
                   "opacity-0 scale-95",
                   !dismissed &&
-                    "group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100"
+                    "group-hover/tooltip:opacity-100 group-hover/tooltip:scale-100 group-focus-within/tooltip:opacity-100 group-focus-within/tooltip:scale-100"
                 ),
             pos ? "transition-none" : sidePos[side]
           )}
