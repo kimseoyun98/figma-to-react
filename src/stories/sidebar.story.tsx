@@ -318,7 +318,6 @@ function InteractiveSidebarDemo({
                       isActive={activeItem === "settings"}
                       onClick={() => setActiveItem("settings")}
                       tooltip="API 및 웹훅"
-                      className="pe-2xl"
                     >
                       <SettingsIcon />
                       <span className="truncate group-data-[collapsible=icon]:hidden">
@@ -807,7 +806,7 @@ export const sidebarStory: Story = {
           <div className="rounded-radius border border-sidebar-border bg-sidebar p-xs">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive className="pe-2xl">
+                <SidebarMenuButton isActive>
                   <FileTextIcon />
                   <span className="truncate">Active Item</span>
                 </SidebarMenuButton>
@@ -816,7 +815,7 @@ export const sidebarStory: Story = {
                 </SidebarMenuAction>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton className="pe-2xl">
+                <SidebarMenuButton>
                   <SettingsIcon />
                   <span className="truncate">Hover to reveal</span>
                 </SidebarMenuButton>

@@ -781,10 +781,11 @@ export const SidebarMenuButton = React.forwardRef<
       !isCollapsed && size === "default" && "h-2xl px-sm py-2xs",
       !isCollapsed && size === "sm" && "h-7 px-xs py-2xs text-xs leading-4",
       !isCollapsed && size === "lg" && "h-12 px-sm py-xs",
+      !isCollapsed && "group-has-[[data-sidebar=menu-action]]/menu-item:pe-2xl",
       isActive && "bg-sidebar-accent",
       focused && "ring-2 ring-sidebar-ring",
-      isCollapsed && "mx-auto size-9 justify-center p-0",
-      className
+      className,
+      isCollapsed && "mx-auto size-9 justify-center p-0"
     );
 
     const sharedProps = {
