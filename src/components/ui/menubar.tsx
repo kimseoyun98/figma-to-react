@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { CheckIcon, ChevronRightIcon } from "./icons";
+import { Separator } from "./separator";
 
 /**
  * Menubar — P.V UI Kit Menubar 컴포넌트 (Page `2047:14156`, Node `2047:14217`, Menubar Item `2047:14210`)
@@ -538,12 +539,12 @@ export const MenubarSeparator = React.forwardRef<
   HTMLDivElement,
   MenubarSeparatorProps
 >(({ className, ...props }, ref) => (
-  <div
+  <Separator
     ref={ref}
-    role="separator"
-    aria-orientation="horizontal"
+    decorative={false}
+    spacing="regular"
     data-slot="menubar-separator"
-    className={cn("-mx-3xs my-2xs h-px bg-border", className)}
+    className={cn("-mx-3xs w-auto", className)}
     {...props}
   />
 ));

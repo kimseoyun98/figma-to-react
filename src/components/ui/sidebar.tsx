@@ -313,8 +313,14 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
             data-slot="sidebar"
             data-side={side}
             data-node-id="2351:3044"
+            style={
+              {
+                "--sidebar-width-mobile": SIDEBAR_WIDTH_MOBILE,
+                ...props.style,
+              } as React.CSSProperties
+            }
             className={cn(
-              "w-[var(--sidebar-width-mobile)] max-w-[var(--sidebar-width-mobile)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground",
+              "w-[var(--sidebar-width-mobile,18rem)] max-w-[var(--sidebar-width-mobile,18rem)] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground",
               className
             )}
             {...props}

@@ -45,7 +45,7 @@ export type CodeBlockSize = "default" | "sm";
 export type CodeBlockLineVariant = "default" | "added" | "removed" | "highlighted";
 
 const codeBlockVariants = cva(
-  "group/code-block relative flex flex-col overflow-hidden rounded-radius-xl border text-foreground",
+  "group/code-block relative flex min-w-0 max-w-full flex-col overflow-hidden rounded-radius-xl border text-foreground",
   {
     variants: {
       variant: {

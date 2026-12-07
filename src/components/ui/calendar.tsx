@@ -1,12 +1,10 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
-import { Button } from "./button";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
-} from "./icons";
+import { Button, IconButton } from "./button";
+import { Separator } from "./separator";
+import { NativeSelect, NativeSelectOption } from "./native-select";
+import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
 
 /**
  * Calendar — P.V UI Kit Calendar 컴포넌트 (Page `1999:6574`, Node `1999:6911`)
@@ -347,10 +345,6 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       return years;
     }, [viewMonth]);
 
-    const miniSelectClass =
-      "h-7 cursor-pointer appearance-none rounded-radius-md border border-border bg-card py-2xs pl-xs pr-xl text-sm font-medium text-foreground outline-none transition-colors " +
-      "focus-visible:border-foreground focus-visible:ring-[3px] focus-visible:ring-ring";
-
     const buildWeeks = (m: Date) => {
       const monthStart = new Date(m.getFullYear(), m.getMonth(), 1);
       const daysInMonth = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -378,9 +372,6 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       return "default";
     };
 
-    const navBtnClass =
-      "inline-flex size-7 shrink-0 items-center justify-center rounded-radius-md border border-border bg-transparent text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring active:bg-foreground/[0.08]";
-
     return (
       <div
         ref={ref}
@@ -407,9 +398,10 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                 </Button>
               ))}
             </div>
-            <div className="mr-md flex flex-col">
-              <div className="w-px flex-1 bg-border" />
-            </div>
+            <Separator
+              orientation="vertical"
+              className="mr-md h-auto min-h-0 self-stretch"
+            />
           </>
         )}
 
@@ -419,44 +411,39 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
             data-node-id="1999:7298"
             className="flex h-7 items-center justify-between gap-sm"
           >
-            <button
-              type="button"
-              className={navBtnClass}
+            <IconButton
+              variant="outline"
+              size="sm"
               aria-label="Previous month"
+              icon={<ArrowLeftIcon size={14} />}
+              className="bg-transparent shadow-none hover:bg-muted active:bg-foreground/[0.08] [&_svg]:size-3.5"
               onClick={() => {
                 const next = addMonths(viewMonth, -1);
                 setViewMonth(next);
                 setFocusedDate(next);
               }}
-            >
-              <ArrowLeftIcon size={14} />
-            </button>
+            />
 
             {numberOfMonths === 1 && monthYearControl !== "string" ? (
               <div className="flex items-center gap-xs">
                 {monthYearControl === "inputs" || monthYearControl === "month" ? (
-                  <span className="relative inline-flex">
-                    <select
-                      aria-label="Month"
-                      className={miniSelectClass}
-                      value={viewMonth.getMonth()}
-                      onChange={(e) =>
-                        setViewMonth(
-                          new Date(viewMonth.getFullYear(), Number(e.target.value), 1)
-                        )
-                      }
-                    >
-                      {MONTH_NAMES_SHORT.map((m, i) => (
-                        <option key={m} value={i}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDownIcon
-                      size={14}
-                      className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-                    />
-                  </span>
+                  <NativeSelect
+                    aria-label="Month"
+                    selectSize="sm"
+                    className="border-border font-medium shadow-none"
+                    value={viewMonth.getMonth()}
+                    onChange={(e) =>
+                      setViewMonth(
+                        new Date(viewMonth.getFullYear(), Number(e.target.value), 1)
+                      )
+                    }
+                  >
+                    {MONTH_NAMES_SHORT.map((m, i) => (
+                      <NativeSelectOption key={m} value={i}>
+                        {m}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
                 ) : (
                   <span className="text-sm font-medium text-foreground">
                     {MONTH_NAMES_SHORT[viewMonth.getMonth()]}
@@ -464,28 +451,23 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                 )}
 
                 {monthYearControl === "inputs" || monthYearControl === "year" ? (
-                  <span className="relative inline-flex">
-                    <select
-                      aria-label="Year"
-                      className={miniSelectClass}
-                      value={viewMonth.getFullYear()}
-                      onChange={(e) =>
-                        setViewMonth(
-                          new Date(Number(e.target.value), viewMonth.getMonth(), 1)
-                        )
-                      }
-                    >
-                      {yearOptions.map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDownIcon
-                      size={14}
-                      className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-                    />
-                  </span>
+                  <NativeSelect
+                    aria-label="Year"
+                    selectSize="sm"
+                    className="border-border font-medium shadow-none"
+                    value={viewMonth.getFullYear()}
+                    onChange={(e) =>
+                      setViewMonth(
+                        new Date(Number(e.target.value), viewMonth.getMonth(), 1)
+                      )
+                    }
+                  >
+                    {yearOptions.map((y) => (
+                      <NativeSelectOption key={y} value={y}>
+                        {y}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
                 ) : (
                   <span className="text-sm font-medium text-foreground">
                     {viewMonth.getFullYear()}
@@ -506,18 +488,18 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
               </div>
             )}
 
-            <button
-              type="button"
-              className={navBtnClass}
+            <IconButton
+              variant="outline"
+              size="sm"
               aria-label="Next month"
+              icon={<ArrowRightIcon size={14} />}
+              className="bg-transparent shadow-none hover:bg-muted active:bg-foreground/[0.08] [&_svg]:size-3.5"
               onClick={() => {
                 const next = addMonths(viewMonth, 1);
                 setViewMonth(next);
                 setFocusedDate(next);
               }}
-            >
-              <ArrowRightIcon size={14} />
-            </button>
+            />
           </div>
 
           {/* Month Grids (1 / 2 / 3 Months) */}

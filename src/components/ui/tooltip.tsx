@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
+import { Kbd } from "./kbd";
 
 /**
  * Tooltip — P.V UI Kit Tooltip (Node 1953:11601, Page 1953:9040).
@@ -149,12 +150,9 @@ const TooltipBubble = React.forwardRef<HTMLSpanElement, TooltipBubbleProps>(
       <span className="inline-flex items-center gap-2xs whitespace-nowrap">
         <span>{content}</span>
         {shortcut && (
-          <kbd
-            data-slot="tooltip-kbd"
-            className="inline-flex h-lg min-w-md items-center justify-center rounded-radius-sm bg-muted px-2xs py-3xs font-sans text-xs font-normal leading-4 text-muted-foreground"
-          >
+          <Kbd data-slot="tooltip-kbd" className="font-sans">
             {shortcut}
-          </kbd>
+          </Kbd>
         )}
       </span>
       {description && (

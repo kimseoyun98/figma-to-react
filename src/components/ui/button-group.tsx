@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { Separator } from "./separator";
 
 /**
  * ButtonGroup — P.V UI Kit Button Group (Page `1953:9006`, Frame `1953:27616`).
@@ -252,13 +253,14 @@ const ButtonGroupSeparator = React.forwardRef<HTMLDivElement, ButtonGroupSeparat
       orientationProp ?? (ctx.orientation === "horizontal" ? "vertical" : "horizontal");
 
     return (
-      <div
+      <Separator
         ref={ref}
-        role="separator"
-        aria-orientation={orientation}
+        orientation={orientation}
+        decorative={false}
         className={cn(
-          "shrink-0 bg-border",
-          orientation === "vertical" ? "w-px self-stretch" : "h-px self-stretch",
+          orientation === "vertical"
+            ? "h-auto min-h-0 self-stretch"
+            : "w-auto self-stretch",
           className
         )}
         {...props}

@@ -8,6 +8,7 @@ import {
   useRegisterPresence,
 } from "./overlay";
 import { CloseIcon } from "./icons";
+import { IconButton } from "./button";
 
 export type DrawerSwipeDirection = "down" | "up" | "left" | "right";
 export type DrawerDirection = "bottom" | "top" | "left" | "right";
@@ -967,14 +968,15 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(
 
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
             {showClose ? (
-              <button
-                type="button"
+              <IconButton
+                variant="ghost"
+                size="sm"
+                pill
                 aria-label="닫기"
                 onClick={() => ctx.setOpen(false)}
-                className="absolute right-md top-md z-10 inline-flex size-7 items-center justify-center rounded-radius-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <CloseIcon className="size-md" />
-              </button>
+                icon={<CloseIcon className="size-md" />}
+                className="absolute right-md top-md z-10 text-muted-foreground hover:bg-muted hover:text-foreground"
+              />
             ) : null}
             {children}
           </div>

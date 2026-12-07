@@ -1,6 +1,9 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
-import { CloseIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
+import { Dialog, DialogContent } from "./dialog";
+import { Input } from "./input";
+import { Separator } from "./separator";
 
 /**
  * Command — P.V UI Kit Command 컴포넌트 (Page `1999:14964`)
@@ -221,40 +224,28 @@ export const CommandInput = React.forwardRef<HTMLInputElement, CommandInputProps
       onValueChange?.(next);
     };
 
+    const { size: _htmlSize, prefix: _htmlPrefix, ...inputProps } = props;
+
     return (
       <div data-node-id="1999:15018" className="p-2xs pb-0">
-        <div className="flex h-7 items-center gap-1.5 rounded-radius-md border border-border bg-foreground/[0.05] px-2.5 transition-colors focus-within:border-foreground focus-within:bg-background focus-within:ring-[3px] focus-within:ring-ring">
-          <span className="flex size-lg shrink-0 items-center justify-center p-3xs text-muted-foreground">
-            <SearchIcon size={16} />
-          </span>
-          <input
-            ref={ref}
-            type="text"
-            role="combobox"
-            aria-autocomplete="list"
-            value={currentValue}
-            onChange={handleChange}
-            placeholder={placeholder}
-            className={cn(
-              "flex h-full w-full bg-transparent text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
-              className
-            )}
-            {...props}
-          />
-          {currentValue && (
-            <button
-              type="button"
-              onClick={() => {
-                ctx.setSearch("");
-                onValueChange?.("");
-              }}
-              aria-label="검색어 지우기"
-              className="flex size-lg shrink-0 items-center justify-center rounded-radius-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <CloseIcon size={12} />
-            </button>
-          )}
-        </div>
+        <Input
+          ref={ref}
+          inputSize="sm"
+          role="combobox"
+          aria-autocomplete="list"
+          value={currentValue}
+          onChange={handleChange}
+          placeholder={placeholder}
+          leftIcon={<SearchIcon size={16} />}
+          clearable
+          onClear={() => {
+            ctx.setSearch("");
+            onValueChange?.("");
+          }}
+          containerClassName="h-7 gap-1.5 border-border bg-foreground/[0.05] px-2.5 shadow-none focus-within:border-foreground focus-within:bg-background focus-within:ring-[3px] focus-within:ring-ring"
+          className={className}
+          {...inputProps}
+        />
       </div>
     );
   }
@@ -496,10 +487,10 @@ export const CommandSeparator = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
+  <Separator
     ref={ref}
-    role="separator"
-    className={cn("-mx-2xs h-px bg-border", className)}
+    decorative={false}
+    className={cn("-mx-2xs w-auto", className)}
     {...props}
   />
 ));
@@ -533,31 +524,16 @@ export function CommandDialog({
   onOpenChange,
   children,
 }: CommandDialogProps) {
-  React.useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onOpenChange(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onOpenChange]);
-
-  if (!open) return null;
-
   return (
-    <div
-      data-node-id="1999:15136"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-backdrop/50 pt-[12vh] animate-in fade-in-0"
-      onClick={() => onOpenChange(false)}
-    >
-      <div
-        className="w-full max-w-[480px] px-md animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showClose={false}
+        data-node-id="1999:15136"
+        aria-label="명령 팔레트"
+        className="max-w-[480px] overflow-visible border-0 bg-transparent p-0 shadow-none"
       >
         <Command className="shadow-overlay">{children}</Command>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

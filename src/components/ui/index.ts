@@ -64,6 +64,7 @@ export type {
   AttachmentCardProps,
   AttachmentMediaProps,
   AttachmentActionProps,
+  AttachmentActionVariant,
   AttachmentOrientation,
   AttachmentSize,
   AttachmentState,

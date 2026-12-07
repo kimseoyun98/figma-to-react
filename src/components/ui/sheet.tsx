@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "../../lib/utils";
 import {
   Portal,
+  backdropClass,
   useOverlayBehavior,
   useControllableOpen,
   useFocusTrap,
@@ -9,6 +10,7 @@ import {
   useRegisterPresence,
 } from "./overlay";
 import { CloseIcon } from "./icons";
+import { IconButton } from "./button";
 
 /**
  * Sheet — P.V UI Kit Sheet (Node `1953:14738`, Page `1953:9029`).
@@ -144,7 +146,10 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
       <Portal>
         <div
           data-slot="sheet-overlay"
-          className="fixed inset-0 z-50 flex bg-backdrop/50 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+          className={cn(
+            backdropClass,
+            "flex bg-backdrop/50 transition-opacity duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+          )}
           onClick={() => setOpen(false)}
         >
           <div
@@ -168,15 +173,15 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
             {...props}
           >
             {showClose && (
-              <button
-                type="button"
+              <IconButton
+                variant="ghost"
+                size="sm"
                 aria-label="닫기"
                 data-slot="sheet-close"
                 onClick={() => setOpen(false)}
-                className="absolute right-md top-md z-10 inline-flex size-xl items-center justify-center rounded-radius-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <CloseIcon className="size-md" />
-              </button>
+                icon={<CloseIcon className="size-md" />}
+                className="absolute right-md top-md z-10 size-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+              />
             )}
             {children}
           </div>

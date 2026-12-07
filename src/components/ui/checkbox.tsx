@@ -120,7 +120,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           isIndeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"
         }
         className={cn(
-          "group select-none gap-xs",
+          "group relative select-none gap-xs",
           layout === "block" ? "flex w-full" : "inline-flex shrink-0",
           hasDescription ? "items-start" : "items-center",
           hasText && !hasDescription && "min-h-xl",
@@ -339,7 +339,7 @@ const RichCheckbox = React.forwardRef<HTMLInputElement, RichCheckboxProps>(
           isIndeterminate ? "indeterminate" : isChecked ? "checked" : "unchecked"
         }
         className={cn(
-          "group flex w-full select-none items-start gap-sm rounded-radius border p-sm transition-colors duration-150",
+          "group relative flex w-full select-none items-start gap-sm rounded-radius border p-sm transition-colors duration-150",
           disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           isActive
             ? cn(

@@ -3,6 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { RotateCw } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { CloseIcon, DownloadIcon, InfoIcon } from "./icons";
+import { IconButton } from "./button";
+import { Progress } from "./progress";
 
 export type AttachmentOrientation = "horizontal" | "vertical";
 export type AttachmentSize = "default" | "small" | "xsmall";
@@ -109,21 +111,6 @@ const attachmentMediaVariants = cva(
       variant: "horizontal",
       size: "default",
       type: "icon",
-    },
-  }
-);
-
-const attachmentActionVariants = cva(
-  "inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-radius-md text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-sm",
-  {
-    variants: {
-      variant: {
-        ghost: "bg-transparent hover:bg-foreground/5",
-        secondary: "bg-secondary hover:bg-secondary/80",
-      },
-    },
-    defaultVariants: {
-      variant: "ghost",
     },
   }
 );
@@ -350,12 +337,10 @@ export const AttachmentCard = React.forwardRef<HTMLDivElement, AttachmentCardPro
               </span>
             )}
             {state === "send" && typeof progress === "number" && (
-              <div className="mt-3xs h-2xs w-full overflow-hidden rounded-radius-full bg-secondary">
-                <div
-                  className="h-full bg-primary transition-all duration-200"
-                  style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                />
-              </div>
+              <Progress
+                value={progress}
+                className="mt-3xs [&_[data-slot=progress-track]]:bg-secondary"
+              />
             )}
           </AttachmentContent>
         )}
@@ -435,8 +420,7 @@ export const AttachmentMedia = React.forwardRef<HTMLDivElement, AttachmentMediaP
 AttachmentMedia.displayName = "AttachmentMedia";
 
 export interface AttachmentActionProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof attachmentActionVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 아이콘 노드 (`12×12`) */
   icon?: React.ReactNode;
   /** Figma 버튼 스타일: `"ghost"` (기본) | `"secondary"` (`State=Send` 다운로드 버튼) */
@@ -444,21 +428,22 @@ export interface AttachmentActionProps
 }
 
 /**
- * AttachmentAction — 첨부 카드 우측 `22×22` Extra small 아이콘 버튼 (`Icon Button xs`).
+ * AttachmentAction — 첨부 카드 우측 `22×22` Extra small 아이콘 버튼 (`IconButton size="xs"` 조합).
  */
 export const AttachmentAction = React.forwardRef<
   HTMLButtonElement,
   AttachmentActionProps
 >(({ icon, variant = "ghost", className, children, ...props }, ref) => (
-  <button
+  <IconButton
     ref={ref}
-    type="button"
-    data-variant={variant}
-    className={cn(attachmentActionVariants({ variant }), className)}
+    variant={variant}
+    size="xs"
+    icon={icon}
+    className={className}
     {...props}
   >
-    {icon ?? children}
-  </button>
+    {children}
+  </IconButton>
 ));
 AttachmentAction.displayName = "AttachmentAction";
 

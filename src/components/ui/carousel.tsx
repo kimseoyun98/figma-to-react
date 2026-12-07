@@ -6,6 +6,7 @@ import {
   ChevronRightIcon,
   ChevronUpIcon,
 } from "./icons";
+import { IconButton } from "./button";
 
 /**
  * Carousel — P.V UI Kit Carousel (Page `1953:9008`).
@@ -248,8 +249,8 @@ export interface CarouselButtonProps
   shape?: "circle" | "rounded";
 }
 
-const NAV_BUTTON_BASE =
-  "inline-flex size-2xl cursor-pointer items-center justify-center border border-border bg-card text-foreground shadow-xs transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring active:scale-[0.96] disabled:pointer-events-none disabled:bg-card/30 disabled:opacity-50";
+const NAV_BUTTON_CLASS =
+  "border-border bg-card shadow-xs transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-accent active:scale-[0.96] disabled:bg-card/30";
 
 export const CarouselPrevious = React.forwardRef<
   HTMLButtonElement,
@@ -258,28 +259,31 @@ export const CarouselPrevious = React.forwardRef<
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
   return (
-    <button
+    <IconButton
       ref={ref}
-      type="button"
+      variant="outline"
+      size="default"
+      pill={shape === "circle"}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       aria-label="이전 슬라이드"
+      icon={
+        orientation === "horizontal" ? (
+          <ChevronLeftIcon className="size-md" />
+        ) : (
+          <ChevronUpIcon className="size-md" />
+        )
+      }
       className={cn(
-        NAV_BUTTON_BASE,
-        shape === "circle" ? "rounded-radius-full" : "rounded-radius",
+        NAV_BUTTON_CLASS,
+        shape !== "circle" && "rounded-radius",
         orientation === "horizontal"
           ? "absolute -left-4xl top-1/2 -translate-y-1/2"
           : "absolute -top-4xl left-1/2 -translate-x-1/2",
         className
       )}
       {...props}
-    >
-      {orientation === "horizontal" ? (
-        <ChevronLeftIcon className="size-md" />
-      ) : (
-        <ChevronUpIcon className="size-md" />
-      )}
-    </button>
+    />
   );
 });
 CarouselPrevious.displayName = "CarouselPrevious";
@@ -291,28 +295,31 @@ export const CarouselNext = React.forwardRef<
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
   return (
-    <button
+    <IconButton
       ref={ref}
-      type="button"
+      variant="outline"
+      size="default"
+      pill={shape === "circle"}
       disabled={!canScrollNext}
       onClick={scrollNext}
       aria-label="다음 슬라이드"
+      icon={
+        orientation === "horizontal" ? (
+          <ChevronRightIcon className="size-md" />
+        ) : (
+          <ChevronDownIcon className="size-md" />
+        )
+      }
       className={cn(
-        NAV_BUTTON_BASE,
-        shape === "circle" ? "rounded-radius-full" : "rounded-radius",
+        NAV_BUTTON_CLASS,
+        shape !== "circle" && "rounded-radius",
         orientation === "horizontal"
           ? "absolute -right-4xl top-1/2 -translate-y-1/2"
           : "absolute -bottom-4xl left-1/2 -translate-x-1/2",
         className
       )}
       {...props}
-    >
-      {orientation === "horizontal" ? (
-        <ChevronRightIcon className="size-md" />
-      ) : (
-        <ChevronDownIcon className="size-md" />
-      )}
-    </button>
+    />
   );
 });
 CarouselNext.displayName = "CarouselNext";

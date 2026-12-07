@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "./icons";
+import { Separator } from "./separator";
 
 /**
  * ContextMenu — P.V UI Kit Context Menu 컴포넌트 (Page `1953:9012`, Node `1953:23516`)
@@ -557,10 +558,11 @@ export const ContextMenuSeparator = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
+  <Separator
     ref={ref}
-    role="separator"
-    className={cn("-mx-3xs my-2xs h-px bg-border", className)}
+    decorative={false}
+    spacing="regular"
+    className={cn("-mx-3xs w-auto", className)}
     {...props}
   />
 ));

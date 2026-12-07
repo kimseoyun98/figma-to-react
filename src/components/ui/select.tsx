@@ -8,6 +8,7 @@ import {
   SearchIcon,
   CloseIcon,
 } from "./icons";
+import { Input } from "./input";
 
 /**
  * Select & Combobox — P.V UI Kit Select & Combobox 컴포넌트 (Page `1953:9034`, Node `1953:13582`).
@@ -347,15 +348,15 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }}
           >
             {searchable && (
-              <div className="relative mb-3xs flex items-center border-b border-border px-xs py-1.5">
-                <SearchIcon size={14} className="mr-xs shrink-0 text-muted-foreground" />
-                <input
+              <div className="mb-3xs border-b border-border px-xs py-1">
+                <Input
                   ref={searchInputRef}
-                  type="text"
+                  inputSize="sm"
+                  leftIcon={<SearchIcon size={14} />}
                   placeholder="검색..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent text-sm leading-5 text-foreground outline-none placeholder:text-muted-foreground"
+                  containerClassName="h-7 border-0 bg-transparent px-0 shadow-none focus-within:ring-0"
                 />
               </div>
             )}

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "./icons";
+import { Button, IconButton } from "./button";
 
 /**
  * Pagination — P.V UI Kit Pagination 컴포넌트 (Page `1953:9022`, Node `1962:14050`).
@@ -70,9 +71,10 @@ export interface PaginationButtonProps
 /** 단일 페이지 번호 버튼 (Figma `Pagination Number Button` `1953:17986`) */
 const PaginationButton = React.forwardRef<HTMLButtonElement, PaginationButtonProps>(
   ({ className, active = false, ...props }, ref) => (
-    <button
+    <Button
       ref={ref}
-      type="button"
+      variant={active ? "outline" : "ghost"}
+      size="default"
       aria-current={active ? "page" : undefined}
       data-slot="pagination-button"
       data-active={active}
@@ -154,19 +156,16 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
         {...props}
       >
         {showControls && (
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="sm"
             aria-label="이전 페이지"
             disabled={current <= 1}
             onClick={() => go(current - 1)}
             data-slot="pagination-previous"
-            className={cn(
-              "inline-flex h-7 w-9 shrink-0 cursor-pointer items-center justify-center rounded-radius bg-transparent text-foreground outline-none transition-colors duration-150",
-              "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
-            )}
-          >
-            <ChevronLeftIcon size={16} />
-          </button>
+            icon={<ChevronLeftIcon size={16} />}
+            className="h-7 w-9 rounded-radius hover:bg-muted disabled:opacity-40"
+          />
         )}
 
         <div className="flex items-center gap-xs">
@@ -187,19 +186,16 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
         </div>
 
         {showControls && (
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="sm"
             aria-label="다음 페이지"
             disabled={current >= pageCount}
             onClick={() => go(current + 1)}
             data-slot="pagination-next"
-            className={cn(
-              "inline-flex h-7 w-9 shrink-0 cursor-pointer items-center justify-center rounded-radius bg-transparent text-foreground outline-none transition-colors duration-150",
-              "hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
-            )}
-          >
-            <ChevronRightIcon size={16} />
-          </button>
+            icon={<ChevronRightIcon size={16} />}
+            className="h-7 w-9 rounded-radius hover:bg-muted disabled:opacity-40"
+          />
         )}
       </nav>
     );

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { InfoIcon, AlertCircleIcon, CloseIcon } from "./icons";
+import { IconButton } from "./button";
 
 /**
  * Alert — P.V UI Kit Alert (ComponentSet `1953:32858`, Page `1953:9000`).
@@ -130,14 +131,14 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <div className="flex shrink-0 items-center gap-xs text-foreground">
             {action}
             {onClose && (
-              <button
-                type="button"
+              <IconButton
+                variant="ghost"
+                size="xs"
                 aria-label="알림 닫기"
                 onClick={onClose}
-                className="-mr-2xs rounded-radius-sm p-2xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <CloseIcon className="size-3.5" />
-              </button>
+                icon={<CloseIcon className="size-3.5" />}
+                className="-mr-2xs h-auto w-auto rounded-radius-sm p-2xs text-muted-foreground hover:bg-secondary hover:text-foreground [&_svg]:size-3.5"
+              />
             )}
           </div>
         )}

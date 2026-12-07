@@ -7,6 +7,8 @@ import {
   ChevronUpIcon,
   SpinnerIcon,
 } from "./icons";
+import { Button } from "./button";
+import { Separator } from "./separator";
 
 /**
  * Marker — P.V UI Kit Marker 패밀리 (Page `2228:14120`).
@@ -241,39 +243,33 @@ export const MarkerSeparator = React.forwardRef<
         className={cn("flex w-full items-center gap-xs", className)}
         {...props}
       >
-        <div className="h-px flex-1 bg-border" />
+        <Separator className="w-auto flex-1" />
         {children ? (
           children
         ) : variant === "button" ? (
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="default"
             onClick={onAction}
-            className="inline-flex h-2xl shrink-0 items-center gap-1.5 rounded-radius border border-border bg-card px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            icon={showIcon ? resolvedIcon : undefined}
+            className="gap-1.5 border-border bg-card px-2.5 text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
           >
-            {showIcon ? (
-              <span className="inline-flex shrink-0 [&_svg]:size-md">
-                {resolvedIcon}
-              </span>
-            ) : null}
-            <span>{text}</span>
-          </button>
+            {text}
+          </Button>
         ) : variant === "link" ? (
-          <button
-            type="button"
+          <Button
+            variant="link"
+            size="sm"
             onClick={onAction}
+            icon={showIcon ? resolvedIcon : undefined}
             className={cn(
-              "group inline-flex shrink-0 items-center gap-xs rounded-[4px] text-sm font-normal leading-5 outline-none transition-colors focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring",
+              "group h-auto gap-xs rounded-[4px] p-0 font-normal leading-5 no-underline hover:no-underline focus-visible:bg-card",
               isHover || isFocus
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
               isFocus && "bg-card ring-2 ring-ring"
             )}
           >
-            {showIcon ? (
-              <span className="inline-flex shrink-0 [&_svg]:size-md">
-                {resolvedIcon}
-              </span>
-            ) : null}
             <span
               className={cn(
                 "border-b pb-px",
@@ -284,7 +280,7 @@ export const MarkerSeparator = React.forwardRef<
             >
               {text}
             </span>
-          </button>
+          </Button>
         ) : (
           <span className="inline-flex shrink-0 items-center gap-xs text-sm font-normal leading-5 text-muted-foreground">
             {showIcon ? (
@@ -295,7 +291,7 @@ export const MarkerSeparator = React.forwardRef<
             <span>{text}</span>
           </span>
         )}
-        <div className="h-px flex-1 bg-border" />
+        <Separator className="w-auto flex-1" />
       </div>
     );
   }

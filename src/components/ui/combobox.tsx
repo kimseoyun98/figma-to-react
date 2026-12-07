@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Input } from "./input";
+import { Separator } from "./separator";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -461,9 +462,10 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                           className="flex flex-col gap-3xs px-xs"
                         >
                           {gi > 0 && (
-                            <div className="py-2xs" role="separator">
-                              <div className="border-t border-border" />
-                            </div>
+                            <Separator
+                              decorative={false}
+                              spacing="regular"
+                            />
                           )}
                           <div className="flex h-xl items-center text-xs font-medium text-muted-foreground">
                             <span className="min-w-0 flex-1 truncate">
@@ -795,9 +797,10 @@ const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
                     {group.label != null && (
                       <div role="presentation" className="flex flex-col gap-3xs px-xs">
                         {gi > 0 && (
-                          <div className="py-2xs" role="separator">
-                            <div className="border-t border-border" />
-                          </div>
+                          <Separator
+                            decorative={false}
+                            spacing="regular"
+                          />
                         )}
                         <div className="flex h-xl items-center text-xs font-medium text-muted-foreground">
                           <span className="min-w-0 flex-1 truncate">{group.label}</span>

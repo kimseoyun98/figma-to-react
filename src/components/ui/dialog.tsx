@@ -10,6 +10,7 @@ import {
   useRegisterPresence,
 } from "./overlay";
 import { CloseIcon } from "./icons";
+import { IconButton } from "./button";
 
 /**
  * Dialog — P.V UI Kit Dialog 컴포넌트 (Page `1953:9013`, Node `1953:22846`)
@@ -191,14 +192,14 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         {...props}
       >
         {showClose && (
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="xs"
             aria-label="닫기"
             onClick={() => ctx?.setOpen(false)}
-            className="absolute right-md top-md inline-flex size-lg items-center justify-center rounded-radius-md text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring active:bg-foreground/[0.08]"
-          >
-            <CloseIcon size={16} />
-          </button>
+            icon={<CloseIcon size={16} />}
+            className="absolute right-md top-md size-lg border-0 text-foreground hover:bg-muted active:bg-foreground/[0.08] [&_svg]:size-md"
+          />
         )}
         {children}
       </div>

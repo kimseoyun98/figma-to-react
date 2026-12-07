@@ -8,6 +8,7 @@ import {
   CloseIcon,
 } from "./icons";
 import { Spinner } from "./spinner";
+import { IconButton } from "./button";
 
 /**
  * Toast / Sonner — P.V UI Kit Sonner (Node 2047:14542 & 2047:14610, Page 2047:14487).
@@ -122,14 +123,14 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
         )}
 
         {onClose && (
-          <button
-            type="button"
+          <IconButton
+            variant="ghost"
+            size="xs"
             aria-label="닫기"
             onClick={onClose}
-            className="inline-flex size-lg shrink-0 items-center justify-center rounded-radius-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <CloseIcon className="size-3.5" />
-          </button>
+            icon={<CloseIcon className="size-3.5" />}
+            className="size-lg rounded-radius-sm text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-3.5"
+          />
         )}
       </div>
     );

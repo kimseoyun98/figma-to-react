@@ -3,6 +3,7 @@ import * as ReactDOM from "react-dom";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { switchVariants } from "./switch";
+import { Separator } from "./separator";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -615,14 +616,14 @@ const MenuSeparator = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div
+  <Separator
     ref={ref}
-    role="separator"
-    aria-orientation="horizontal"
+    decorative={false}
+    spacing="regular"
     data-slot="dropdown-menu-separator"
     data-node-id="1953:21889"
     className={cn(
-      "my-2xs h-px bg-border",
+      "w-auto",
       "group-data-[spacing=none]/menu:mx-0",
       "group-data-[spacing=2px]/menu:-mx-3xs",
       "group-data-[spacing=8px]/menu:-mx-xs",
