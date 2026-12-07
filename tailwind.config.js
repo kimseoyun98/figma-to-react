@@ -156,30 +156,6 @@ export default {
         overlay:
           "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
-      keyframes: {
-        "chart-draw": {
-          "0%": { strokeDashoffset: "101" },
-          "100%": { strokeDashoffset: "0" },
-        },
-        "chart-bar-y": {
-          "0%": { transform: "scaleY(0)", opacity: "0.15" },
-          "100%": { transform: "scaleY(1)", opacity: "1" },
-        },
-        "chart-radar": {
-          "0%": { transform: "scale(0.04)", opacity: "0" },
-          "100%": { transform: "scale(1)", opacity: "1" },
-        },
-        "chart-fade": {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-      },
-      animation: {
-        "chart-draw": "chart-draw 1000ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
-        "chart-bar-y": "chart-bar-y 720ms cubic-bezier(0.16, 1, 0.3, 1) backwards",
-        "chart-radar": "chart-radar 820ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
-        "chart-fade": "chart-fade 360ms ease-out backwards",
-      },
     },
   },
   plugins: [],
