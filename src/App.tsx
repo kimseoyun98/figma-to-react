@@ -360,16 +360,16 @@ export default function App() {
   };
 
   const TOP_NAV_ITEMS: { id: TopSection; label: string }[] = [
-    { id: "components", label: "컴포넌트" },
-    { id: "foundation", label: "파운데이션" },
-    { id: "charts", label: "차트" },
+    { id: "components", label: "Components" },
+    { id: "foundation", label: "Foundation" },
+    { id: "charts", label: "Charts" },
   ];
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
       {/* 글로벌 상단 헤더 (shadcn/ui 문서 헤더 구성 + P.V UI Kit 토큰/컴포넌트 조합) */}
       <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-md border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6">
-        {/* 좌측: 주 네비게이션 (컴포넌트 · 파운데이션 · 차트) */}
+        {/* 좌측: 주 네비게이션 (Components · Foundation · Charts) */}
         <nav aria-label="주 네비게이션" className="flex min-w-0 items-center gap-3xs sm:gap-2xs">
           {TOP_NAV_ITEMS.map((item) => {
             const isCurrent = activeSection === item.id;
@@ -499,10 +499,10 @@ export default function App() {
 
       {/* 문서 검색 CommandDialog (⌘K / Search documentation...) */}
       <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <CommandInput placeholder="컴포넌트, 파운데이션, 차트 검색..." autoFocus />
+        <CommandInput placeholder="Search components, foundation, charts..." autoFocus />
         <CommandList className="max-h-[360px]">
           <CommandEmpty>검색 결과가 없습니다.</CommandEmpty>
-          <CommandGroup heading="파운데이션">
+          <CommandGroup heading="Foundation">
             {foundationIndices.map((idx) => (
               <CommandItem
                 key={STORIES[idx].name}
@@ -515,7 +515,7 @@ export default function App() {
               </CommandItem>
             ))}
           </CommandGroup>
-          <CommandGroup heading="차트">
+          <CommandGroup heading="Charts">
             {chartIndex >= 0 && (
               <CommandItem
                 value={STORIES[chartIndex].name}
@@ -527,7 +527,7 @@ export default function App() {
               </CommandItem>
             )}
           </CommandGroup>
-          <CommandGroup heading="컴포넌트">
+          <CommandGroup heading="Components">
             {componentIndices
               .filter((idx) => idx !== chartIndex)
               .map((idx) => (
