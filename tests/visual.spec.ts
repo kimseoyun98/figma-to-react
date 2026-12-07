@@ -71,7 +71,7 @@ test.beforeEach(async ({ page }) => {
 for (const name of STORIES) {
   test(`${name} 플레이그라운드 시각 스냅샷`, async ({ page }) => {
     await page
-      .locator("nav")
+      .locator('nav[aria-label="컴포넌트 목록"]')
       .getByRole("button", { name, exact: true })
       .click();
     await page.waitForTimeout(400); // 탭 전환 렌더 안정화
@@ -87,7 +87,7 @@ for (const name of STORIES) {
       await page.goto("/?theme=dark");
       await page.evaluate(() => document.fonts.ready);
       await page
-        .locator("nav")
+        .locator('nav[aria-label="컴포넌트 목록"]')
         .getByRole("button", { name, exact: true })
         .click();
       await page.waitForTimeout(400);

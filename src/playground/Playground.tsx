@@ -91,11 +91,11 @@ export function Playground({ story }: { story: Story }) {
       </header>
 
       {/* 통합 카드: 상단 [미리보기 | 컨트롤] + 하단 [코드 블록] (드롭다운 클리핑 방지를 위해 바깥 overflow-hidden 금지) */}
-      <div className="rounded-radius-xl border border-border bg-card">
-        <div className="grid lg:grid-cols-[1fr_300px]">
-          {/* 미리보기 캔버스 (드롭다운·팝오버가 잘리지 않도록 overflow-visible 유지) */}
+      <div className="min-w-0 rounded-radius-xl border border-border bg-card">
+        <div className="grid min-w-0 lg:grid-cols-[1fr_300px]">
+          {/* 미리보기 캔버스 (데스크톱은 드롭다운·팝오버 클리핑 방지를 위해 overflow-visible 유지, 모바일은 가로 스크롤 허용) */}
           <div
-            className="relative z-10 flex min-h-[360px] items-center justify-center rounded-t-radius-xl bg-background p-8 lg:rounded-tl-radius-xl lg:rounded-tr-none"
+            className="relative z-10 flex min-h-[360px] min-w-0 items-center justify-center rounded-t-radius-xl bg-background p-4 max-md:overflow-x-auto sm:p-8 lg:rounded-tl-radius-xl lg:rounded-tr-none"
             style={{
               backgroundImage:
                 "radial-gradient(rgb(var(--foreground) / 0.06) 1px, transparent 1px)",
@@ -106,24 +106,26 @@ export function Playground({ story }: { story: Story }) {
           </div>
 
           {/* 컨트롤 패널 */}
-          <aside className="border-t border-border bg-card p-5 lg:rounded-tr-radius-xl lg:border-l lg:border-t-0">
+          <aside className="min-w-0 border-t border-border bg-card p-5 lg:rounded-tr-radius-xl lg:border-l lg:border-t-0">
             <Controls controls={story.controls} args={args} onChange={onChange} />
           </aside>
         </div>
 
         {/* 실행 가능한 복붙 코드 블록 (shadcn/ui 문서 스타일) */}
-        <div className="overflow-hidden rounded-b-radius-xl border-t border-border">
+        <div className="min-w-0 overflow-hidden rounded-b-radius-xl border-t border-border">
           <CodeBlock code={codeSnippet} />
         </div>
       </div>
 
       {/* Example 섹션 */}
       {story.gallery && (
-        <section>
+        <section className="min-w-0">
           <h2 className="mb-4 text-sm font-semibold text-foreground">
             Example
           </h2>
-          {story.gallery}
+          <div className="min-w-0 max-md:overflow-x-auto">
+            {story.gallery}
+          </div>
         </section>
       )}
     </div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { BarChart3, Component, Layers } from "lucide-react";
+import { BarChart3, Component, Layers, Search } from "lucide-react";
 import { Button, IconButton, buttonVariants } from "./components/ui/button";
 import {
   CommandDialog,
@@ -23,6 +23,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
 } from "./components/ui/sidebar";
 import { cn } from "./lib/utils";
 import { Playground } from "./playground/Playground";
@@ -337,28 +339,6 @@ export default function App() {
 
   const story = STORIES[active];
 
-  const renderSidebarItem = (idx: number) => {
-    const s = STORIES[idx];
-    const isActive = active === idx;
-    return (
-      <SidebarMenuItem key={s.name}>
-        <SidebarMenuButton
-          size="sm"
-          isActive={isActive}
-          onClick={() => selectStory(idx)}
-          className={cn(
-            "h-auto rounded-radius-sm px-2.5 py-1.5 text-xs font-medium",
-            isActive
-              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
-              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          )}
-        >
-          <span className="truncate">{s.name}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    );
-  };
-
   const TOP_NAV_ITEMS: { id: TopSection; label: string }[] = [
     { id: "components", label: "Components" },
     { id: "foundation", label: "Foundation" },
@@ -366,43 +346,56 @@ export default function App() {
   ];
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
+    <SidebarProvider
+      keyboardShortcut={false}
+      style={{ "--sidebar-width": "15rem" } as React.CSSProperties}
+      className="h-screen w-screen flex-col overflow-hidden bg-background text-foreground"
+    >
       {/* 글로벌 상단 헤더 (shadcn/ui 문서 헤더 구성 + P.V UI Kit 토큰/컴포넌트 조합) */}
-      <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-md border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6">
-        {/* 좌측: 주 네비게이션 (Components · Foundation · Charts) */}
-        <nav aria-label="주 네비게이션" className="flex min-w-0 items-center gap-3xs sm:gap-2xs">
-          {TOP_NAV_ITEMS.map((item) => {
-            const isCurrent = activeSection === item.id;
-            return (
-              <Button
-                key={item.id}
-                variant="ghost"
-                size="sm"
-                aria-current={isCurrent ? "page" : undefined}
-                onClick={() => handleTopNav(item.id)}
-                className={cn(
-                  "h-8 px-2.5 text-sm transition-colors",
-                  isCurrent
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {item.label}
-              </Button>
-            );
-          })}
-        </nav>
+      <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-xs border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:gap-md sm:px-6">
+        {/* 좌측: 모바일 사이드바 트리거 + 주 네비게이션 (Components · Foundation · Charts) */}
+        <div className="flex min-w-0 items-center gap-2xs sm:gap-xs">
+          {activeSection !== "charts" && (
+            <SidebarTrigger
+              aria-label="컴포넌트 목록 열기"
+              className="size-8 shrink-0 md:hidden"
+            />
+          )}
+          <nav aria-label="주 네비게이션" className="flex min-w-0 items-center gap-3xs sm:gap-2xs">
+            {TOP_NAV_ITEMS.map((item) => {
+              const isCurrent = activeSection === item.id;
+              return (
+                <Button
+                  key={item.id}
+                  variant="ghost"
+                  size="sm"
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => handleTopNav(item.id)}
+                  className={cn(
+                    "h-8 px-2 text-xs transition-colors sm:px-2.5 sm:text-sm",
+                    isCurrent
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                </Button>
+              );
+            })}
+          </nav>
+        </div>
 
         {/* 우측: 문서 검색 | GitHub | 다크·라이트 모드 전환 */}
-        <div className="flex shrink-0 items-center gap-xs">
+        <div className="flex shrink-0 items-center gap-2xs sm:gap-xs">
           <Button
             variant="secondary"
             size="sm"
             onClick={() => setSearchOpen(true)}
             aria-label="문서 검색 열기"
-            className="h-8 w-40 justify-between gap-sm rounded-radius-lg bg-muted/70 px-sm text-xs font-normal text-muted-foreground hover:bg-muted hover:text-foreground sm:w-56 md:w-64"
+            className="h-8 w-8 justify-center rounded-radius-lg bg-muted/70 px-0 text-xs font-normal text-muted-foreground hover:bg-muted hover:text-foreground sm:w-56 sm:justify-between sm:gap-sm sm:px-sm md:w-64"
           >
-            <span className="truncate">Search documentation...</span>
+            <Search className="size-4 shrink-0 sm:hidden" />
+            <span className="hidden truncate sm:inline">Search documentation...</span>
             <span className="hidden shrink-0 items-center gap-3xs sm:inline-flex">
               <Kbd variant="outline" className="h-[18px] min-w-[18px] px-1 text-[10px]">
                 ⌘
@@ -446,56 +439,26 @@ export default function App() {
         </div>
       </header>
 
-      {/* 본문 영역: P.V UI Kit Sidebar(컴포넌트·파운데이션) + SidebarInset 메인 Playground */}
-      <SidebarProvider
-        keyboardShortcut={false}
-        className="min-h-0 flex-1 overflow-hidden"
-      >
+      {/* 본문 영역: P.V UI Kit Sidebar(데스크톱 고정 / 모바일 Sheet) + SidebarInset 메인 Playground */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {activeSection !== "charts" && (
-          <Sidebar collapsible="none" className="w-60 border-border">
-            <SidebarContent viewportClassName="px-2.5 py-3">
-              <nav aria-label="컴포넌트 목록" className="flex flex-col gap-md">
-                <SidebarGroup ref={foundationSectionRef}>
-                  <SidebarGroupLabel className="h-auto px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <span>Foundation</span>
-                    <span className="font-mono">{foundationIndices.length}</span>
-                  </SidebarGroupLabel>
-                  <SidebarGroupContent>
-                    <SidebarMenu className="gap-0.5">
-                      {foundationIndices.map(renderSidebarItem)}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-
-                <SidebarGroup ref={componentsSectionRef}>
-                  <SidebarGroupLabel className="h-auto px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <span>Components</span>
-                    <span className="font-mono">{componentIndices.length}</span>
-                  </SidebarGroupLabel>
-                  <SidebarGroupContent>
-                    <SidebarMenu className="gap-0.5">
-                      {componentIndices.map(renderSidebarItem)}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              </nav>
-            </SidebarContent>
-
-            <SidebarFooter className="border-t border-sidebar-border px-4 py-2 font-mono text-[11px] text-muted-foreground">
-              Foundation {FOUNDATION_STORIES.length} · Components {COMPONENT_STORIES.length}
-            </SidebarFooter>
-          </Sidebar>
+          <PlaygroundSidebar
+            active={active}
+            onSelect={selectStory}
+            foundationSectionRef={foundationSectionRef}
+            componentsSectionRef={componentsSectionRef}
+          />
         )}
 
         <SidebarInset
           ref={mainRef}
-          className="overflow-y-auto p-6"
+          className="min-w-0 overflow-y-auto p-4 sm:p-6"
         >
-          <div className={cn("w-full", activeSection === "charts" && "mx-auto max-w-6xl")}>
+          <div className={cn("w-full min-w-0", activeSection === "charts" && "mx-auto max-w-6xl")}>
             <Playground story={story} />
           </div>
         </SidebarInset>
-      </SidebarProvider>
+      </div>
 
       {/* 문서 검색 CommandDialog (⌘K / Search documentation...) */}
       <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
@@ -544,6 +507,81 @@ export default function App() {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-    </div>
+    </SidebarProvider>
+  );
+}
+
+function PlaygroundSidebar({
+  active,
+  onSelect,
+  foundationSectionRef,
+  componentsSectionRef,
+}: {
+  active: number;
+  onSelect: (idx: number) => void;
+  foundationSectionRef: React.RefObject<HTMLDivElement>;
+  componentsSectionRef: React.RefObject<HTMLDivElement>;
+}) {
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const renderSidebarItem = (idx: number) => {
+    const s = STORIES[idx];
+    const isActive = active === idx;
+    return (
+      <SidebarMenuItem key={s.name}>
+        <SidebarMenuButton
+          size="sm"
+          isActive={isActive}
+          onClick={() => {
+            onSelect(idx);
+            if (isMobile) setOpenMobile(false);
+          }}
+          className={cn(
+            "h-auto rounded-radius-sm px-2.5 py-1.5 text-xs font-medium",
+            isActive
+              ? "bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
+              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          )}
+        >
+          <span className="truncate">{s.name}</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  };
+
+  return (
+    <Sidebar collapsible="offcanvas" className="border-border">
+      <SidebarContent viewportClassName="px-2.5 py-3">
+        <nav aria-label="컴포넌트 목록" className="flex flex-col gap-md">
+          <SidebarGroup ref={foundationSectionRef}>
+            <SidebarGroupLabel className="h-auto px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span>Foundation</span>
+              <span className="font-mono">{foundationIndices.length}</span>
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {foundationIndices.map(renderSidebarItem)}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          <SidebarGroup ref={componentsSectionRef}>
+            <SidebarGroupLabel className="h-auto px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span>Components</span>
+              <span className="font-mono">{componentIndices.length}</span>
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {componentIndices.map(renderSidebarItem)}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </nav>
+      </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border px-4 py-2 font-mono text-[11px] text-muted-foreground">
+        Foundation {FOUNDATION_STORIES.length} · Components {COMPONENT_STORIES.length}
+      </SidebarFooter>
+    </Sidebar>
   );
 }
