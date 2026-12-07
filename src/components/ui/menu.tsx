@@ -76,7 +76,7 @@ const menuVariants = cva(
 );
 
 const menuItemVariants = cva(
-  "relative flex w-full cursor-pointer select-none items-center rounded-radius-md text-left font-normal outline-none transition-colors duration-150 [&_svg]:size-md [&_svg]:shrink-0",
+  "relative flex w-full shrink-0 cursor-pointer select-none items-center rounded-radius-md text-left font-normal outline-none transition-colors duration-150 [&_svg]:size-md [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -1072,7 +1072,7 @@ const DropdownMenuContent = React.forwardRef<
           >
             <ScrollArea
               bordered={false}
-              scrollbarVisibility="hover"
+              scrollbarVisibility="auto"
               className="min-h-0 flex-auto"
               viewportProps={{ tabIndex: -1 }}
               contentClassName="flex flex-col"

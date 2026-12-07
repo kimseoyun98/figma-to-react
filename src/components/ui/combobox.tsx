@@ -451,7 +451,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
               <div className="relative">
                 <ScrollArea
                   bordered={false}
-                  scrollbarVisibility="hover"
+                  scrollbarVisibility="auto"
                   className="max-h-64"
                   viewportProps={{
                     role: "listbox",
@@ -496,7 +496,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                             disabled={opt.disabled}
                             tabIndex={-1}
                             className={cn(
-                              "flex min-h-2xl w-full items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
+                              "flex min-h-2xl w-full shrink-0 items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
                               "disabled:pointer-events-none disabled:opacity-50",
                               isHighlighted
                                 ? "bg-accent text-accent-foreground"
@@ -795,7 +795,7 @@ const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
             ) : (
               <ScrollArea
                 bordered={false}
-                scrollbarVisibility="hover"
+                scrollbarVisibility="auto"
                 className="max-h-64"
                 viewportProps={{
                   role: "listbox",
@@ -834,7 +834,7 @@ const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
                           disabled={opt.disabled}
                           tabIndex={-1}
                           className={cn(
-                            "flex min-h-2xl w-full items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
+                            "flex min-h-2xl w-full shrink-0 items-center gap-xs rounded-radius-sm px-xs py-1.5 text-left text-sm outline-none transition-colors duration-150",
                             "disabled:pointer-events-none disabled:opacity-50",
                             isHighlighted
                               ? "bg-accent text-accent-foreground"

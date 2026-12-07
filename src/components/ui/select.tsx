@@ -364,7 +364,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
 
             <ScrollArea
               bordered={false}
-              scrollbarVisibility="hover"
+              scrollbarVisibility="auto"
               className="min-h-0 max-h-56 flex-auto"
               viewportProps={{ tabIndex: -1 }}
               contentClassName="flex flex-col gap-3xs"
@@ -387,7 +387,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                       data-select-item=""
                       data-value={opt.value}
                       className={cn(
-                        "flex min-h-2xl w-full cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
+                        "flex min-h-2xl w-full shrink-0 cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
                         hasDescription ? "py-xs" : "py-1.5",
                         "hover:bg-muted focus-visible:bg-muted",
                         "disabled:pointer-events-none disabled:opacity-50",

@@ -154,6 +154,12 @@ Figma 컴포넌트의 variant 속성을 코드 prop 으로 옮길 때 반드시 
   Figma 에 `explicitVariableModes` 가 Dark 로 지정된 스와치 프레임 1개를 두고 `figma.manifest.json` 에
   등록하면 REST 로도 1:1 자동 추적이 가능하다.
 
+### 스크롤 컨테이너 & 리스트 아이템 압축 방지 — 재발 방지
+
+- 드롭다운/리스트/오버레이 본문(`Select`, `ComboBox`, `CommandList`, `DropdownMenu`, `DialogBody`, `SheetBody`, `DrawerBody`, `Table` 등)의 스크롤은 네이티브 `overflow-auto` 대신 **`ScrollArea`(`bordered={false}`)** 를 조합한다.
+- `max-h-*` 또는 가변 높이 flex 부모 안에 `ScrollArea` 를 넣을 때는 `flex-1`(`flex-basis: 0%`)이 아닌 **`min-h-0 flex-auto`** 를 써야 높이 0px 붕괴 없이 `height: auto` 와 `max-height` 스크롤을 동시에 만족한다.
+- 세로 `flex-col` 리스트의 항목 버튼(`role="option"`, `role="menuitem"` 등)에는 반드시 **`shrink-0`** 을 넣어 `flex-shrink: 1` 로 2줄 항목 패딩이 눌리는 현상을 원천 차단한다.
+
 ### CI 러너 고정 (Playwright)
 
 - GitHub Actions `ubuntu-latest` 가 Ubuntu 26.04 로 올라가면서 Playwright 1.60.0 이 브라우저 의존성을

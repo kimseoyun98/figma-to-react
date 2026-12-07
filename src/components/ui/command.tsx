@@ -261,7 +261,7 @@ export const CommandList = React.forwardRef<
   <ScrollArea
     ref={ref}
     bordered={false}
-    scrollbarVisibility="hover"
+    scrollbarVisibility="auto"
     className={cn("max-h-[340px]", className)}
     viewportProps={{ role: "listbox", tabIndex: -1 }}
     {...props}
@@ -434,7 +434,7 @@ export const CommandItem = React.forwardRef<HTMLButtonElement, CommandItemProps>
         data-state={state ?? (isSelected ? "hover" : "default")}
         data-node-id="1999:15083"
         className={cn(
-          "relative flex min-h-9 w-full cursor-pointer select-none items-start gap-xs rounded-radius-md p-xs text-left text-sm font-normal text-foreground outline-none transition-colors duration-150",
+          "relative flex min-h-9 w-full shrink-0 cursor-pointer select-none items-start gap-xs rounded-radius-md p-xs text-left text-sm font-normal text-foreground outline-none transition-colors duration-150",
           "hover:bg-muted focus-visible:bg-muted active:bg-foreground/[0.08] data-[selected=true]:bg-muted",
           state === "hover" && "bg-muted",
           state === "active" && "bg-foreground/[0.08]",
