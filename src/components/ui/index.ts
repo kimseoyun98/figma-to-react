@@ -291,9 +291,11 @@ export type {
   HorizontalBarChartProps,
   LineChartProps,
   PieChartSlice,
+  PieLabelType,
   PieChartProps,
   RadialChartItem,
   RadialChartProps,
+  RadarGridType,
   RadarChartProps,
 } from "./chart";
 export * from "./icons";
