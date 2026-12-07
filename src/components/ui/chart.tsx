@@ -1,5 +1,12 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./card";
 
 /**
  * Chart — P.V UI Kit Chart 컴포넌트 세트 (Page `1999:12481`).
@@ -329,43 +336,41 @@ export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerPro
     const isBordered = headerVariant === "bordered";
 
     return (
-      <div
+      <Card
         ref={ref}
         data-node-id="1999:12540"
-        className={cn(
-          "flex w-full flex-col overflow-hidden rounded-radius-xl border border-border bg-card text-card-foreground",
-          !isBordered && "gap-md p-lg",
-          className
-        )}
+        spacing="none"
+        className={cn("overflow-visible", !isBordered && "gap-md p-lg", className)}
         {...props}
       >
         {(title || description || headerAction) &&
           (isBordered ? (
-            <div className="flex items-center justify-between gap-sm border-b border-border px-md py-sm">
+            <CardHeader
+              divider
+              className="flex-row items-center justify-between gap-sm px-md py-sm"
+            >
               <div className="flex items-center gap-xs text-xs text-muted-foreground">
                 {icon && <span className="inline-flex size-sm shrink-0 items-center justify-center">{icon}</span>}
                 {title && <span className="font-normal">{title}</span>}
               </div>
               {headerAction}
-            </div>
+            </CardHeader>
           ) : (
-            <div className="flex items-start justify-between gap-sm">
+            <CardHeader className="flex-row items-start justify-between gap-sm p-0">
               <div className="flex flex-col gap-3xs">
                 {title && (
-                  <h3 className="flex items-center gap-xs text-base font-semibold text-card-foreground">
+                  <CardTitle className="flex items-center gap-xs">
                     {icon && <span className="inline-flex size-md shrink-0 items-center justify-center text-muted-foreground">{icon}</span>}
                     <span>{title}</span>
-                  </h3>
+                  </CardTitle>
                 )}
-                {description && (
-                  <p className="text-sm text-muted-foreground">{description}</p>
-                )}
+                {description && <CardDescription>{description}</CardDescription>}
               </div>
               {headerAction}
-            </div>
+            </CardHeader>
           ))}
 
-        <div className={cn("flex w-full flex-col", isBordered ? "gap-xl p-xl" : "gap-md")}>
+        <CardContent className={cn("w-full", isBordered ? "gap-xl p-xl" : "gap-md p-0")}>
           <div className="w-full">{children}</div>
 
           {series && series.length > 0 && <ChartLegend series={series} />}
@@ -382,8 +387,8 @@ export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerPro
               )}
             </div>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 );

@@ -15,7 +15,12 @@ import {
   type PieChartSlice,
   type RadialChartItem,
 } from "../components/ui/chart";
+import { Button } from "../components/ui/button";
+import { ButtonGroup, ButtonGroupItem } from "../components/ui/button-group";
 import { ActivityIcon, CreditCardIcon } from "../components/ui/icons";
+import { Select } from "../components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import {
   BarChart3,
   ChartArea,
@@ -176,22 +181,19 @@ function InteractiveAreaCard() {
       icon={<ChartArea className="size-sm" />}
       series={DUAL_SERIES}
       headerAction={
-        <div className="inline-flex rounded-radius-md border border-border bg-muted p-3xs">
-          {(["30d", "14d", "7d"] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRange(r)}
-              className={`rounded-radius-sm px-xs py-3xs text-xs font-medium transition-colors ${
-                range === r
-                  ? "bg-card text-foreground shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {r === "30d" ? "Last 30 days" : r === "14d" ? "Last 14 days" : "Last 7 days"}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={range}
+          onValueChange={(v) => {
+            if (v) setRange(v as "30d" | "14d" | "7d");
+          }}
+        >
+          <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
+          <ToggleGroupItem value="14d">Last 14 days</ToggleGroupItem>
+          <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
+        </ToggleGroup>
       }
     >
       <LineChart
@@ -231,23 +233,21 @@ function InteractiveMetricCard({ mode }: { mode: "bar" | "line" }) {
       description="헤더 지표를 클릭해 Desktop / Mobile 시계열을 전환합니다"
       icon={mode === "bar" ? <BarChart3 className="size-sm" /> : <ChartLine className="size-sm" />}
       headerAction={
-        <div className="flex overflow-hidden rounded-radius-md border border-border">
+        <ButtonGroup variant="outline" size="default" aria-label="지표 선택">
           {(["desktop", "mobile"] as const).map((k) => (
-            <button
+            <ButtonGroupItem
               key={k}
-              type="button"
+              active={activeKey === k}
               onClick={() => setActiveKey(k)}
-              className={`flex flex-col items-start border-l border-border px-md py-xs text-left transition-colors first:border-l-0 ${
-                activeKey === k ? "bg-muted" : "bg-card hover:bg-muted/50"
-              }`}
+              className="h-auto flex-col items-start gap-0 px-md py-xs text-left"
             >
-              <span className="text-[11px] capitalize text-muted-foreground">{k}</span>
+              <span className="text-[11px] font-normal capitalize text-muted-foreground">{k}</span>
               <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
                 {totals[k].toLocaleString("ko-KR")}
               </span>
-            </button>
+            </ButtonGroupItem>
           ))}
-        </div>
+        </ButtonGroup>
       }
     >
       {mode === "bar" ? (
@@ -284,18 +284,18 @@ function InteractiveDonutCard() {
       description="브라우저를 선택하면 해당 슬라이스가 돌출 강조됩니다"
       icon={<ChartPie className="size-sm" />}
       headerAction={
-        <select
-          aria-label="활성 브라우저 선택"
-          value={selectedIdx}
-          onChange={(e) => setSelectedIdx(Number(e.target.value))}
-          className="h-8 rounded-radius-md border border-input bg-card px-xs text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
-        >
-          {BROWSER_SLICES.map((s, idx) => (
-            <option key={s.name} value={idx}>
-              {s.name} ({s.value})
-            </option>
-          ))}
-        </select>
+        <div className="w-[164px] shrink-0">
+          <Select
+            aria-label="활성 브라우저 선택"
+            inputSize="small"
+            value={String(selectedIdx)}
+            onValueChange={(v) => setSelectedIdx(Number(v))}
+            options={BROWSER_SLICES.map((s, idx) => ({
+              value: String(idx),
+              label: `${s.name} (${s.value})`,
+            }))}
+          />
+        </div>
       }
       footerTitle={TREND_TITLE}
       footerDescription="Select a browser or hover over a slice to inspect"
@@ -334,52 +334,30 @@ function ChartGallery() {
   const [replayKey, setReplayKey] = React.useState(0);
 
   return (
-    <div className="flex flex-col gap-xl p-2xs">
-      {/* shadcn/ui 스타일 카테고리 탭 바 + 모션 다시 보기 */}
-      <div className="flex flex-wrap items-center justify-between gap-xs border-b border-border pb-sm">
-        <div
-          role="tablist"
-          aria-label="차트 카테고리"
-          className="flex flex-wrap items-center gap-xs"
-        >
-          {GALLERY_TABS.map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2xs rounded-radius-md px-sm py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.count !== undefined && (
-                  <span
-                    className={`font-mono text-[10px] ${
-                      active ? "text-primary-foreground/80" : "text-muted-foreground"
-                    }`}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+    <Tabs
+      value={tab}
+      onValueChange={(v) => setTab(v as GalleryTab)}
+      size="default"
+      className="gap-xl p-2xs"
+    >
+      {/* P.V UI Kit Tabs + Button 조합 카테고리 헤더 */}
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <TabsList aria-label="차트 카테고리" className="h-auto flex-wrap gap-3xs">
+          {GALLERY_TABS.map((item) => (
+            <TabsTrigger key={item.id} value={item.id} count={item.count}>
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
+          icon={<RotateCcw />}
           onClick={() => setReplayKey((k) => k + 1)}
-          className="inline-flex items-center gap-2xs rounded-radius-md border border-border bg-card px-sm py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <RotateCcw className="size-xs" />
-          <span>모션 다시 보기</span>
-        </button>
+          모션 다시 보기
+        </Button>
       </div>
 
       <div key={`${tab}-${replayKey}`} className="flex flex-col gap-xl">
@@ -714,7 +692,7 @@ function ChartGallery() {
         </div>
       )}
       </div>
-    </div>
+    </Tabs>
   );
 }
 
