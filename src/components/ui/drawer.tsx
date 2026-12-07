@@ -9,6 +9,7 @@ import {
 } from "./overlay";
 import { CloseIcon } from "./icons";
 import { IconButton } from "./button";
+import { ScrollArea } from "./scroll-area";
 
 export type DrawerSwipeDirection = "down" | "up" | "left" | "right";
 export type DrawerDirection = "bottom" | "top" | "left" | "right";
@@ -1050,15 +1051,20 @@ DrawerDescription.displayName = "DrawerDescription";
 const DrawerBody = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
+>(({ className, children, ...props }, ref) => (
+  <ScrollArea
     ref={ref}
+    bordered={false}
+    scrollbarVisibility="hover"
     data-slot="drawer-body"
-    data-drawer-scrollable=""
     data-node-id="1962:14342"
-    className={cn("flex flex-1 flex-col gap-xs overflow-y-auto px-md py-xs", className)}
+    className="min-h-0 flex-auto"
+    contentClassName={cn("flex flex-col gap-xs px-md py-xs", className)}
+    viewportProps={{ "data-drawer-scrollable": "", tabIndex: -1 }}
     {...props}
-  />
+  >
+    {children}
+  </ScrollArea>
 ));
 DrawerBody.displayName = "DrawerBody";
 

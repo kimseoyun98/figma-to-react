@@ -11,6 +11,7 @@ import {
 } from "./overlay";
 import { CloseIcon } from "./icons";
 import { IconButton } from "./button";
+import { ScrollArea } from "./scroll-area";
 
 /**
  * Dialog — P.V UI Kit Dialog 컴포넌트 (Page `1953:9013`, Node `1953:22846`)
@@ -251,15 +252,20 @@ const DialogHeader = ({
 /** 본문 영역 (scrollable variant 시 자동 스크롤) */
 const DialogBody = ({
   className,
+  children,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex-1 overflow-y-auto px-md pb-md text-sm text-foreground",
-      className
-    )}
+  <ScrollArea
+    bordered={false}
+    scrollbarVisibility="hover"
+    data-slot="dialog-body"
+    className="min-h-0 flex-auto text-sm text-foreground"
+    contentClassName={cn("px-md pb-md", className)}
+    viewportProps={{ tabIndex: -1 }}
     {...props}
-  />
+  >
+    {children}
+  </ScrollArea>
 );
 
 const DialogTitle = ({

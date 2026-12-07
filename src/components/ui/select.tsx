@@ -9,6 +9,7 @@ import {
   CloseIcon,
 } from "./icons";
 import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
 
 /**
  * Select & Combobox — P.V UI Kit Select & Combobox 컴포넌트 (Page `1953:9034`, Node `1953:13582`).
@@ -361,7 +362,13 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               </div>
             )}
 
-            <div className="flex max-h-56 flex-col gap-3xs overflow-y-auto">
+            <ScrollArea
+              bordered={false}
+              scrollbarVisibility="hover"
+              className="min-h-0 max-h-56 flex-auto"
+              viewportProps={{ tabIndex: -1 }}
+              contentClassName="flex flex-col gap-3xs"
+            >
               {filteredOptions.length === 0 ? (
                 <div className="px-sm py-md text-center text-xs text-muted-foreground">
                   검색 결과가 없습니다.
@@ -413,7 +420,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                   );
                 })
               )}
-            </div>
+            </ScrollArea>
           </div>
         )}
       </div>

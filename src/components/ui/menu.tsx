@@ -3,6 +3,7 @@ import * as ReactDOM from "react-dom";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { switchVariants } from "./switch";
+import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 import {
   CheckIcon,
@@ -1055,7 +1056,7 @@ const DropdownMenuContent = React.forwardRef<
               ...style,
             }}
             className={cn(
-              "min-w-9xl max-h-[min(420px,calc(100vh-16px))] overflow-x-hidden overflow-y-auto",
+              "min-w-9xl max-h-[min(420px,calc(100vh-16px))] overflow-hidden",
               "transition-[opacity,transform] duration-100 ease-out",
               pos ? "opacity-100" : "opacity-0",
               className
@@ -1069,7 +1070,15 @@ const DropdownMenuContent = React.forwardRef<
             }}
             {...props}
           >
-            {children}
+            <ScrollArea
+              bordered={false}
+              scrollbarVisibility="hover"
+              className="min-h-0 flex-auto"
+              viewportProps={{ tabIndex: -1 }}
+              contentClassName="flex flex-col"
+            >
+              {children}
+            </ScrollArea>
           </Menu>
         </MenuLevelProvider>
       </DropdownMenuPortal>

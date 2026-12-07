@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
+import { ScrollArea } from "./scroll-area";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "./icons";
 
 /**
@@ -61,14 +62,18 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 
 export const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, bordered = false, dir, ...props }, ref) => (
-    <div
+    <ScrollArea
+      bordered={false}
+      orientation="horizontal"
+      scrollbarVisibility="hover"
       dir={dir}
       data-slot="table-container"
       data-node-id="1953:12834"
       className={cn(
-        "relative w-full overflow-x-auto",
+        "relative w-full",
         bordered && "rounded-radius border border-border bg-card"
       )}
+      viewportProps={{ tabIndex: -1 }}
     >
       <table
         ref={ref}
@@ -80,7 +85,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
         )}
         {...props}
       />
-    </div>
+    </ScrollArea>
   )
 );
 Table.displayName = "Table";

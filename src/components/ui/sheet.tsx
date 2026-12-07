@@ -11,6 +11,7 @@ import {
 } from "./overlay";
 import { CloseIcon } from "./icons";
 import { IconButton } from "./button";
+import { ScrollArea } from "./scroll-area";
 
 /**
  * Sheet — P.V UI Kit Sheet (Node `1953:14738`, Page `1953:9029`).
@@ -206,14 +207,20 @@ const SheetHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
 SheetHeader.displayName = "SheetHeader";
 
 const SheetBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
+  ({ className, children, ...props }, ref) => (
+    <ScrollArea
       ref={ref}
+      bordered={false}
+      scrollbarVisibility="hover"
       data-slot="sheet-body"
       data-node-id="1953:14741"
-      className={cn("flex-1 overflow-y-auto px-md py-xs", className)}
+      className="min-h-0 flex-auto"
+      contentClassName={cn("px-md py-xs", className)}
+      viewportProps={{ tabIndex: -1 }}
       {...props}
-    />
+    >
+      {children}
+    </ScrollArea>
   )
 );
 SheetBody.displayName = "SheetBody";

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 import {
   CheckIcon,
@@ -448,11 +449,17 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
               </div>
             ) : (
               <div className="relative">
-                <div
-                  role="listbox"
-                  id={listboxId}
-                  aria-label={typeof placeholder === "string" ? placeholder : undefined}
-                  className="flex max-h-64 flex-col gap-3xs overflow-auto p-2xs"
+                <ScrollArea
+                  bordered={false}
+                  scrollbarVisibility="hover"
+                  className="max-h-64"
+                  viewportProps={{
+                    role: "listbox",
+                    id: listboxId,
+                    "aria-label": typeof placeholder === "string" ? placeholder : undefined,
+                    tabIndex: -1,
+                  }}
+                  contentClassName="flex flex-col gap-3xs p-2xs"
                 >
                   {filtered.map((group, gi) => (
                     <React.Fragment key={gi}>
@@ -512,7 +519,7 @@ const ComboBox = React.forwardRef<HTMLButtonElement, ComboBoxProps>(
                       })}
                     </React.Fragment>
                   ))}
-                </div>
+                </ScrollArea>
                 {fadeBottom && (
                   <div
                     aria-hidden
@@ -786,11 +793,17 @@ const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
                 <span>{emptyText}</span>
               </div>
             ) : (
-              <div
-                role="listbox"
-                id={listboxId}
-                aria-multiselectable="true"
-                className="flex max-h-64 flex-col gap-3xs overflow-auto p-2xs"
+              <ScrollArea
+                bordered={false}
+                scrollbarVisibility="hover"
+                className="max-h-64"
+                viewportProps={{
+                  role: "listbox",
+                  id: listboxId,
+                  "aria-multiselectable": true,
+                  tabIndex: -1,
+                }}
+                contentClassName="flex flex-col gap-3xs p-2xs"
               >
                 {filtered.map((group, gi) => (
                   <React.Fragment key={gi}>
@@ -842,7 +855,7 @@ const MultiComboBox = React.forwardRef<HTMLDivElement, MultiComboBoxProps>(
                     })}
                   </React.Fragment>
                 ))}
-              </div>
+              </ScrollArea>
             )}
           </div>
         )}

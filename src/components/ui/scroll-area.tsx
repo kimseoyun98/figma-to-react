@@ -51,6 +51,12 @@ export interface ScrollAreaProps extends React.HTMLAttributes<HTMLDivElement> {
   scrollbarVisibility?: ScrollAreaVisibility;
   /** 내부 스크롤 뷰포트 추가 클래스 */
   viewportClassName?: string;
+  /** 내부 콘텐츠 래퍼 추가 클래스 (`flex flex-col gap-*`, 패딩 등 자식 레이아웃용) */
+  contentClassName?: string;
+  /** 내부 스크롤 뷰포트 DOM 속성 (`role`, `id`, `tabIndex`, `data-*` 등) */
+  viewportProps?: React.HTMLAttributes<HTMLDivElement> & {
+    [key: `data-${string}`]: string | undefined;
+  };
 }
 
 export interface ScrollBarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -360,6 +366,8 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
       orientation = "vertical",
       scrollbarVisibility = "auto",
       viewportClassName,
+      contentClassName,
+      viewportProps,
       children,
       onPointerEnter,
       onPointerLeave,
@@ -372,6 +380,13 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
     const scrollTimerRef = React.useRef<number | null>(null);
     const [hovering, setHovering] = React.useState(false);
     const [scrolling, setScrolling] = React.useState(false);
+
+    const {
+      className: vpPropClassName,
+      onScroll: vpOnScroll,
+      tabIndex: vpTabIndex,
+      ...restViewportProps
+    } = viewportProps ?? {};
 
     // 자식으로 직접 전달된 `<ScrollBar />` 분리 (shadcn/ui composition 패턴 지원)
     const contentChildren: React.ReactNode[] = [];
@@ -437,7 +452,7 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
             onPointerLeave?.(e);
           }}
           className={cn(
-            "relative overflow-hidden select-text",
+            "relative flex flex-col overflow-hidden select-text",
             bordered && "rounded-radius border border-border bg-background",
             className
           )}
@@ -445,11 +460,14 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
         >
           <div
             ref={viewportRef}
-            tabIndex={0}
+            tabIndex={vpTabIndex ?? 0}
             data-slot="scroll-area-viewport"
-            onScroll={handleScroll}
+            onScroll={(e) => {
+              handleScroll();
+              vpOnScroll?.(e);
+            }}
             className={cn(
-              "size-full rounded-[inherit] outline-none",
+              "min-h-0 min-w-0 w-full flex-auto rounded-[inherit] outline-none",
               "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               // 네이티브 브라우저 스크롤바 완전 숨김 (Chrome/Edge/Safari/Firefox)
               "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
@@ -457,13 +475,18 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
               effectiveOrientation === "horizontal" && "overflow-x-auto overflow-y-hidden",
               effectiveOrientation === "both" && "overflow-auto",
               bordered && "px-md py-sm",
-              viewportClassName
+              viewportClassName,
+              vpPropClassName
             )}
+            {...restViewportProps}
           >
             <div
               ref={contentRef}
               data-slot="scroll-area-content"
-              className={effectiveOrientation === "vertical" ? "w-full" : "min-w-full w-fit"}
+              className={cn(
+                effectiveOrientation === "vertical" ? "w-full" : "min-w-full w-fit",
+                contentClassName
+              )}
             >
               {contentChildren}
             </div>

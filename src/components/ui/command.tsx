@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 import { SearchIcon } from "./icons";
 import { Dialog, DialogContent } from "./dialog";
 import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
 
 /**
@@ -256,13 +257,17 @@ CommandInput.displayName = "CommandInput";
 export const CommandList = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
+>(({ className, children, ...props }, ref) => (
+  <ScrollArea
     ref={ref}
-    role="listbox"
-    className={cn("max-h-[340px] overflow-y-auto overflow-x-hidden", className)}
+    bordered={false}
+    scrollbarVisibility="hover"
+    className={cn("max-h-[340px]", className)}
+    viewportProps={{ role: "listbox", tabIndex: -1 }}
     {...props}
-  />
+  >
+    {children}
+  </ScrollArea>
 ));
 CommandList.displayName = "CommandList";
 
