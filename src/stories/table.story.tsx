@@ -399,31 +399,35 @@ export const tableStory: Story = {
   TableRow,
 } from "pv-ui-kit";
 
-<Table${args.bordered ? " bordered" : ""}${args.dir === "rtl" ? ' dir="rtl"' : ""}>
-  <TableCaption>최근 정산 인보이스 내역</TableCaption>
-  <TableHeader>
-    <TableRow>
-      <TableHead className="w-[100px]">Invoice</TableHead>
-      <TableHead>Status</TableHead>
-      <TableHead>Method</TableHead>
-      <TableHead align="end">Amount</TableHead>
-    </TableRow>
-  </TableHeader>
-  <TableBody>
-    <TableRow>
-      <TableCell className="font-medium">INV-001</TableCell>
-      <TableCell>결제완료</TableCell>
-      <TableCell>신용카드</TableCell>
-      <TableCell align="end">₩250,000</TableCell>
-    </TableRow>
-  </TableBody>
-  <TableFooter>
-    <TableRow>
-      <TableCell colSpan={3}>합계</TableCell>
-      <TableCell align="end">₩1,200,000</TableCell>
-    </TableRow>
-  </TableFooter>
-</Table>`,
+export function TableDemo() {
+  return (
+    <Table${args.bordered ? " bordered" : ""}${args.dir === "rtl" ? ' dir="rtl"' : ""}>
+      <TableCaption>최근 정산 인보이스 내역</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-[100px]">Invoice</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead>Method</TableHead>
+          <TableHead align="end">Amount</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell className="font-medium">INV-001</TableCell>
+          <TableCell>결제완료</TableCell>
+          <TableCell>신용카드</TableCell>
+          <TableCell align="end">₩250,000</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={3}>합계</TableCell>
+          <TableCell align="end">₩1,200,000</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  );
+}`,
   render: (args) => (
     <InteractiveDataTableDemo
       selectable={Boolean(args.selectable)}

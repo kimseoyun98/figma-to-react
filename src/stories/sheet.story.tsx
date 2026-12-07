@@ -29,6 +29,62 @@ export const sheetStory: Story = {
     { type: "boolean", name: "scrollable", label: "scrollable", default: true },
     { type: "boolean", name: "inset", label: "inset (플로팅)", default: false },
   ],
+  code: (args) => {
+    const contentProps = [
+      args.side !== "right" ? `side="${String(args.side)}"` : "",
+      !args.scrollable ? "scrollable={false}" : "",
+      args.inset ? "inset" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const propStr = contentProps ? ` ${contentProps}` : "";
+
+    return `import * as React from "react";
+import {
+  Button,
+  Input,
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "pv-ui-kit";
+
+export function SheetDemo() {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        사이드 시트 열기
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent${propStr}>
+          <SheetHeader>
+            <SheetTitle>프로필 설정</SheetTitle>
+            <SheetDescription>
+              개인정보 및 환경설정을 관리할 수 있습니다.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetBody className="flex flex-col gap-md">
+            <Input defaultValue="홍길동" />
+          </SheetBody>
+          <SheetFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Save
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}`;
+  },
   render: (args, setArg) => (
     <>
       <Button variant="outline" onClick={() => setArg("open", true)}>

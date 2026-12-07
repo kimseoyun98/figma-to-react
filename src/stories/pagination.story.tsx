@@ -19,6 +19,26 @@ export const paginationStory: Story = {
     { type: "text", name: "pageCount", label: "pageCount", default: "10" },
     { type: "boolean", name: "showControls", label: "showControls", default: true },
   ],
+  code: (args) => {
+    const page = Number(args.page) || 1;
+    const pageCount = Math.max(1, Number(args.pageCount) || 10);
+    const controlsProp = !args.showControls ? "\n      showControls={false}" : "";
+
+    return `import * as React from "react";
+import { Pagination } from "pv-ui-kit";
+
+export function PaginationDemo() {
+  const [page, setPage] = React.useState(${page});
+
+  return (
+    <Pagination
+      page={page}
+      pageCount={${pageCount}}${controlsProp}
+      onPageChange={setPage}
+    />
+  );
+}`;
+  },
   render: (args, setArg) => (
     <Pagination
       page={Number(args.page) || 1}

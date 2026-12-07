@@ -16,6 +16,43 @@ export const tabsStory: Story = {
     { type: "select", name: "variant", label: "variant", options: ["default", "line"], default: "default" },
     { type: "select", name: "size", label: "size", options: ["sm", "default", "lg"], default: "default" },
   ],
+  code: (args) => {
+    const props = [
+      args.variant !== "default" ? `variant="${String(args.variant)}"` : "",
+      args.size !== "default" ? `size="${String(args.size)}"` : "",
+      `defaultValue="account"`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return `import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "pv-ui-kit";
+
+export function TabsDemo() {
+  return (
+    <Tabs ${props}>
+      <TabsList>
+        <TabsTrigger value="account" count={3}>Account</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+        <TabsTrigger value="notifications" count={12}>Notifications</TabsTrigger>
+      </TabsList>
+      <TabsContent value="account">
+        Account 설정 및 프로필 관리
+      </TabsContent>
+      <TabsContent value="password">
+        Password 변경 및 보안 설정
+      </TabsContent>
+      <TabsContent value="notifications">
+        Notifications 수신 설정
+      </TabsContent>
+    </Tabs>
+  );
+}`;
+  },
   render: (args, setArg) => (
     <div className="w-[420px]">
       <Tabs

@@ -58,6 +58,31 @@ export const radioGroupStory: Story = {
     { type: "boolean", name: "error", label: "error", default: false },
     { type: "boolean", name: "disabled", label: "disabled", default: false },
   ],
+  code: (args) => {
+    const itemProps = [
+      args.layout !== "block" ? `layout="${String(args.layout)}"` : "",
+      args.weight !== "medium" ? `weight="${String(args.weight)}"` : "",
+      args.cardStyle ? "cardStyle" : "",
+      args.flipped ? "flipped" : "",
+      args.error ? "error" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const extra = itemProps ? ` ${itemProps}` : "";
+    const disabledProp = args.disabled ? " disabled" : "";
+
+    return `import { RadioGroup, RadioGroupItem } from "pv-ui-kit";
+
+export function RadioGroupDemo() {
+  return (
+    <RadioGroup defaultValue="pro"${disabledProp}>
+      <RadioGroupItem value="starter" title="Starter"${extra} />
+      <RadioGroupItem value="pro" title="Pro"${extra} />
+      <RadioGroupItem value="enterprise" title="Enterprise"${extra} />
+    </RadioGroup>
+  );
+}`;
+  },
   render: (args, setArg) => (
     <div className="w-[340px]">
       <RadioGroup

@@ -22,6 +22,29 @@ export const skeletonStory: Story = {
     },
     { type: "boolean", name: "animate", label: "animate (pulse)", default: true },
   ],
+  code: (args) => {
+    const animateProp = args.animate ? "" : " animate={false}";
+    if (args.variant === "default") {
+      return `import { Skeleton } from "pv-ui-kit";
+
+export function SkeletonDemo() {
+  return (
+    <div className="flex w-[320px] items-start gap-sm">
+      <Skeleton variant="avatar"${animateProp} />
+      <div className="flex flex-1 flex-col gap-sm">
+        <Skeleton variant="line"${animateProp} />
+        <Skeleton variant="object"${animateProp} />
+      </div>
+    </div>
+  );
+}`;
+    }
+    return `import { Skeleton } from "pv-ui-kit";
+
+export function SkeletonDemo() {
+  return <Skeleton variant="${String(args.variant)}"${animateProp} />;
+}`;
+  },
   render: (args) => {
     const variant = args.variant as SkeletonProps["variant"];
     const animate = Boolean(args.animate);

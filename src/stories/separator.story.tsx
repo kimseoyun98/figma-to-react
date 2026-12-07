@@ -21,6 +21,41 @@ export const separatorStory: Story = {
       default: "regular",
     },
   ],
+  code: (args) => {
+    const spacingProp =
+      args.spacing !== "regular" ? ` spacing="${String(args.spacing)}"` : "";
+    if (args.orientation === "vertical") {
+      return `import { Separator } from "pv-ui-kit";
+
+export function SeparatorDemo() {
+  return (
+    <div className="flex h-lg items-center text-sm">
+      <span>Blog</span>
+      <Separator orientation="vertical"${spacingProp} />
+      <span>Docs</span>
+      <Separator orientation="vertical"${spacingProp} />
+      <span>Source</span>
+    </div>
+  );
+}`;
+    }
+    return `import { Separator } from "pv-ui-kit";
+
+export function SeparatorDemo() {
+  return (
+    <div className="w-[280px] text-sm">
+      <p className="font-medium">P.V UI Kit</p>
+      <p className="text-xs text-muted-foreground">Design system primitives.</p>
+      <Separator${spacingProp} />
+      <div className="flex h-lg items-center text-xs">
+        <span>Blog</span>
+        <Separator orientation="vertical" spacing="spacious" />
+        <span>Docs</span>
+      </div>
+    </div>
+  );
+}`;
+  },
   render: (args) =>
     args.orientation === "vertical" ? (
       <div className="flex h-lg items-center text-sm leading-5 text-foreground">

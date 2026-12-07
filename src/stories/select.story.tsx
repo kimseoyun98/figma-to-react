@@ -45,6 +45,37 @@ export const selectStory: Story = {
     { type: "boolean", name: "invalid", label: "invalid (error)", default: false },
     { type: "boolean", name: "disabled", label: "disabled", default: false },
   ],
+  code: (args) => {
+    const props = [
+      args.inputSize !== "medium" ? `inputSize="${String(args.inputSize)}"` : "",
+      args.lines !== "1" ? `lines="${String(args.lines)}"` : "",
+      `placeholder="${String(args.placeholder ?? "Select an item")}"`,
+      args.searchable ? "searchable" : "",
+      args.clearable ? "clearable" : "",
+      args.invalid ? "invalid" : "",
+      args.disabled ? "disabled" : "",
+      `defaultValue="banana"`,
+    ]
+      .filter(Boolean)
+      .join("\n      ");
+
+    return `import { Select, type SelectOption } from "pv-ui-kit";
+
+const OPTIONS: SelectOption[] = [
+  { value: "apple", label: "Apple", description: "신선한 청송 사과" },
+  { value: "banana", label: "Banana", description: "달콤한 유기농 바나나" },
+  { value: "cherry", label: "Cherry", description: "미국산 체리" },
+];
+
+export function SelectDemo() {
+  return (
+    <Select
+      options={OPTIONS}
+      ${props}
+    />
+  );
+}`;
+  },
   render: (args) => (
     <div className="w-[300px]">
       <Select

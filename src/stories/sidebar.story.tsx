@@ -649,28 +649,32 @@ export const sidebarStory: Story = {
   SidebarRail,
 } from "pv-ui-kit";
 
-<SidebarProvider${args.dir === "rtl" ? ' dir="rtl"' : ""}>
-  <Sidebar variant="${args.variant}" collapsible="${args.collapsible}" side="${args.dir === "rtl" ? "right" : args.side}"${args.dir === "rtl" ? ' dir="rtl"' : ""}>
-    <SidebarHeader />
-    <SidebarContent>
-      <SidebarGroup>
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton isActive tooltip="대시보드">
-              대시보드
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarGroup>
-    </SidebarContent>
-    <SidebarFooter />
-    <SidebarRail />
-  </Sidebar>
-  <SidebarInset>
-    <SidebarTrigger />
-  </SidebarInset>
-</SidebarProvider>`,
+export function SidebarDemo() {
+  return (
+    <SidebarProvider${args.dir === "rtl" ? ' dir="rtl"' : ""}>
+      <Sidebar variant="${args.variant}" collapsible="${args.collapsible}" side="${args.dir === "rtl" ? "right" : args.side}"${args.dir === "rtl" ? ' dir="rtl"' : ""}>
+        <SidebarHeader />
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive tooltip="대시보드">
+                  대시보드
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter />
+        <SidebarRail />
+      </Sidebar>
+      <SidebarInset>
+        <SidebarTrigger />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}`,
   render: (args) => (
     <InteractiveSidebarDemo
       variant={args.variant as SidebarProps["variant"]}

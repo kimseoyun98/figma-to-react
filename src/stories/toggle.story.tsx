@@ -19,6 +19,43 @@ export const toggleStory: Story = {
     { type: "boolean", name: "disabled", label: "disabled", default: false },
     { type: "text", name: "label", label: "label", default: "Bookmark" },
   ],
+  code: (args) => {
+    const props = [
+      args.variant !== "ghost" ? `variant="${String(args.variant)}"` : "",
+      args.size !== "default" ? `size="${String(args.size)}"` : "",
+      args.iconOnly ? `iconOnly aria-label="${String(args.label)}"` : "",
+      args.pressed ? "defaultPressed" : "",
+      args.disabled ? "disabled" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const propStr = props ? ` ${props}` : "";
+
+    return `import { Toggle, ToggleGroup, ToggleGroupItem } from "pv-ui-kit";
+import { Bookmark, Bold, Italic, Underline } from "lucide-react";
+
+export function ToggleDemo() {
+  return (
+    <div className="flex items-center gap-md">
+      <Toggle${propStr}>
+        <Bookmark />${args.iconOnly ? "" : `\n        ${String(args.label)}`}
+      </Toggle>
+
+      <ToggleGroup type="multiple" variant="outline" defaultValue={["bold"]}>
+        <ToggleGroupItem value="bold" aria-label="Bold">
+          <Bold />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="italic" aria-label="Italic">
+          <Italic />
+        </ToggleGroupItem>
+        <ToggleGroupItem value="underline" aria-label="Underline">
+          <Underline />
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  );
+}`;
+  },
   render: (args, setArg) => (
     <div className="p-md">
       <Toggle

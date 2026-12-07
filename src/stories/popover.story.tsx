@@ -54,6 +54,40 @@ export const popoverStory: Story = {
     },
     { type: "boolean", name: "open", label: "open", default: true },
   ],
+  code: (args) => {
+    const alignProp = args.align !== "start" ? ` align="${String(args.align)}"` : "";
+    return `import {
+  Button,
+  Input,
+  Label,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+} from "pv-ui-kit";
+
+export function PopoverDemo() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="secondary" size="sm">Open popover</Button>
+      </PopoverTrigger>
+      <PopoverContent${alignProp}>
+        <PopoverHeader>
+          <PopoverTitle>${String(args.title)}</PopoverTitle>
+          <PopoverDescription>${String(args.description)}</PopoverDescription>
+        </PopoverHeader>
+        <div className="grid grid-cols-[1fr_132px] items-center gap-2xs">
+          <Label htmlFor="width">Width</Label>
+          <Input id="width" defaultValue="100%" />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}`;
+  },
   render: (args, setArg) => (
     <div className="flex min-h-[340px] items-start justify-center pt-xs">
       <Popover open={Boolean(args.open)} onOpenChange={(o) => setArg("open", o)}>

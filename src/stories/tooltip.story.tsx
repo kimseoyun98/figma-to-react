@@ -17,6 +17,30 @@ export const tooltipStory: Story = {
     { type: "boolean", name: "arrow", label: "arrow", default: true },
     { type: "boolean", name: "open", label: "always open", default: false },
   ],
+  code: (args) => {
+    const props = [
+      `content="${String(args.content)}"`,
+      args.shortcut ? `shortcut="${String(args.shortcut)}"` : "",
+      args.description ? `description="${String(args.description)}"` : "",
+      args.side !== "top" ? `side="${String(args.side)}"` : "",
+      !args.arrow ? "arrow={false}" : "",
+      args.open ? "open" : "",
+    ]
+      .filter(Boolean)
+      .join("\n      ");
+
+    return `import { Button, Tooltip } from "pv-ui-kit";
+
+export function TooltipDemo() {
+  return (
+    <Tooltip
+      ${props}
+    >
+      <Button variant="outline">Hover me</Button>
+    </Tooltip>
+  );
+}`;
+  },
   render: (args) => (
     <div className="flex h-[120px] items-center justify-center">
       <Tooltip

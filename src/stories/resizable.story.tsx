@@ -71,6 +71,31 @@ export const resizableStory: Story = {
       default: true,
     },
   ],
+  code: (args) => {
+    const handleProp = args.withHandle ? " withHandle" : "";
+    return `import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "pv-ui-kit";
+
+export function ResizableDemo() {
+  return (
+    <ResizablePanelGroup
+      direction="${String(args.direction)}"
+      className="h-64 rounded-radius border border-border"
+    >
+      <ResizablePanel defaultSize={35} minSize={20}>
+        <div className="flex h-full items-center justify-center">Sidebar</div>
+      </ResizablePanel>
+      <ResizableHandle${handleProp} />
+      <ResizablePanel defaultSize={65} minSize={30}>
+        <div className="flex h-full items-center justify-center">Content</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}`;
+  },
   render: (args) => (
     <div className="flex w-full items-center justify-center p-md">
       <ResizableInteractiveDemo

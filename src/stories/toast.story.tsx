@@ -28,6 +28,33 @@ export const toastStory: Story = {
     { type: "boolean", name: "hasAction", label: "has action", default: true },
     { type: "boolean", name: "hasClose", label: "has close", default: false },
   ],
+  code: (args) => {
+    const stack = Number(args.stack) || 1;
+    const props = [
+      args.type !== "default" ? `type="${String(args.type)}"` : "",
+      stack !== 1 ? `stack={${stack}}` : "",
+      args.order !== "bottom-to-top" ? `order="${String(args.order)}"` : "",
+      `title="${String(args.title)}"`,
+      args.description ? `description="${String(args.description)}"` : "",
+      args.hasAction
+        ? `action={<Button size="xs" variant="primary">Undo</Button>}`
+        : "",
+      args.hasClose ? `onClose={() => {}}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n      ");
+    const imports = args.hasAction ? "Button, Toast" : "Toast";
+
+    return `import { ${imports} } from "pv-ui-kit";
+
+export function ToastDemo() {
+  return (
+    <Toast
+      ${props}
+    />
+  );
+}`;
+  },
   render: (args) => (
     <div className="w-[356px]">
       <Toast

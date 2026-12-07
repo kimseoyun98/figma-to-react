@@ -46,6 +46,34 @@ export const sliderStory: Story = {
     { type: "text", name: "label", label: "label", default: "Volume" },
     { type: "boolean", name: "disabled", label: "disabled", default: false },
   ],
+  code: (args) => {
+    const isRange = args.mode === "range";
+    const orientation = String(args.orientation);
+    const props = [
+      orientation !== "horizontal" ? `orientation="${orientation}"` : "",
+      isRange
+        ? `defaultRange={[40, 60]}`
+        : `defaultValue={${Number(args.value ?? "50")}}`,
+      !args.labelTop ? "labelTop={false}" : "",
+      orientation === "horizontal" && !args.showLabelRow
+        ? "showLabelRow={false}"
+        : "",
+      args.label ? `label="${String(args.label)}"` : "",
+      args.disabled ? "disabled" : "",
+    ]
+      .filter(Boolean)
+      .join("\n      ");
+
+    return `import { Slider } from "pv-ui-kit";
+
+export function SliderDemo() {
+  return (
+    <Slider
+      ${props}
+    />
+  );
+}`;
+  },
   render: (args, setArg) => {
     const orientation = args.orientation as "horizontal" | "vertical";
     const isRange = args.mode === "range";

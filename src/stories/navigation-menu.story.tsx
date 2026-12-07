@@ -139,6 +139,43 @@ export const navigationMenuStory: Story = {
   name: "Navigation Menu",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=2047-14828",
   controls: [],
+  code: `import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuContent,
+  NavigationMenuLink,
+} from "pv-ui-kit";
+
+export function NavigationMenuDemo() {
+  return (
+    <NavigationMenu defaultValue="getting-started">
+      <NavigationMenuList>
+        <NavigationMenuItem value="getting-started">
+          <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+          <NavigationMenuContent className="w-[460px]">
+            <div className="flex flex-col">
+              <NavigationMenuLink
+                href="#introduction"
+                title="Introduction"
+                description="Re-usable components built with Tailwind CSS."
+              />
+              <NavigationMenuLink
+                href="#installation"
+                title="Installation"
+                description="How to install dependencies and structure your app."
+              />
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem value="docs">
+          <NavigationMenuLink href="#docs">Docs</NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+}`,
   render: () => <InteractiveNavMenu />,
   gallery: (
     <div className="flex flex-col gap-2xl">

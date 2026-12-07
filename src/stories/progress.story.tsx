@@ -17,6 +17,23 @@ export const progressStory: Story = {
     { type: "boolean", name: "showPercentage", label: "showPercentage", default: true },
     { type: "text", name: "label", label: "label (선택)", default: "" },
   ],
+  code: (args) => {
+    const v = Number(args.value);
+    const labelText = String(args.label).trim();
+    const props = [
+      `value={${Number.isFinite(v) ? v : 0}}`,
+      args.showPercentage ? "showPercentage" : "",
+      labelText ? `label="${labelText}"` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return `import { Progress } from "pv-ui-kit";
+
+export function ProgressDemo() {
+  return <Progress ${props} />;
+}`;
+  },
   render: (args) => {
     const v = Number(args.value);
     const labelText = String(args.label).trim();
