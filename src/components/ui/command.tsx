@@ -354,7 +354,7 @@ export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
             {heading}
           </CommandGroupLabel>
         )}
-        <div className="flex flex-col">{children}</div>
+        <div className="flex flex-col gap-3xs">{children}</div>
       </div>
     );
   }
@@ -455,7 +455,7 @@ export const CommandItem = React.forwardRef<HTMLButtonElement, CommandItemProps>
         <span className="flex min-w-0 flex-1 items-start gap-xs">
           {description != null ? (
             <>
-              <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 flex-1 flex-col gap-3xs">
                 <span className="truncate text-sm font-normal text-foreground">
                   {children}
                 </span>

@@ -473,7 +473,7 @@ const MenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
         ) : null}
 
         {description != null ? (
-          <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex min-w-0 flex-1 flex-col gap-3xs">
             <span className="flex items-center gap-xs truncate">{children}</span>
             <span
               className={cn(

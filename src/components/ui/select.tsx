@@ -320,7 +320,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <input type="hidden" name={name} value={current ?? ""} />
         )}
 
-        {/* 드롭다운 패널 (P.V UI Kit Dropdown Menu 규격) */}
+        {/* 드롭다운 패널 (P.V UI Kit Dropdown Menu 규격 + ComboBox 2-Line 여백 통일) */}
         {open && (
           <div
             ref={listRef}
@@ -329,7 +329,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             tabIndex={-1}
             data-slot="select-content"
             className={cn(
-              "absolute left-0 top-full z-50 mt-2xs flex max-h-72 w-full flex-col overflow-hidden rounded-radius border border-border bg-popover p-3xs text-popover-foreground shadow-md",
+              "absolute left-0 top-full z-50 mt-2xs flex max-h-72 w-full flex-col overflow-hidden rounded-radius border border-border bg-popover p-2xs text-popover-foreground shadow-md",
               contentClassName
             )}
             onKeyDown={(e) => {
@@ -348,7 +348,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             }}
           >
             {searchable && (
-              <div className="mb-3xs border-b border-border px-xs py-1">
+              <div className="mb-2xs border-b border-border px-xs pb-2xs pt-3xs">
                 <Input
                   ref={searchInputRef}
                   inputSize="sm"
@@ -361,7 +361,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               </div>
             )}
 
-            <div className="flex max-h-56 flex-col overflow-y-auto">
+            <div className="flex max-h-56 flex-col gap-3xs overflow-y-auto">
               {filteredOptions.length === 0 ? (
                 <div className="px-sm py-md text-center text-xs text-muted-foreground">
                   검색 결과가 없습니다.
@@ -369,6 +369,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               ) : (
                 filteredOptions.map((opt) => {
                   const isSelected = opt.value === current;
+                  const hasDescription = Boolean(opt.description);
                   return (
                     <button
                       key={opt.value}
@@ -379,7 +380,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                       data-select-item=""
                       data-value={opt.value}
                       className={cn(
-                        "flex min-h-7 w-full cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs py-2xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
+                        "flex min-h-2xl w-full cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
+                        hasDescription ? "py-xs" : "py-1.5",
                         "hover:bg-muted focus-visible:bg-muted",
                         "disabled:pointer-events-none disabled:opacity-50",
                         isSelected && "bg-muted font-medium"
@@ -390,7 +392,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                         {opt.icon ? (
                           <span className="shrink-0 [&_svg]:size-md">{opt.icon}</span>
                         ) : null}
-                        <div className="flex min-w-0 flex-col truncate">
+                        <div className="flex min-w-0 flex-col gap-3xs truncate">
                           <span className="truncate">{opt.label}</span>
                           {opt.description && (
                             <span className="truncate text-xs font-normal leading-4 text-muted-foreground">
