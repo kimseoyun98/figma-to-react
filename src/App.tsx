@@ -354,44 +354,29 @@ export default function App() {
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
       {/* 글로벌 상단 헤더 (shadcn/ui 문서 헤더 구성 + P.V UI Kit 토큰/컴포넌트 조합) */}
       <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-md border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6">
-        {/* 좌측: 브랜드 + 주 네비게이션 (컴포넌트 · 파운데이션 · 차트) */}
-        <div className="flex min-w-0 items-center gap-md sm:gap-lg">
-          <button
-            type="button"
-            onClick={() => handleTopNav("components")}
-            className="flex shrink-0 items-center gap-xs rounded-radius-md px-1 py-1 text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="inline-flex size-6 items-center justify-center rounded-radius-sm bg-primary text-[11px] font-bold tracking-tight text-primary-foreground">
-              PV
-            </span>
-            <span className="hidden text-sm font-semibold tracking-tight text-foreground sm:inline">
-              P.V UI Kit
-            </span>
-          </button>
-
-          <nav aria-label="주 네비게이션" className="flex items-center gap-3xs sm:gap-2xs">
-            {TOP_NAV_ITEMS.map((item) => {
-              const isCurrent = activeSection === item.id;
-              return (
-                <Button
-                  key={item.id}
-                  variant="ghost"
-                  size="sm"
-                  aria-current={isCurrent ? "page" : undefined}
-                  onClick={() => handleTopNav(item.id)}
-                  className={cn(
-                    "h-8 px-2.5 text-sm transition-colors",
-                    isCurrent
-                      ? "font-semibold text-foreground"
-                      : "font-medium text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {item.label}
-                </Button>
-              );
-            })}
-          </nav>
-        </div>
+        {/* 좌측: 주 네비게이션 (컴포넌트 · 파운데이션 · 차트) */}
+        <nav aria-label="주 네비게이션" className="flex min-w-0 items-center gap-3xs sm:gap-2xs">
+          {TOP_NAV_ITEMS.map((item) => {
+            const isCurrent = activeSection === item.id;
+            return (
+              <Button
+                key={item.id}
+                variant="ghost"
+                size="sm"
+                aria-current={isCurrent ? "page" : undefined}
+                onClick={() => handleTopNav(item.id)}
+                className={cn(
+                  "h-8 px-2.5 text-sm transition-colors",
+                  isCurrent
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </Button>
+            );
+          })}
+        </nav>
 
         {/* 우측: 문서 검색 | GitHub | 다크·라이트 모드 전환 */}
         <div className="flex shrink-0 items-center gap-xs">
