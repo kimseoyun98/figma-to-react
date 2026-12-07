@@ -352,7 +352,10 @@ export const CommandGroup = React.forwardRef<HTMLDivElement, CommandGroupProps>(
         ref={ref}
         role="group"
         data-node-id="1999:15022"
-        className={cn("overflow-hidden p-2xs text-foreground", className)}
+        className={cn(
+          "overflow-hidden p-2xs text-foreground [&:not(:has([data-command-item]))]:hidden",
+          className
+        )}
         {...props}
       >
         {heading && (
