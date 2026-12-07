@@ -4,6 +4,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "./card";
@@ -43,7 +44,7 @@ function getSeriesColor(series: ChartSeriesConfig, index: number): string {
 }
 
 // ================= ChartTooltip (Figma Node 1999:12689) =================
-export type ChartTooltipIndicator = "dot" | "line" | "none";
+export type ChartTooltipIndicator = "dot" | "line" | "dashed" | "none";
 
 export interface ChartTooltipRow {
   label: string;
@@ -57,7 +58,7 @@ export interface ChartTooltipProps extends React.HTMLAttributes<HTMLDivElement> 
   /** 상단 라벨 (미지정 시 No Label 변형) */
   label?: React.ReactNode;
   rows: ChartTooltipRow[];
-  /** 인디케이터 형태: `dot`(10×10 r=2 사각 도트), `line`(2×12 세로 라인 바), `none` */
+  /** 인디케이터 형태: `dot`(10×10 r=2 사각 도트), `line`(2×12 세로 라인 바), `dashed`(점선 세로 바), `none` */
   indicator?: ChartTooltipIndicator;
   /** 행 라벨 색상 톤 (`default`: `text-foreground`, `muted`: `text-muted-foreground`) */
   labelTone?: "default" | "muted";
@@ -89,7 +90,7 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
         <div
           className={cn(
             "text-xs font-semibold text-foreground",
-            indicator === "line" ? "mb-2xs" : "mb-xs"
+            indicator === "line" || indicator === "dashed" ? "mb-2xs" : "mb-xs"
           )}
         >
           {label}
@@ -101,7 +102,7 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
             <span
               className={cn(
                 "flex items-center",
-                indicator === "line" ? "gap-2xs" : "gap-xs",
+                indicator === "line" || indicator === "dashed" ? "gap-2xs" : "gap-xs",
                 labelTone === "default" ? "text-foreground" : "text-muted-foreground"
               )}
             >
@@ -118,6 +119,11 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
                 <span
                   className="h-3 w-3xs shrink-0 rounded-radius-full"
                   style={{ backgroundColor: row.color }}
+                />
+              ) : indicator === "dashed" && row.color ? (
+                <span
+                  className="h-3 w-0 shrink-0 border-l-[1.5px] border-dashed"
+                  style={{ borderColor: row.color }}
                 />
               ) : null}
               <span>{row.label}</span>
@@ -307,13 +313,23 @@ export interface ChartContainerProps
   title?: React.ReactNode;
   description?: React.ReactNode;
   icon?: React.ReactNode;
-  /** `default`: 일반 카드 패딩 / `bordered`: Figma Examples 상단 구분선 헤더 바 */
+  /** `default`: shadcn/ui 표준 카드 헤더 / `bordered`: Figma Examples 상단 구분선 바 */
   headerVariant?: "default" | "bordered";
+  /** 기본 헤더 하단에 구분선 표시 (`Area Chart - Interactive` 등) */
+  headerBorder?: boolean;
+  /** 헤더 전체를 패딩 없이 좌(타이틀)·우(플러시 액션)로 분할 (`Bar/Line Chart - Interactive`) */
+  flushHeader?: boolean;
+  /** 헤더 정렬 (`left`: Area/Bar/Line 기본, `center`: Pie/Radar/Radial) */
+  headerAlign?: "left" | "center";
+  /** 푸터 정렬 (`left`: Area/Bar/Line 기본, `center`: Pie/Radar/Radial) */
+  footerAlign?: "left" | "center";
   series?: ChartSeriesConfig[];
   headerAction?: React.ReactNode;
-  /** Figma Examples 스타일의 하단 요약/트렌드 푸터 */
+  /** 하단 요약/트렌드 푸터 제목 */
   footerTitle?: React.ReactNode;
+  /** 하단 요약/트렌드 푸터 보조 설명 */
   footerDescription?: React.ReactNode;
+  contentClassName?: string;
 }
 
 export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerProps>(
@@ -323,10 +339,15 @@ export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerPro
       description,
       icon,
       headerVariant = "default",
+      headerBorder = false,
+      flushHeader = false,
+      headerAlign = "left",
+      footerAlign,
       series,
       headerAction,
       footerTitle,
       footerDescription,
+      contentClassName,
       className,
       children,
       ...props
@@ -334,33 +355,73 @@ export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerPro
     ref
   ) => {
     const isBordered = headerVariant === "bordered";
+    const resolvedFooterAlign = footerAlign ?? (isBordered ? "center" : headerAlign);
+    const hasHeader = Boolean(title || description || headerAction);
+    const hasFooter = Boolean(footerTitle || footerDescription);
 
     return (
       <Card
         ref={ref}
         data-node-id="1999:12540"
         spacing="none"
-        className={cn("overflow-visible", !isBordered && "gap-md p-lg", className)}
+        className={cn("overflow-visible", className)}
         {...props}
       >
-        {(title || description || headerAction) &&
+        {hasHeader &&
           (isBordered ? (
             <CardHeader
               divider
               className="flex-row items-center justify-between gap-sm px-md py-sm"
             >
               <div className="flex items-center gap-xs text-xs text-muted-foreground">
-                {icon && <span className="inline-flex size-sm shrink-0 items-center justify-center">{icon}</span>}
+                {icon && (
+                  <span className="inline-flex size-sm shrink-0 items-center justify-center">
+                    {icon}
+                  </span>
+                )}
                 {title && <span className="font-normal">{title}</span>}
               </div>
               {headerAction}
             </CardHeader>
+          ) : flushHeader ? (
+            <CardHeader
+              divider
+              className="flex-col items-stretch gap-0 overflow-hidden rounded-t-radius-xl p-0 sm:flex-row"
+            >
+              <div className="flex flex-1 flex-col justify-center gap-3xs px-xl py-md sm:py-lg">
+                {title && <CardTitle>{title}</CardTitle>}
+                {description && <CardDescription>{description}</CardDescription>}
+              </div>
+              {headerAction && (
+                <div className="flex shrink-0 items-stretch border-t border-border sm:border-l sm:border-t-0">
+                  {headerAction}
+                </div>
+              )}
+            </CardHeader>
           ) : (
-            <CardHeader className="flex-row items-start justify-between gap-sm p-0">
-              <div className="flex flex-col gap-3xs">
+            <CardHeader
+              divider={headerBorder}
+              className={cn(
+                headerBorder
+                  ? "flex-col gap-sm px-xl py-lg sm:flex-row sm:items-center sm:justify-between"
+                  : headerAlign === "center"
+                    ? "items-center gap-3xs px-xl pb-0 pt-xl text-center"
+                    : "flex-row items-start justify-between gap-sm px-xl pb-0 pt-xl"
+              )}
+            >
+              <div
+                className={cn(
+                  "flex flex-col gap-3xs",
+                  headerAlign === "center" && !headerAction && "items-center text-center"
+                )}
+              >
                 {title && (
                   <CardTitle className="flex items-center gap-xs">
-                    {icon && <span className="inline-flex size-md shrink-0 items-center justify-center text-muted-foreground">{icon}</span>}
+                    {icon && (
+                      <span className="inline-flex size-md shrink-0 items-center justify-center text-muted-foreground">
+                        {icon}
+                      </span>
+                    )}
                     <span>{title}</span>
                   </CardTitle>
                 )}
@@ -370,24 +431,46 @@ export const ChartContainer = React.forwardRef<HTMLDivElement, ChartContainerPro
             </CardHeader>
           ))}
 
-        <CardContent className={cn("w-full", isBordered ? "gap-xl p-xl" : "gap-md p-0")}>
+        <CardContent
+          className={cn(
+            "w-full flex-1",
+            isBordered
+              ? "gap-xl p-xl"
+              : headerBorder || flushHeader
+                ? "gap-md px-md py-lg sm:px-xl sm:py-xl"
+                : hasFooter
+                  ? "gap-md px-xl py-lg"
+                  : "gap-md p-xl",
+            contentClassName
+          )}
+        >
           <div className="w-full">{children}</div>
 
           {series && series.length > 0 && <ChartLegend series={series} />}
-
-          {(footerTitle || footerDescription) && (
-            <div className="flex flex-col items-center gap-xs text-center">
-              {footerTitle && (
-                <div className="flex items-center gap-xs text-sm font-medium text-foreground">
-                  {footerTitle}
-                </div>
-              )}
-              {footerDescription && (
-                <div className="text-sm text-muted-foreground">{footerDescription}</div>
-              )}
-            </div>
-          )}
         </CardContent>
+
+        {hasFooter && (
+          <CardFooter
+            className={cn(
+              "flex-col gap-2xs text-sm",
+              isBordered ? "px-xl pb-xl pt-0" : "px-xl pb-xl pt-0",
+              resolvedFooterAlign === "center"
+                ? "items-center text-center"
+                : "items-start text-left"
+            )}
+          >
+            {footerTitle && (
+              <div className="flex items-center gap-xs font-medium leading-none text-foreground">
+                {footerTitle}
+              </div>
+            )}
+            {footerDescription && (
+              <div className="leading-none text-muted-foreground">
+                {footerDescription}
+              </div>
+            )}
+          </CardFooter>
+        )}
       </Card>
     );
   }
@@ -406,19 +489,25 @@ export function ChartLegend({
     <div
       data-node-id="1999:13022"
       className={cn(
-        "flex flex-wrap items-center justify-center gap-md",
+        "flex flex-wrap items-center justify-center gap-md pt-2xs",
         className
       )}
     >
       {series.map((s, idx) => (
         <div
           key={s.key}
-          className="flex items-center gap-2xs text-xs text-foreground"
+          className="flex items-center gap-1.5 text-xs text-foreground"
         >
-          <span
-            className="size-xs shrink-0 rounded-radius-full"
-            style={{ backgroundColor: getSeriesColor(s, idx) }}
-          />
+          {s.icon ? (
+            <span className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
+              {s.icon}
+            </span>
+          ) : (
+            <span
+              className="size-xs shrink-0 rounded-sm"
+              style={{ backgroundColor: getSeriesColor(s, idx) }}
+            />
+          )}
           <span>{s.label}</span>
         </div>
       ))}
@@ -501,7 +590,7 @@ export interface LineChartProps {
   stacked?: boolean;
   /** 100% 비율 누적 영역(Area Chart - Stacked Expanded) 여부 */
   expanded?: boolean;
-  /** 면적 채우기에 세로 그라데이션 적용 여부 (기본: `true`, `false`면 단색 반투명) */
+  /** 면적 채우기에 세로 그라데이션 적용 여부 (기본: `true`, `false`면 단색 반투명 0.4) */
   gradient?: boolean;
   /** 선형 보간 방식: `smooth`(곡선) · `linear`(직선) · `step`(계단형) */
   curve?: ChartCurveType;
@@ -511,12 +600,25 @@ export interface LineChartProps {
   showXAxis?: boolean;
   /** Y축 눈금 표시 여부 (기본: `false`) */
   showYAxis?: boolean;
-  /** 데이터 포인트 원형 마커 상시 표시 여부 (Figma 기본: `false`, 호버 시 노출) */
+  /** 데이터 포인트 원형 마커 상시 표시 여부 (기본: `false`, 호버 시 노출) */
   showDots?: boolean;
   /** 데이터 포인트별 개별 색상 배열 (`Line Chart - Dots Colors`) */
   dotColors?: string[];
-  /** 포인트 상단 수치 라벨 표시 여부 (`Line Chart - Label`) */
+  /** 커스텀 도트 SVG 렌더러 (`Line Chart - Custom Dots`) */
+  customDot?: (pt: {
+    x: number;
+    y: number;
+    idx: number;
+    value: number;
+    color: string;
+    row: Record<string, string | number>;
+  }) => React.ReactNode;
+  /** 포인트 상단 수치/텍스트 라벨 표시 여부 (`Line Chart - Label`) */
   showLabels?: boolean;
+  /** 포인트 상단 라벨에 사용할 데이터 키 (미지정 시 수치 표시) */
+  labelKey?: string;
+  /** 호버 수직 가이드선 표시 여부 (기본: `true`) */
+  showCursor?: boolean;
   /** X축 라벨 표시 간격 (데이터가 많을 때 자동 간격 계산) */
   xTickInterval?: number;
   /** SVG 내부 좌표계 너비 (기본: `520`, 풀폭 대시보드 카드는 `960` 권장) */
@@ -525,6 +627,10 @@ export interface LineChartProps {
   animated?: boolean;
   /** 툴팁 인디케이터 형태 */
   tooltipIndicator?: ChartTooltipIndicator;
+  /** 툴팁 상단 라벨 숨김 여부 */
+  tooltipHideLabel?: boolean;
+  /** 툴팁 상단 라벨 포매터 */
+  tooltipLabelFormatter?: (row: Record<string, string | number>) => React.ReactNode;
   valueFormatter?: (value: number) => string;
   className?: string;
 }
@@ -544,11 +650,16 @@ export function LineChart({
   showYAxis = false,
   showDots = false,
   dotColors,
+  customDot,
   showLabels = false,
+  labelKey,
+  showCursor = true,
   xTickInterval,
   viewBoxWidth = 520,
   animated = true,
   tooltipIndicator = "dot",
+  tooltipHideLabel = false,
+  tooltipLabelFormatter,
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: LineChartProps) {
@@ -646,8 +757,8 @@ export function LineChart({
                 x2="0"
                 y2="1"
               >
-                <stop offset="0%" stopColor={color} stopOpacity={isStacked ? 0.52 : 0.32} />
-                <stop offset="100%" stopColor={color} stopOpacity={0.04} />
+                <stop offset="5%" stopColor={color} stopOpacity={0.8} />
+                <stop offset="95%" stopColor={color} stopOpacity={0.1} />
               </linearGradient>
             );
           })}
@@ -728,7 +839,7 @@ export function LineChart({
                 <path
                   d={areaPath}
                   fill={gradient ? `url(#pv-area-${uid}-${s.key})` : color}
-                  fillOpacity={gradient ? 1 : 0.38}
+                  fillOpacity={gradient ? 1 : 0.4}
                   mask={animated ? `url(#pv-area-mask-${uid})` : undefined}
                 />
               )}
@@ -751,44 +862,74 @@ export function LineChart({
                 }
               />
               {pts.map((p, i) => {
-                const visible = showDots || hoveredIdx === i;
+                const visible = showDots || Boolean(customDot) || hoveredIdx === i;
                 const dotFill = dotColors ? dotColors[i % dotColors.length] : color;
                 const rawVal = Number(data[i]?.[s.key] ?? 0);
                 const pointDelay = Math.min(280 + i * 45, 760);
+                const labelText =
+                  labelKey && data[i]?.[labelKey] !== undefined
+                    ? String(data[i][labelKey])
+                    : valueFormatter(rawVal);
+
                 return (
                   <g key={i}>
-                    {visible && (
-                      <circle
-                        key={`dot-${animKey}-${i}`}
-                        cx={p.x}
-                        cy={p.y}
-                        r={hoveredIdx === i ? 4.5 : dotColors ? 4 : 3}
-                        fill={dotFill}
-                        stroke="rgb(var(--card))"
-                        strokeWidth={2}
-                        className={cn(
-                          "transition-all duration-150",
-                          animated && revealed && hoveredIdx !== i && "animate-chart-fade"
-                        )}
-                        style={
-                          hoveredIdx === i
-                            ? undefined
-                            : !revealed
+                    {visible &&
+                      (customDot ? (
+                        <g
+                          key={`cdot-${animKey}-${i}`}
+                          className={cn(
+                            animated && revealed && "animate-chart-fade"
+                          )}
+                          style={
+                            !revealed
                               ? { opacity: 0 }
                               : animated
                                 ? { animationDelay: `${pointDelay}ms` }
                                 : undefined
-                        }
-                      />
-                    )}
+                          }
+                        >
+                          {customDot({
+                            x: p.x,
+                            y: p.y,
+                            idx: i,
+                            value: rawVal,
+                            color: dotFill,
+                            row: data[i],
+                          })}
+                        </g>
+                      ) : (
+                        <circle
+                          key={`dot-${animKey}-${i}`}
+                          cx={p.x}
+                          cy={p.y}
+                          r={hoveredIdx === i ? 5 : dotColors ? 4 : 3.5}
+                          fill={dotFill}
+                          stroke="rgb(var(--card))"
+                          strokeWidth={dotColors ? 1.5 : 2}
+                          className={cn(
+                            "transition-all duration-150",
+                            animated && revealed && hoveredIdx !== i && "animate-chart-fade"
+                          )}
+                          style={
+                            hoveredIdx === i
+                              ? undefined
+                              : !revealed
+                                ? { opacity: 0 }
+                                : animated
+                                  ? { animationDelay: `${pointDelay}ms` }
+                                  : undefined
+                          }
+                        />
+                      ))}
                     {showLabels && (
                       <text
                         key={`lbl-${animKey}-${i}`}
                         x={p.x}
-                        y={p.y - 8}
+                        y={p.y - 10}
                         textAnchor="middle"
                         className={cn(
-                          "fill-foreground font-mono text-[10px] font-medium tabular-nums",
+                          "fill-foreground text-[11px] font-medium",
+                          !labelKey && "font-mono tabular-nums",
                           animated && revealed && "animate-chart-fade"
                         )}
                         style={
@@ -799,7 +940,7 @@ export function LineChart({
                               : undefined
                         }
                       >
-                        {valueFormatter(rawVal)}
+                        {labelText}
                       </text>
                     )}
                   </g>
@@ -810,7 +951,7 @@ export function LineChart({
         })}
 
         {/* 부드럽게 이동하는 호버 크로스헤어 */}
-        {hoveredIdx !== null && data[hoveredIdx] && (
+        {showCursor && hoveredIdx !== null && data[hoveredIdx] && (
           <line
             x1={0}
             y1={padT}
@@ -862,10 +1003,20 @@ export function LineChart({
           pointer={pointer}
           anchorXPct={((padL + hoveredIdx * stepX) / chartW) * 100}
           anchorYPct={20}
-          label={String(data[hoveredIdx][xKey])}
+          label={
+            tooltipHideLabel
+              ? undefined
+              : tooltipLabelFormatter
+                ? tooltipLabelFormatter(data[hoveredIdx])
+                : String(data[hoveredIdx][xKey])
+          }
           indicator={tooltipIndicator}
           rows={series.map((s, sIdx) => {
             const rawVal = Number(data[hoveredIdx][s.key] ?? 0);
+            const rowColor =
+              dotColors && series.length === 1
+                ? dotColors[hoveredIdx % dotColors.length]
+                : getSeriesColor(s, sIdx);
             if (expanded) {
               const total =
                 series.reduce(
@@ -877,7 +1028,7 @@ export function LineChart({
                 label: s.label,
                 value: `${pct}%`,
                 unit: `(${valueFormatter(rawVal)})`,
-                color: getSeriesColor(s, sIdx),
+                color: rowColor,
                 icon: s.icon,
               };
             }
@@ -885,7 +1036,7 @@ export function LineChart({
               label: s.label,
               value: valueFormatter(rawVal),
               unit: s.unit,
-              color: getSeriesColor(s, sIdx),
+              color: rowColor,
               icon: s.icon,
             };
           })}
@@ -896,6 +1047,31 @@ export function LineChart({
 }
 
 // ================= BarChart (Figma .Vertical Bar Chart 1 & 2 / Stacked) =================
+function buildRoundedRectPath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radii: [number, number, number, number]
+): string {
+  const maxR = Math.min(w / 2, h / 2);
+  const [tl, tr, br, bl] = radii.map((r) => Math.max(0, Math.min(r, maxR)));
+  return [
+    `M ${(x + tl).toFixed(2)} ${y.toFixed(2)}`,
+    `H ${(x + w - tr).toFixed(2)}`,
+    tr > 0 ? `Q ${(x + w).toFixed(2)} ${y.toFixed(2)} ${(x + w).toFixed(2)} ${(y + tr).toFixed(2)}` : "",
+    `V ${(y + h - br).toFixed(2)}`,
+    br > 0 ? `Q ${(x + w).toFixed(2)} ${(y + h).toFixed(2)} ${(x + w - br).toFixed(2)} ${(y + h).toFixed(2)}` : "",
+    `H ${(x + bl).toFixed(2)}`,
+    bl > 0 ? `Q ${x.toFixed(2)} ${(y + h).toFixed(2)} ${x.toFixed(2)} ${(y + h - bl).toFixed(2)}` : "",
+    `V ${(y + tl).toFixed(2)}`,
+    tl > 0 ? `Q ${x.toFixed(2)} ${y.toFixed(2)} ${(x + tl).toFixed(2)} ${y.toFixed(2)}` : "",
+    "Z",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export interface BarChartProps {
   data: Record<string, string | number>[];
   xKey: string;
@@ -903,17 +1079,23 @@ export interface BarChartProps {
   height?: number;
   /** 누적 막대(Bar Chart - Stacked) 여부 (기본: `false`) */
   stacked?: boolean;
+  /** 가로 그리드선 표시 여부 (기본: `true`) */
+  showGrid?: boolean;
+  /** X축 라벨 표시 여부 (기본: `true`) */
+  showXAxis?: boolean;
   /** Y축 눈금 표시 여부 (기본: `false`) */
   showYAxis?: boolean;
-  /** 막대 상단(또는 음수 하단) 수치 라벨 표시 여부 (`Bar Chart - Label`) */
+  /** 막대 상단(또는 음수 하단) 수치/텍스트 라벨 표시 여부 (`Bar Chart - Label`) */
   showLabels?: boolean;
+  /** 막대 라벨에 사용할 데이터 키 (예: `Bar Chart - Negative`의 `"month"`) */
+  labelKey?: string;
   /** 강조할 막대 인덱스 (`Bar Chart - Active`) */
   activeIndex?: number;
   /** 음수 막대(0 기준선 양방향) 지원 여부 (`Bar Chart - Negative`, 음수 데이터 감지 시 자동 활성) */
   allowNegative?: boolean;
   /** 음수 막대 색상 (기본: `rgb(var(--destructive))`) */
   negativeColor?: string;
-  /** 단일 시리즈일 때 막대별 개별 색상 배열 (`Bar Chart - Mixed`) */
+  /** 단일 시리즈일 때 막대별 개별 색상 배열 (`Bar Chart - Mixed / Active`) */
   barColors?: string[];
   /** 막대 모서리 반경 (기본: `6`) */
   barRadius?: number;
@@ -924,6 +1106,18 @@ export interface BarChartProps {
   /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
   animated?: boolean;
   tooltipIndicator?: ChartTooltipIndicator;
+  /** 툴팁 상단 라벨 숨김 여부 */
+  tooltipHideLabel?: boolean;
+  /** 고정 커스텀 툴팁 헤더 라벨 (`Tooltip - Custom Label`) */
+  tooltipLabel?: React.ReactNode;
+  /** 툴팁 헤더 라벨 포매터 (`Tooltip - Label Formatter`) */
+  tooltipLabelFormatter?: (row: Record<string, string | number>) => React.ReactNode;
+  /** 툴팁 행 라벨 색상 톤 */
+  tooltipLabelTone?: "default" | "muted";
+  /** 툴팁 하단 합계 푸터 (`Tooltip - Advanced`) */
+  tooltipFooterTotal?: { label: React.ReactNode; unit?: string };
+  /** 호버 전 기본으로 표시해 둘 툴팁 막대 인덱스 (Tooltip 쇼케이스 카드용) */
+  defaultActiveIdx?: number;
   valueFormatter?: (value: number) => string;
   className?: string;
 }
@@ -934,8 +1128,11 @@ export function BarChart({
   series,
   height = 200,
   stacked = false,
+  showGrid = true,
+  showXAxis = true,
   showYAxis = false,
   showLabels = false,
+  labelKey,
   activeIndex,
   allowNegative = false,
   negativeColor = "rgb(var(--destructive))",
@@ -945,6 +1142,12 @@ export function BarChart({
   viewBoxWidth = 520,
   animated = true,
   tooltipIndicator = "dot",
+  tooltipHideLabel = false,
+  tooltipLabel,
+  tooltipLabelFormatter,
+  tooltipLabelTone = "muted",
+  tooltipFooterTotal,
+  defaultActiveIdx,
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: BarChartProps) {
@@ -984,22 +1187,28 @@ export function BarChart({
   const padL = showYAxis ? 44 : 12;
   const padR = 12;
   const padT = showLabels ? 22 : 12;
-  const padB = showLabels && hasNegative ? 36 : 28;
+  const padB = showXAxis ? (showLabels && hasNegative ? 36 : 28) : showLabels && hasNegative ? 20 : 12;
   const innerW = chartW - padL - padR;
   const innerH = chartH - padT - padB;
   const zeroY = padT + (maxVal / range) * innerH;
   const groupW = innerW / Math.max(1, data.length);
   const barGap = 5;
-  const maxBarW = stacked || series.length === 1 ? 48 : 22;
+  const maxBarW = stacked || series.length === 1 ? 52 : 24;
   const barW = stacked
-    ? Math.min(maxBarW, Math.max(4, groupW - (data.length > 14 ? 4 : 18)))
+    ? Math.min(maxBarW, Math.max(3, groupW - (data.length > 20 ? 3 : data.length > 12 ? 4 : 16)))
     : Math.min(
         maxBarW,
-        Math.max(4, (groupW - (data.length > 14 ? 4 : 18) - barGap * (series.length - 1)) / Math.max(1, series.length))
+        Math.max(
+          3,
+          (groupW - (data.length > 20 ? 3 : data.length > 12 ? 4 : 16) - barGap * (series.length - 1)) /
+            Math.max(1, series.length)
+        )
       );
   const gridLines = [0, 0.25, 0.5, 0.75, 1];
   const tickStep =
     xTickInterval ?? (data.length > 12 ? Math.max(1, Math.ceil(data.length / 7)) : 1);
+
+  const tooltipIdx = hoveredIdx ?? (defaultActiveIdx !== undefined ? defaultActiveIdx : null);
 
   return (
     <div
@@ -1019,34 +1228,37 @@ export function BarChart({
         aria-label="수직 막대 차트"
       >
         {/* 가로 실선 그리드 (+ 옵션 Y축 눈금) */}
-        {gridLines.map((ratio) => {
-          const y = padT + innerH * (1 - ratio);
-          const tickVal = Math.round(minVal + range * ratio);
-          return (
-            <g key={ratio}>
-              <line
-                x1={padL}
-                y1={y}
-                x2={chartW - padR}
-                y2={y}
-                stroke="currentColor"
-                className="text-border"
-                strokeWidth={1}
-                opacity={0.7}
-              />
-              {showYAxis && (
-                <text
-                  x={padL - 8}
-                  y={y + 4}
-                  textAnchor="end"
-                  className="fill-muted-foreground text-xs"
-                >
-                  {tickVal}
-                </text>
-              )}
-            </g>
-          );
-        })}
+        {(showGrid || showYAxis) &&
+          gridLines.map((ratio) => {
+            const y = padT + innerH * (1 - ratio);
+            const tickVal = Math.round(minVal + range * ratio);
+            return (
+              <g key={ratio}>
+                {showGrid && (
+                  <line
+                    x1={padL}
+                    y1={y}
+                    x2={chartW - padR}
+                    y2={y}
+                    stroke="currentColor"
+                    className="text-border"
+                    strokeWidth={1}
+                    opacity={0.7}
+                  />
+                )}
+                {showYAxis && (
+                  <text
+                    x={padL - 8}
+                    y={y + 4}
+                    textAnchor="end"
+                    className="fill-muted-foreground text-xs"
+                  >
+                    {tickVal}
+                  </text>
+                )}
+              </g>
+            );
+          })}
 
         {/* 음수 차트 0 기준선 */}
         {hasNegative && (
@@ -1056,10 +1268,8 @@ export function BarChart({
             x2={chartW - padR}
             y2={zeroY}
             stroke="currentColor"
-            className="text-muted-foreground"
+            className="text-border"
             strokeWidth={1}
-            strokeDasharray="3 3"
-            opacity={0.7}
           />
         )}
 
@@ -1072,7 +1282,7 @@ export function BarChart({
           const isHovered = hoveredIdx === idx;
           const isActive = activeIndex === idx;
           const showTick =
-            idx % tickStep === 0 || (tickStep > 1 && idx === data.length - 1);
+            showXAxis && (idx % tickStep === 0 || (tickStep > 1 && idx === data.length - 1));
           let stackedBottomY = zeroY;
           const stackedTotal = stacked
             ? series.reduce((acc, s) => acc + Number(row[s.key] ?? 0), 0)
@@ -1082,14 +1292,10 @@ export function BarChart({
             hoveredIdx !== null
               ? isHovered
                 ? 1
-                : 0.55
-              : activeIndex !== undefined
-                ? isActive
-                  ? 1
-                  : 0.45
-                : 1;
+                : 0.65
+              : 1;
 
-          const colDelay = data.length > 12 ? Math.min(idx * 20, 520) : idx * 55;
+          const colDelay = data.length > 12 ? Math.min(idx * 10, 520) : idx * 55;
 
           return (
             <g
@@ -1098,14 +1304,14 @@ export function BarChart({
               className="cursor-pointer"
             >
               <rect
-                x={padL + groupW * idx + 2}
+                x={padL + groupW * idx + 1}
                 y={padT}
-                width={Math.max(0, groupW - 4)}
+                width={Math.max(2, groupW - 2)}
                 height={innerH}
-                rx={6}
+                rx={4}
                 className={cn(
                   "fill-muted transition-opacity duration-150",
-                  isHovered ? "opacity-75" : "opacity-0"
+                  isHovered ? "opacity-60" : "opacity-0"
                 )}
               />
 
@@ -1128,6 +1334,22 @@ export function BarChart({
                     ? barColors[idx % barColors.length]
                     : getSeriesColor(s, sIdx);
                 const barDelay = colDelay + sIdx * 45;
+                const w = Math.max(3, barW);
+
+                const radii: [number, number, number, number] = stacked
+                  ? series.length === 1
+                    ? [barRadius, barRadius, barRadius, barRadius]
+                    : sIdx === 0
+                      ? [0, 0, barRadius, barRadius]
+                      : sIdx === series.length - 1
+                        ? [barRadius, barRadius, 0, 0]
+                        : [0, 0, 0, 0]
+                  : [barRadius, barRadius, barRadius, barRadius];
+
+                const barLabel =
+                  labelKey && row[labelKey] !== undefined
+                    ? String(row[labelKey])
+                    : valueFormatter(val);
 
                 return (
                   <g
@@ -1150,27 +1372,28 @@ export function BarChart({
                           : undefined
                     }
                   >
-                    <rect
-                      x={x}
-                      y={y}
-                      width={Math.max(4, barW)}
-                      height={h}
-                      rx={stacked && sIdx < series.length - 1 ? 0 : barRadius}
+                    <path
+                      d={buildRoundedRectPath(x, y, w, h, radii)}
                       fill={fill}
-                      stroke={isActive ? "rgb(var(--foreground))" : "none"}
-                      strokeWidth={isActive ? 1.5 : 0}
-                      strokeDasharray={isActive ? "4 2" : undefined}
-                      className="transition-[y,height,opacity,fill] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      fillOpacity={isActive ? 0.8 : 1}
+                      stroke={isActive ? fill : "none"}
+                      strokeWidth={isActive ? 2 : 0}
+                      strokeDasharray={isActive ? "4 4" : undefined}
+                      strokeDashoffset={isActive ? 4 : undefined}
+                      className="transition-[opacity,fill] duration-200"
                       opacity={baseOpacity}
                     />
                     {showLabels && !stacked && (
                       <text
-                        x={x + Math.max(4, barW) / 2}
-                        y={isNeg ? y + h + 12 : y - 5}
+                        x={x + w / 2}
+                        y={isNeg ? y + h + 13 : y - 6}
                         textAnchor="middle"
-                        className="fill-foreground font-mono text-[10px] font-medium tabular-nums"
+                        className={cn(
+                          "fill-foreground text-[11px] font-medium",
+                          !labelKey && "font-mono tabular-nums"
+                        )}
                       >
-                        {valueFormatter(val)}
+                        {barLabel}
                       </text>
                     )}
                   </g>
@@ -1180,10 +1403,10 @@ export function BarChart({
               {showLabels && stacked && (
                 <text
                   x={groupCenter}
-                  y={stackedBottomY - 5}
+                  y={stackedBottomY - 6}
                   textAnchor="middle"
                   className={cn(
-                    "fill-foreground font-mono text-[10px] font-medium tabular-nums",
+                    "fill-foreground font-mono text-[11px] font-medium tabular-nums",
                     animated && revealed && "animate-chart-fade"
                   )}
                   style={
@@ -1213,20 +1436,29 @@ export function BarChart({
         })}
       </svg>
 
-      {hoveredIdx !== null && data[hoveredIdx] && (
+      {tooltipIdx !== null && data[tooltipIdx] && (
         <FloatingChartTooltip
-          pointer={pointer}
-          anchorXPct={((padL + groupW * hoveredIdx + groupW / 2) / chartW) * 100}
-          anchorYPct={20}
-          label={String(data[hoveredIdx][xKey])}
+          pointer={hoveredIdx !== null ? pointer : null}
+          anchorXPct={((padL + groupW * tooltipIdx + groupW / 2) / chartW) * 100}
+          anchorYPct={28}
+          label={
+            tooltipHideLabel
+              ? undefined
+              : tooltipLabel !== undefined
+                ? tooltipLabel
+                : tooltipLabelFormatter
+                  ? tooltipLabelFormatter(data[tooltipIdx])
+                  : String(data[tooltipIdx][xKey])
+          }
           indicator={tooltipIndicator}
+          labelTone={tooltipLabelTone}
           rows={series.map((s, sIdx) => {
-            const val = Number(data[hoveredIdx][s.key] ?? 0);
+            const val = Number(data[tooltipIdx][s.key] ?? 0);
             const rowColor =
               val < 0
                 ? negativeColor
                 : barColors && series.length === 1
-                  ? barColors[hoveredIdx % barColors.length]
+                  ? barColors[tooltipIdx % barColors.length]
                   : getSeriesColor(s, sIdx);
             return {
               label: s.label,
@@ -1236,6 +1468,17 @@ export function BarChart({
               icon: s.icon,
             };
           })}
+          footer={
+            tooltipFooterTotal
+              ? {
+                  label: tooltipFooterTotal.label,
+                  value: valueFormatter(
+                    series.reduce((sum, s) => sum + Number(data[tooltipIdx][s.key] ?? 0), 0)
+                  ),
+                  unit: tooltipFooterTotal.unit,
+                }
+              : undefined
+          }
         />
       )}
     </div>
@@ -1256,8 +1499,11 @@ export interface HorizontalBarChartProps {
   showValues?: boolean;
   /** 카테고리 라벨을 막대 안쪽에 배치 (`Bar Chart - Custom Label`) */
   labelInside?: boolean;
+  /** 세로 그리드선 표시 여부 (`Bar Chart - Custom Label`) */
+  showVerticalGrid?: boolean;
   /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
   animated?: boolean;
+  tooltipIndicator?: ChartTooltipIndicator;
   valueFormatter?: (value: number) => string;
   className?: string;
 }
@@ -1267,7 +1513,9 @@ export function HorizontalBarChart({
   unit,
   showValues = false,
   labelInside = false,
+  showVerticalGrid = false,
   animated = true,
+  tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: HorizontalBarChartProps) {
@@ -1287,8 +1535,16 @@ export function HorizontalBarChart({
         setHoveredIdx(null);
       }}
     >
+      {showVerticalGrid && (
+        <div className="pointer-events-none absolute inset-y-0 left-0 right-0 flex justify-between">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-full w-px bg-border/60" />
+          ))}
+        </div>
+      )}
+
       {data.map((item, idx) => {
-        const pct = Math.max(labelInside ? 18 : 4, (item.value / maxVal) * 100);
+        const pct = Math.max(labelInside ? 24 : 4, (item.value / maxVal) * (labelInside ? 86 : 100));
         const color = item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length];
         const isHovered = hoveredIdx === idx;
         return (
@@ -1296,9 +1552,9 @@ export function HorizontalBarChart({
             key={item.label}
             onMouseEnter={() => setHoveredIdx(idx)}
             className={cn(
-              "grid cursor-pointer items-center gap-sm",
+              "relative z-10 grid cursor-pointer items-center gap-sm",
               labelInside
-                ? "grid-cols-[1fr_auto]"
+                ? "grid-cols-1"
                 : showValues
                   ? "grid-cols-[56px_1fr_44px]"
                   : "grid-cols-[56px_1fr]"
@@ -1309,7 +1565,7 @@ export function HorizontalBarChart({
                 {item.label}
               </span>
             )}
-            <div className="flex h-[34px] w-full items-center gap-xs">
+            <div className="flex h-[32px] w-full items-center gap-xs">
               <div
                 className={cn(
                   "flex h-full items-center overflow-hidden rounded-radius-sm",
@@ -1318,7 +1574,7 @@ export function HorizontalBarChart({
                 style={{
                   width: revealed ? `${pct}%` : "0%",
                   backgroundColor: color,
-                  opacity: hoveredIdx === null || isHovered ? 1 : 0.6,
+                  opacity: hoveredIdx === null || isHovered ? 1 : 0.65,
                   transitionProperty: "width, opacity",
                   transitionDuration: animated ? "820ms, 150ms" : "0ms, 150ms",
                   transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1), ease",
@@ -1331,8 +1587,14 @@ export function HorizontalBarChart({
                   </span>
                 )}
               </div>
+              {labelInside && showValues && (
+                <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-foreground">
+                  {valueFormatter(item.value)}
+                  {unit ? ` ${unit}` : ""}
+                </span>
+              )}
             </div>
-            {(showValues || labelInside) && (
+            {!labelInside && showValues && (
               <span className="text-right font-mono text-xs font-medium tabular-nums text-foreground">
                 {valueFormatter(item.value)}
                 {unit ? ` ${unit}` : ""}
@@ -1346,6 +1608,7 @@ export function HorizontalBarChart({
         <FloatingChartTooltip
           pointer={pointer}
           anchorYPct={((hoveredIdx + 0.5) / Math.max(1, data.length)) * 100}
+          indicator={tooltipIndicator}
           rows={[
             {
               label: data[hoveredIdx].label,
@@ -1384,16 +1647,22 @@ export interface PieChartProps {
   centerLabel?: React.ReactNode;
   /** 우측 범례 표시 여부 (Figma 기본: `false`, 하단 또는 호버 툴팁) */
   showLegend?: boolean;
-  /** 슬라이스 경계선 표시 여부 (Figma 기본: `false`) */
+  /** 슬라이스 경계선 표시 여부 (기본: `false`) */
   separator?: boolean;
+  /** 슬라이스 경계선 두께 (기본: `separator` 활성 시 `2`) */
+  strokeWidth?: number;
   /** 슬라이스 라벨 표시 여부 (`Pie Chart - Label`) */
   showLabels?: boolean;
   /** 슬라이스 라벨 형식 (기본: `"value"`) */
   labelType?: PieLabelType;
+  /** 슬라이스 라벨 위치 (`inside`: 조각 안쪽, `outside`: 조각 바깥쪽) */
+  labelPosition?: "inside" | "outside";
   /** 외부에서 고정 강조할 슬라이스 인덱스 (`Pie Chart - Donut Active / Interactive`) */
   activeIndex?: number;
   /** 호버 또는 `activeIndex` 슬라이스를 바깥으로 돌출 강조 (`Pie Chart - Donut Active`) */
   expandOnHover?: boolean;
+  /** 활성 슬라이스 강조 형태: `expand`(단일 돌출) · `halo`(돌출 + 외곽 이중 아크, `Pie Chart - Interactive`) */
+  activeShape?: "expand" | "halo";
   /** 마운트·상태 전환 시 모션 활성화 여부 (기본: `true`) */
   animated?: boolean;
   tooltipIndicator?: ChartTooltipIndicator;
@@ -1437,10 +1706,13 @@ export function PieChart({
   centerLabel,
   showLegend = false,
   separator = false,
+  strokeWidth,
   showLabels = false,
   labelType = "value",
+  labelPosition,
   activeIndex,
   expandOnHover = false,
+  activeShape = "expand",
   animated = true,
   tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
@@ -1454,16 +1726,25 @@ export function PieChart({
   const { ref: containerRef, revealed } = useInViewReveal(animated);
   const uid = React.useId();
 
+  const resolvedLabelPos = labelPosition ?? (labelType === "name" ? "outside" : "inside");
   const hoveredIdx = hoveredTarget?.ring === "primary" ? hoveredTarget.idx : null;
   const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
   const cx = size / 2;
   const cy = size / 2;
-  const pad = expandOnHover || activeIndex !== undefined ? 8 : 4;
+  const pad =
+    activeShape === "halo"
+      ? 22
+      : expandOnHover || activeIndex !== undefined
+        ? 12
+        : showLabels && resolvedLabelPos === "outside"
+          ? 24
+          : 4;
   const baseR = size / 2 - pad;
   const primaryOuterR = outerRing ? baseR * 0.62 : baseR;
   const innerR = outerRing ? 0 : primaryOuterR * innerRadiusRatio;
-  const maskR = (baseR + 16) / 2;
-  const maskStrokeW = baseR + 16;
+  const maskR = (baseR + 28) / 2;
+  const maskStrokeW = baseR + 28;
+  const effectiveStrokeW = strokeWidth ?? (separator || outerRing ? 2 : 0);
 
   const effectiveActiveIdx = hoveredIdx ?? activeIndex ?? null;
 
@@ -1477,10 +1758,22 @@ export function PieChart({
 
     const isExpanded =
       (expandOnHover || activeIndex !== undefined) && effectiveActiveIdx === idx;
-    const d = buildPieSlicePath(cx, cy, primaryOuterR, innerR, startAngle, endAngle);
+    const sliceOuterR = isExpanded ? primaryOuterR + 8 : primaryOuterR;
+    const d = buildPieSlicePath(cx, cy, sliceOuterR, innerR, startAngle, endAngle);
+    const haloD =
+      isExpanded && activeShape === "halo"
+        ? buildPieSlicePath(
+            cx,
+            cy,
+            primaryOuterR + 19,
+            primaryOuterR + 11,
+            startAngle,
+            endAngle
+          )
+        : null;
 
     const labelRadius =
-      labelType === "name"
+      resolvedLabelPos === "outside"
         ? primaryOuterR + 14
         : innerR > 0
           ? (primaryOuterR + innerR) / 2
@@ -1493,6 +1786,7 @@ export function PieChart({
       color: item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length],
       idx,
       d,
+      haloD,
       isExpanded,
       midAngle,
       labelX: cx + labelRadius * Math.cos(midAngle),
@@ -1578,10 +1872,10 @@ export function PieChart({
             <mask
               id={`pv-pie-mask-${uid}`}
               maskUnits="userSpaceOnUse"
-              x={-20}
-              y={-20}
-              width={size + 40}
-              height={size + 40}
+              x={-28}
+              y={-28}
+              width={size + 56}
+              height={size + 56}
             >
               <circle
                 cx={cx}
@@ -1603,29 +1897,30 @@ export function PieChart({
           <g mask={animated ? `url(#pv-pie-mask-${uid})` : undefined}>
             {slices.map((s) => {
               const dimmed =
-                hoveredTarget !== null
-                  ? !(hoveredTarget.ring === "primary" && hoveredTarget.idx === s.idx)
-                  : activeIndex !== undefined && activeIndex !== s.idx;
+                hoveredTarget !== null &&
+                !(hoveredTarget.ring === "primary" && hoveredTarget.idx === s.idx);
               return (
-                <g
-                  key={s.name}
-                  className="transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
-                  style={{
-                    transformOrigin: `${cx}px ${cy}px`,
-                    transformBox: "view-box",
-                    transform: s.isExpanded ? "scale(1.06)" : "scale(1)",
-                  }}
-                >
+                <g key={s.name}>
                   <path
                     d={s.d}
                     fill={s.color}
-                    stroke={separator || outerRing ? "rgb(var(--card))" : "none"}
-                    strokeWidth={separator || outerRing ? 2 : 0}
+                    stroke={effectiveStrokeW > 0 ? "rgb(var(--card))" : "none"}
+                    strokeWidth={effectiveStrokeW}
                     onMouseEnter={() => setHoveredTarget({ ring: "primary", idx: s.idx })}
                     onMouseLeave={() => setHoveredTarget(null)}
                     className="cursor-pointer transition-opacity duration-150"
-                    opacity={dimmed ? 0.55 : 1}
+                    opacity={dimmed ? 0.6 : 1}
                   />
+                  {s.haloD && (
+                    <path
+                      d={s.haloD}
+                      fill={s.color}
+                      stroke={effectiveStrokeW > 0 ? "rgb(var(--card))" : "none"}
+                      strokeWidth={Math.min(effectiveStrokeW, 2)}
+                      className="pointer-events-none transition-opacity duration-150"
+                      opacity={dimmed ? 0.6 : 1}
+                    />
+                  )}
                 </g>
               );
             })}
@@ -1644,7 +1939,7 @@ export function PieChart({
                   onMouseEnter={() => setHoveredTarget({ ring: "outer", idx: s.idx })}
                   onMouseLeave={() => setHoveredTarget(null)}
                   className="cursor-pointer transition-opacity duration-150"
-                  opacity={dimmed ? 0.55 : 1}
+                  opacity={dimmed ? 0.6 : 1}
                 />
               );
             })}
@@ -1658,7 +1953,7 @@ export function PieChart({
                   x={s.labelX}
                   y={s.labelY + 3}
                   textAnchor={
-                    labelType === "name"
+                    resolvedLabelPos === "outside"
                       ? Math.cos(s.midAngle) >= 0.1
                         ? "start"
                         : Math.cos(s.midAngle) <= -0.1
@@ -1667,9 +1962,10 @@ export function PieChart({
                       : "middle"
                   }
                   className={cn(
-                    "pointer-events-none font-mono text-[10px] font-medium tabular-nums",
-                    labelType === "name"
-                      ? "fill-muted-foreground font-sans"
+                    "pointer-events-none text-[11px] font-medium",
+                    labelType !== "name" && "font-mono tabular-nums",
+                    resolvedLabelPos === "outside"
+                      ? "fill-foreground"
                       : "fill-primary-foreground",
                     animated && revealed && "animate-chart-fade"
                   )}
@@ -1689,13 +1985,13 @@ export function PieChart({
 
         {!outerRing && innerRadiusRatio > 0 && (centerValue !== undefined || centerLabel !== undefined) && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3xs text-center">
-            <span className="text-h2 tabular-nums text-foreground">
-              {activeSlice
-                ? valueFormatter(activeSlice.value)
-                : centerValue ?? total.toLocaleString("ko-KR")}
+            <span className="text-h2 font-bold tabular-nums text-foreground">
+              {hoverOnlySlice
+                ? valueFormatter(hoverOnlySlice.value)
+                : centerValue ?? (activeSlice ? valueFormatter(activeSlice.value) : total.toLocaleString("ko-KR"))}
             </span>
             <span className="text-xs text-muted-foreground">
-              {activeSlice ? activeSlice.name : centerLabel}
+              {hoverOnlySlice ? hoverOnlySlice.name : centerLabel ?? activeSlice?.name}
             </span>
           </div>
         )}
@@ -1732,7 +2028,7 @@ export function PieChart({
             >
               <span className="flex items-center gap-xs text-foreground">
                 <span
-                  className="size-xs shrink-0 rounded-radius-full"
+                  className="size-xs shrink-0 rounded-sm"
                   style={{ backgroundColor: s.color }}
                 />
                 {s.name}
@@ -1762,9 +2058,11 @@ export interface RadialChartProps {
   size?: number;
   /** `stacked` = 반원 180도 게이지, `full` = 360도 원형 */
   variant?: "full" | "stacked";
+  /** 단일 링 외형: `default`(기본), `shape`(두꺼운 직각 아크 + 내부 단차 원), `text`(둥근 끝선 + 뮤트 링) */
+  shape?: "default" | "shape" | "text";
   /** 방사형 극좌표 그리드 표시 여부 (`Radial Chart - Grid` 변형) */
   showGrid?: boolean;
-  /** 각 링 시작점 좌측에 라벨 표시 여부 (`Radial Chart - Label` 변형) */
+  /** 각 링 시작점에 라벨 표시 여부 (`Radial Chart - Label` 변형) */
   showLabels?: boolean;
   /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
   animated?: boolean;
@@ -1778,6 +2076,7 @@ export function RadialChart({
   data,
   size = 200,
   variant = "full",
+  shape = "default",
   showGrid = false,
   showLabels = false,
   animated = true,
@@ -1791,12 +2090,18 @@ export function RadialChart({
   const { ref: containerRef, revealed } = useInViewReveal(animated);
   const uid = React.useId();
   const cx = size / 2;
-  const cy = variant === "stacked" ? size * 0.62 : size / 2;
-  const strokeW = data.length === 1 ? 14 : Math.max(8, Math.floor(44 / data.length));
+  const cy = variant === "stacked" ? size * 0.64 : size / 2;
+  const isSingle = data.length === 1;
+  const strokeW = isSingle
+    ? shape === "shape"
+      ? 24
+      : 14
+    : Math.max(10, Math.floor(58 / data.length));
   const gap = 4;
 
   if (variant === "stacked") {
-    const r = size * 0.38;
+    const r = size * 0.39;
+    const stackedStrokeW = 22;
     const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
     let startDeg = 180;
     const arc = (startA: number, endA: number) => {
@@ -1823,21 +2128,27 @@ export function RadialChart({
             setHoveredIdx(null);
           }}
         >
-          <svg width={size} height={size * 0.72} role="img" aria-label="방사형 스택 차트">
+          <svg
+            width={size}
+            height={size * 0.72}
+            className="overflow-visible"
+            role="img"
+            aria-label="방사형 스택 차트"
+          >
             <defs>
               <mask
                 id={`pv-radial-mask-${uid}`}
                 maskUnits="userSpaceOnUse"
-                x={0}
-                y={0}
-                width={size}
-                height={size * 0.72}
+                x={-16}
+                y={-16}
+                width={size + 32}
+                height={size * 0.72 + 32}
               >
                 <path
                   d={arc(180, 360)}
                   fill="none"
                   stroke="white"
-                  strokeWidth={24}
+                  strokeWidth={stackedStrokeW + 14}
                   strokeLinecap="round"
                   pathLength={100}
                   strokeDasharray="101"
@@ -1849,16 +2160,18 @@ export function RadialChart({
             <path
               d={arc(180, 360)}
               fill="none"
-              stroke="rgb(var(--border))"
-              strokeWidth={14}
+              stroke="rgb(var(--muted))"
+              strokeWidth={stackedStrokeW}
               strokeLinecap="round"
             />
             <g mask={animated ? `url(#pv-radial-mask-${uid})` : undefined}>
               {data.map((item, idx) => {
                 const span = (item.value / total) * 180;
-                const endDeg = startDeg + span;
-                const pathD = arc(startDeg, endDeg);
-                startDeg = endDeg;
+                const gapDeg = data.length > 1 ? 1.5 : 0;
+                const segStart = startDeg + (idx > 0 ? gapDeg : 0);
+                const segEnd = startDeg + span - (idx < data.length - 1 ? gapDeg : 0);
+                startDeg += span;
+                const pathD = arc(segStart, Math.max(segStart + 1, segEnd));
                 const color = item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length];
                 return (
                   <path
@@ -1866,18 +2179,19 @@ export function RadialChart({
                     d={pathD}
                     fill="none"
                     stroke={color}
-                    strokeWidth={14}
+                    strokeWidth={stackedStrokeW}
+                    strokeLinecap="round"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     className="cursor-pointer transition-opacity duration-150"
-                    opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.5}
+                    opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.55}
                   />
                 );
               })}
             </g>
           </svg>
           <div className="pointer-events-none absolute inset-x-0 bottom-sm flex flex-col items-center gap-3xs text-center">
-            <span className="text-h2 tabular-nums text-foreground">
+            <span className="text-h2 font-bold tabular-nums text-foreground">
               {hoveredIdx !== null
                 ? valueFormatter(data[hoveredIdx].value)
                 : centerValue ?? valueFormatter(total)}
@@ -1907,8 +2221,8 @@ export function RadialChart({
     );
   }
 
-  // Full 360도 (단일 Shape 또는 동심원 멀티 링)
-  const outerR = size / 2 - strokeW / 2 - 6;
+  // Full 360도 (단일 Shape / Text 또는 동심원 멀티 링)
+  const outerR = size / 2 - strokeW / 2 - 8;
 
   return (
     <div
@@ -1932,6 +2246,39 @@ export function RadialChart({
           role="img"
           aria-label="방사형 차트"
         >
+          {showLabels && (
+            <defs>
+              {data.map((item, idx) => {
+                const r = Math.max(22, outerR - idx * (strokeW + gap));
+                return (
+                  <path
+                    key={`label-arc-${item.label}`}
+                    id={`pv-radial-lbl-${uid}-${idx}`}
+                    d={`M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${(cx - 0.01).toFixed(2)} ${cy - r}`}
+                    fill="none"
+                  />
+                );
+              })}
+            </defs>
+          )}
+          {/* shadcn Shape / Text 단일 링 배경 디스크 (`PolarGrid first:fill-muted last:fill-card`) */}
+          {isSingle && (shape === "shape" || shape === "text") && (
+            <g>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={shape === "shape" ? outerR + 4 : outerR + strokeW / 2}
+                className="fill-muted"
+              />
+              <circle
+                cx={cx}
+                cy={cy}
+                r={shape === "shape" ? outerR - 8 : outerR - strokeW / 2}
+                className="fill-card"
+              />
+            </g>
+          )}
+
           {showGrid && (
             <g className="text-border" opacity={0.8}>
               {[0, 45, 90, 135].map((deg) => {
@@ -1952,14 +2299,14 @@ export function RadialChart({
             </g>
           )}
           {data.map((item, idx) => {
-            // 바깥쪽부터 안쪽으로 배치 (단일이면 outerR)
             const r = Math.max(22, outerR - idx * (strokeW + gap));
             const circ = 2 * Math.PI * r;
             const ratio = Math.min(1, Math.max(0, item.value / (item.max ?? 100)));
             const dashOffset = circ * (1 - ratio);
             const color =
               item.color ??
-              PV_CHART_COLORS[(data.length === 1 ? 1 : idx) % PV_CHART_COLORS.length];
+              PV_CHART_COLORS[(isSingle ? 1 : idx) % PV_CHART_COLORS.length];
+            const showTrack = !(isSingle && (shape === "shape" || shape === "text"));
 
             return (
               <g
@@ -1969,14 +2316,16 @@ export function RadialChart({
                 className="cursor-pointer"
               >
                 <g transform={`rotate(-90 ${cx} ${cy})`}>
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={r}
-                    fill="none"
-                    stroke="rgb(var(--border))"
-                    strokeWidth={showGrid ? 1 : strokeW}
-                  />
+                  {showTrack && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={r}
+                      fill="none"
+                      stroke={showGrid ? "rgb(var(--border))" : "rgb(var(--muted))"}
+                      strokeWidth={showGrid ? 1 : strokeW}
+                    />
+                  )}
                   <circle
                     cx={cx}
                     cy={cy}
@@ -1986,7 +2335,7 @@ export function RadialChart({
                     strokeWidth={strokeW}
                     strokeDasharray={circ}
                     strokeDashoffset={revealed ? dashOffset : circ}
-                    strokeLinecap="butt"
+                    strokeLinecap={shape === "text" ? "round" : "butt"}
                     opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.45}
                     style={{
                       transitionProperty: "stroke-dashoffset, opacity",
@@ -1998,12 +2347,12 @@ export function RadialChart({
                 </g>
                 {showLabels && (
                   <text
-                    x={cx - 6}
-                    y={cy - r + 3}
-                    textAnchor="end"
-                    className="pointer-events-none fill-muted-foreground text-[10px] font-medium"
+                    dominantBaseline="central"
+                    className="pointer-events-none fill-primary-foreground text-[9px] font-medium"
                   >
-                    {item.label}
+                    <textPath href={`#pv-radial-lbl-${uid}-${idx}`} startOffset="6">
+                      {item.label}
+                    </textPath>
                   </text>
                 )}
               </g>
@@ -2013,7 +2362,7 @@ export function RadialChart({
 
         {(centerValue !== undefined || centerLabel !== undefined) && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3xs text-center">
-            <span className="text-h2 tabular-nums text-foreground">
+            <span className="text-h2 font-bold tabular-nums text-foreground">
               {hoveredIdx !== null
                 ? valueFormatter(data[hoveredIdx].value)
                 : centerValue}
@@ -2055,8 +2404,17 @@ export interface RadarChartProps {
   size?: number;
   /** 그리드 형태: `polygon`(다각형 기본) · `circle`(원형) · `none`(없음) */
   gridType?: RadarGridType;
+  /** 중심에서 꼭짓점으로 뻗는 방사선 표시 여부 (기본: `true`, `Grid Circle - No lines`는 `false`) */
+  radialLines?: boolean;
   /** 그리드 내부 배경 채우기 여부 (`Radar Chart - Grid Filled / Grid Circle Filled`) */
   gridFilled?: boolean;
+  /** 반지름 축 눈금 표시 여부 (`Radar Chart - Radius Axis`) */
+  showRadiusAxis?: boolean;
+  /** 커스텀 2줄 축 라벨 렌더러 (`Radar Chart - Custom Label`) */
+  customAxisLabel?: (
+    row: Record<string, string | number>,
+    idx: number
+  ) => { top: string; bottom?: string };
   /** 폴리곤 내부를 채우지 않고 외곽선만 표시 (`Radar Chart - Lines Only`) */
   linesOnly?: boolean;
   /** 각 꼭짓점에 원형 도트 표시 여부 (`Radar Chart - Dots`) */
@@ -2076,7 +2434,10 @@ export function RadarChart({
   series,
   size = 240,
   gridType = "polygon",
+  radialLines = true,
   gridFilled = false,
+  showRadiusAxis = false,
+  customAxisLabel,
   linesOnly = false,
   showDots = false,
   showTooltip = true,
@@ -2090,9 +2451,10 @@ export function RadarChart({
   const { ref: containerRef, revealed } = useInViewReveal(animated);
   const cx = size / 2;
   const cy = size / 2;
-  const maxR = size / 2 - 34;
+  const maxR = size / 2 - (customAxisLabel ? 42 : 34);
   const count = Math.max(3, data.length);
-  const levels = [0.35, 0.68, 1];
+  const levels = [0.25, 0.5, 0.75, 1];
+  const gridFillColor = series[0] ? getSeriesColor(series[0], 0) : PV_CHART_COLORS[1];
 
   const maxVal = React.useMemo(() => {
     let m = 0;
@@ -2151,8 +2513,8 @@ export function RadarChart({
                 <polygon
                   key={lv}
                   points={poly}
-                  fill={gridFilled && lv === 1 ? "rgb(var(--primary))" : "none"}
-                  fillOpacity={gridFilled && lv === 1 ? 0.08 : 0}
+                  fill={gridFilled && lv === 1 ? gridFillColor : "none"}
+                  fillOpacity={gridFilled && lv === 1 ? 0.16 : 0}
                   stroke="currentColor"
                   className="text-border"
                   strokeWidth={1}
@@ -2167,8 +2529,8 @@ export function RadarChart({
                 cx={cx}
                 cy={cy}
                 r={maxR * lv}
-                fill={gridFilled && lv === 1 ? "rgb(var(--primary))" : "none"}
-                fillOpacity={gridFilled && lv === 1 ? 0.08 : 0}
+                fill={gridFilled && lv === 1 ? gridFillColor : "none"}
+                fillOpacity={gridFilled && lv === 1 ? 0.16 : 0}
                 stroke="currentColor"
                 className="text-border"
                 strokeWidth={1}
@@ -2177,11 +2539,24 @@ export function RadarChart({
 
           {/* 방사 축선 + 축 라벨 */}
           {data.map((row, i) => {
+            const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+            const cosA = Math.cos(angle);
+            const anchor: "start" | "middle" | "end" =
+              cosA > 0.25 ? "start" : cosA < -0.25 ? "end" : "middle";
             const edge = pointAt(i, maxR);
-            const lbl = pointAt(i, maxR + 18);
+            const lblOffset =
+              anchor === "middle"
+                ? customAxisLabel
+                  ? 20
+                  : 15
+                : customAxisLabel
+                  ? 12
+                  : 10;
+            const lbl = pointAt(i, maxR + lblOffset);
+            const customLbl = customAxisLabel ? customAxisLabel(row, i) : null;
             return (
               <g key={i}>
-                {gridType !== "none" && (
+                {gridType !== "none" && radialLines && (
                   <line
                     x1={cx}
                     y1={cy}
@@ -2195,20 +2570,60 @@ export function RadarChart({
                     strokeWidth={hoveredAxis === i ? 1.5 : 1}
                   />
                 )}
-                <text
-                  x={lbl.x}
-                  y={lbl.y + 4}
-                  textAnchor="middle"
-                  className={cn(
-                    "text-xs transition-colors",
-                    hoveredAxis === i ? "fill-foreground font-medium" : "fill-muted-foreground"
-                  )}
-                >
-                  {String(row[axisKey])}
-                </text>
+                {customLbl ? (
+                  <text
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor={anchor}
+                    className="text-[11px]"
+                  >
+                    <tspan
+                      x={lbl.x}
+                      dy="-0.2em"
+                      className="fill-foreground font-mono font-medium tabular-nums"
+                    >
+                      {customLbl.top}
+                    </tspan>
+                    {customLbl.bottom && (
+                      <tspan
+                        x={lbl.x}
+                        dy="1.25em"
+                        className="fill-muted-foreground font-sans text-[10px]"
+                      >
+                        {customLbl.bottom}
+                      </tspan>
+                    )}
+                  </text>
+                ) : (
+                  <text
+                    x={lbl.x}
+                    y={lbl.y + 4}
+                    textAnchor={anchor}
+                    className={cn(
+                      "text-xs transition-colors",
+                      hoveredAxis === i ? "fill-foreground font-medium" : "fill-muted-foreground"
+                    )}
+                  >
+                    {String(row[axisKey])}
+                  </text>
+                )}
               </g>
             );
           })}
+
+          {/* 옵션 반지름 축 눈금 (`Radar Chart - Radius Axis`) */}
+          {showRadiusAxis &&
+            levels.map((lv) => (
+              <text
+                key={`rad-${lv}`}
+                x={cx + 4}
+                y={cy - maxR * lv + 3}
+                textAnchor="start"
+                className="pointer-events-none fill-muted-foreground font-mono text-[9.5px] tabular-nums"
+              >
+                {Math.round(maxVal * lv)}
+              </text>
+            ))}
 
           {/* 시리즈 폴리곤 + 옵션 꼭짓점 도트 (중심→꼭짓점 확장 모션) */}
           {series.map((s, sIdx) => {
@@ -2242,7 +2657,7 @@ export function RadarChart({
                 <polygon
                   points={poly}
                   fill={linesOnly ? "none" : color}
-                  fillOpacity={linesOnly ? 0 : sIdx === 0 ? 0.55 : 0.75}
+                  fillOpacity={linesOnly ? 0 : sIdx === 0 ? 0.55 : 0.7}
                   stroke={color}
                   strokeWidth={linesOnly ? 2 : 1.5}
                 />
