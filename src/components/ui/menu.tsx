@@ -599,7 +599,11 @@ const MenuGroupTitle = React.forwardRef<HTMLDivElement, MenuGroupTitleProps>(
             className
           )}
         >
-          <span className="min-w-0 flex-1 truncate">{children}</span>
+          {typeof children === "string" || typeof children === "number" ? (
+            <span className="min-w-0 flex-1 truncate">{children}</span>
+          ) : (
+            children
+          )}
         </div>
       ) : null}
     </div>

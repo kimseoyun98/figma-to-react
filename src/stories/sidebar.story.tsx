@@ -10,6 +10,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -43,7 +44,11 @@ import {
   type SidebarProps,
 } from "../components/ui/sidebar";
 import {
+  ActivityIcon,
+  ArrowRightIcon,
   CheckCircleIcon,
+  CreditCardIcon,
+  EyeIcon,
   FileTextIcon,
   UserIcon,
   SettingsIcon,
@@ -54,6 +59,7 @@ import {
   ChevronsUpDownIcon,
   ChevronRightIcon,
   ChevronDownIcon,
+  TrashIcon,
 } from "../components/ui/icons";
 import { Kbd } from "../components/ui/kbd";
 import type { Story } from "../playground/types";
@@ -126,7 +132,11 @@ function InteractiveSidebarDemo({
           <SidebarMenuItem>
             <DropdownMenu dir={dir}>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton size="lg" tooltip={workspace.name}>
+                <SidebarMenuButton
+                  size="lg"
+                  tooltip={workspace.name}
+                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                >
                   <Avatar
                     size="default"
                     shape="square"
@@ -147,27 +157,51 @@ function InteractiveSidebarDemo({
               <DropdownMenuContent
                 side={effectiveSide === "right" ? "left" : "right"}
                 align="start"
-                className="min-w-[220px]"
+                spacing="2px"
+                className="min-w-[224px]"
               >
-                <DropdownMenuLabel>워크스페이스 전환</DropdownMenuLabel>
-                {WORKSPACES.map((ws) => (
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel size="sm">워크스페이스</DropdownMenuLabel>
+                  {WORKSPACES.map((ws, index) => (
+                    <DropdownMenuItem
+                      key={ws.id}
+                      shortcut={`⌘${index + 1}`}
+                      leftDecoration={
+                        <Avatar
+                          size="xs"
+                          shape="square"
+                          fallback={ws.initials}
+                          className={
+                            ws.id === workspace.id
+                              ? "rounded-radius-sm border-transparent bg-sidebar-primary text-[10px] font-semibold text-sidebar-primary-foreground"
+                              : "rounded-radius-sm border border-border bg-background text-[10px] font-semibold text-foreground"
+                          }
+                        />
+                      }
+                      className={
+                        ws.id === workspace.id
+                          ? "bg-muted/60 font-medium"
+                          : undefined
+                      }
+                      onSelect={() => setWorkspaceId(ws.id)}
+                    >
+                      {ws.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
                   <DropdownMenuItem
-                    key={ws.id}
-                    checked={ws.id === workspace.id}
-                    description={ws.plan}
                     leftDecoration={
-                      <Avatar
-                        size="sm"
-                        shape="square"
-                        fallback={ws.initials}
-                        className="rounded-radius-sm border-transparent bg-sidebar-primary text-[10px] font-semibold text-sidebar-primary-foreground"
-                      />
+                      <span className="inline-flex size-lg items-center justify-center rounded-radius-sm border border-border bg-background text-muted-foreground">
+                        <PlusIcon size={12} />
+                      </span>
                     }
-                    onSelect={() => setWorkspaceId(ws.id)}
+                    className="text-muted-foreground"
                   >
-                    {ws.name}
+                    워크스페이스 추가
                   </DropdownMenuItem>
-                ))}
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
@@ -326,22 +360,37 @@ function InteractiveSidebarDemo({
                     </SidebarMenuButton>
                     <DropdownMenu dir={dir}>
                       <DropdownMenuTrigger asChild>
-                        <SidebarMenuAction showOnHover aria-label="API 및 웹훅 더보기">
+                        <SidebarMenuAction
+                          showOnHover
+                          aria-label="API 및 웹훅 더보기"
+                          className="data-[state=open]:bg-sidebar-accent data-[state=open]:opacity-100"
+                        >
                           <MoreHorizontalIcon />
                         </SidebarMenuAction>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
                         side={effectiveSide === "right" ? "left" : "right"}
                         align="start"
+                        spacing="2px"
+                        className="min-w-[180px]"
                       >
-                        <DropdownMenuItem onSelect={() => setActiveItem("settings")}>
-                          API 키 관리
+                        <DropdownMenuItem
+                          icon={<EyeIcon size={14} className="text-muted-foreground" />}
+                          onSelect={() => setActiveItem("settings")}
+                        >
+                          API 키 보기
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setActiveItem("settings")}>
-                          웹훅 이벤트 로그
+                        <DropdownMenuItem
+                          icon={<ArrowRightIcon size={14} className="text-muted-foreground" />}
+                          onSelect={() => setActiveItem("settings")}
+                        >
+                          웹훅 이벤트 공유
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive">
+                        <DropdownMenuItem
+                          variant="destructive"
+                          icon={<TrashIcon size={14} />}
+                        >
                           웹훅 비활성화
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -373,7 +422,11 @@ function InteractiveSidebarDemo({
           <SidebarMenuItem>
             <DropdownMenu dir={dir}>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton size="lg" tooltip="김서연">
+                <SidebarMenuButton
+                  size="lg"
+                  tooltip="김서연"
+                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                >
                   <Avatar
                     size="default"
                     shape="circle"
@@ -391,22 +444,67 @@ function InteractiveSidebarDemo({
                   <ChevronsUpDownIcon className="size-md shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="min-w-[200px]">
-                <DropdownMenuLabel>내 계정</DropdownMenuLabel>
-                <DropdownMenuItem
-                  icon={<UserIcon className="size-md" />}
-                  onSelect={() => setActiveItem("customers")}
-                >
-                  프로필 설정
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  icon={<SettingsIcon className="size-md" />}
-                  onSelect={() => setActiveItem("settings")}
-                >
-                  워크스페이스 설정
-                </DropdownMenuItem>
+              <DropdownMenuContent
+                side={effectiveSide === "right" ? "left" : "right"}
+                align="end"
+                spacing="2px"
+                className="min-w-[224px]"
+              >
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex w-full items-center gap-xs px-xs py-1.5 text-start">
+                      <Avatar
+                        size="default"
+                        shape="circle"
+                        fallback="SY"
+                        status="online"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col leading-tight">
+                        <span className="truncate text-sm font-medium text-foreground">
+                          김서연
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          seoyeon@payverse.io
+                        </span>
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    icon={<ActivityIcon size={14} className="text-muted-foreground" />}
+                    onSelect={() => setActiveItem("dashboard")}
+                  >
+                    Enterprise 플랜 업그레이드
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    icon={<UserIcon size={14} className="text-muted-foreground" />}
+                    onSelect={() => setActiveItem("customers")}
+                  >
+                    계정 설정
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    icon={<CreditCardIcon size={14} className="text-muted-foreground" />}
+                    onSelect={() => setActiveItem("settlement")}
+                  >
+                    결제 및 청구
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    icon={<SettingsIcon size={14} className="text-muted-foreground" />}
+                    onSelect={() => setActiveItem("settings")}
+                  >
+                    워크스페이스 설정
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  icon={<ArrowRightIcon size={14} />}
+                >
                   로그아웃
                 </DropdownMenuItem>
               </DropdownMenuContent>
