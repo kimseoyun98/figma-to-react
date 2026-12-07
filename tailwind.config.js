@@ -157,23 +157,28 @@ export default {
           "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
       keyframes: {
-        "chart-reveal-x": {
-          "0%": { transform: "scaleX(0)" },
-          "100%": { transform: "scaleX(1)" },
+        "chart-draw": {
+          "0%": { strokeDashoffset: "101" },
+          "100%": { strokeDashoffset: "0" },
         },
         "chart-bar-y": {
-          "0%": { transform: "scaleY(0)", opacity: "0.2" },
+          "0%": { transform: "scaleY(0)", opacity: "0.15" },
           "100%": { transform: "scaleY(1)", opacity: "1" },
         },
-        "chart-pop": {
-          "0%": { transform: "scale(0.88)", opacity: "0" },
+        "chart-radar": {
+          "0%": { transform: "scale(0.04)", opacity: "0" },
           "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        "chart-fade": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
         },
       },
       animation: {
-        "chart-reveal-x": "chart-reveal-x 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
-        "chart-bar-y": "chart-bar-y 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
-        "chart-pop": "chart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "chart-draw": "chart-draw 1000ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "chart-bar-y": "chart-bar-y 720ms cubic-bezier(0.16, 1, 0.3, 1) backwards",
+        "chart-radar": "chart-radar 820ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "chart-fade": "chart-fade 360ms ease-out backwards",
       },
     },
   },

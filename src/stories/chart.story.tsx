@@ -22,6 +22,7 @@ import {
   ChartLine,
   ChartPie,
   Radar,
+  RotateCcw,
   TrendingUp,
 } from "lucide-react";
 import type { Story } from "../playground/types";
@@ -330,45 +331,58 @@ const GALLERY_TABS: { id: GalleryTab; label: string; count?: number }[] = [
 
 function ChartGallery() {
   const [tab, setTab] = React.useState<GalleryTab>("overview");
+  const [replayKey, setReplayKey] = React.useState(0);
 
   return (
     <div className="flex flex-col gap-xl p-2xs">
-      {/* shadcn/ui 스타일 카테고리 탭 바 */}
-      <div
-        role="tablist"
-        aria-label="차트 카테고리"
-        className="flex flex-wrap items-center gap-xs border-b border-border pb-sm"
-      >
-        {GALLERY_TABS.map((item) => {
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-2xs rounded-radius-md px-sm py-1.5 text-xs font-medium transition-colors ${
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              <span>{item.label}</span>
-              {item.count !== undefined && (
-                <span
-                  className={`font-mono text-[10px] ${
-                    active ? "text-primary-foreground/80" : "text-muted-foreground"
-                  }`}
-                >
-                  {item.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* shadcn/ui 스타일 카테고리 탭 바 + 모션 다시 보기 */}
+      <div className="flex flex-wrap items-center justify-between gap-xs border-b border-border pb-sm">
+        <div
+          role="tablist"
+          aria-label="차트 카테고리"
+          className="flex flex-wrap items-center gap-xs"
+        >
+          {GALLERY_TABS.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`inline-flex items-center gap-2xs rounded-radius-md px-sm py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.count !== undefined && (
+                  <span
+                    className={`font-mono text-[10px] ${
+                      active ? "text-primary-foreground/80" : "text-muted-foreground"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setReplayKey((k) => k + 1)}
+          className="inline-flex items-center gap-2xs rounded-radius-md border border-border bg-card px-sm py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <RotateCcw className="size-xs" />
+          <span>모션 다시 보기</span>
+        </button>
       </div>
 
+      <div key={`${tab}-${replayKey}`} className="flex flex-col gap-xl">
       {/* 1. OVERVIEW — 핵심 Interactive + Figma P.V UI Kit 대표 세트 */}
       {tab === "overview" && (
         <div className="flex flex-col gap-2xl">
@@ -699,6 +713,7 @@ function ChartGallery() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

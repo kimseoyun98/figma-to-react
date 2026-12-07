@@ -184,7 +184,8 @@ function useChartPointer() {
   return { pointer, onMouseMove, onMouseLeave };
 }
 
-function useMountedReveal(animated: boolean) {
+function useInViewReveal(animated: boolean) {
+  const ref = React.useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = React.useState(!animated);
 
   React.useEffect(() => {
@@ -192,17 +193,46 @@ function useMountedReveal(animated: boolean) {
       setRevealed(true);
       return;
     }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setRevealed(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+
+    let raf1 = 0;
     let raf2 = 0;
-    const raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => setRevealed(true));
-    });
+    const triggerReveal = () => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setRevealed(true));
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          triggerReveal();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
     };
   }, [animated]);
 
-  return revealed;
+  return { ref, revealed };
 }
 
 interface FloatingChartTooltipProps extends ChartTooltipProps {
@@ -519,6 +549,7 @@ export function LineChart({
 }: LineChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
   const uid = React.useId();
   const isStacked = stacked || expanded;
 
@@ -583,6 +614,7 @@ export function LineChart({
 
   return (
     <div
+      ref={containerRef}
       className={cn("relative w-full", className)}
       data-node-id="1999:12545"
       onMouseMove={onMouseMove}
@@ -614,17 +646,30 @@ export function LineChart({
               </linearGradient>
             );
           })}
-          <clipPath id={`pv-clip-${uid}`}>
-            <rect
-              key={animKey}
-              x={padL - 12}
+          {area && (
+            <mask
+              id={`pv-area-mask-${uid}`}
+              maskUnits="userSpaceOnUse"
+              x={0}
               y={0}
-              width={innerW + padR + 24}
+              width={chartW}
               height={chartH}
-              className={animated ? "animate-chart-reveal-x" : undefined}
-              style={{ transformOrigin: `${padL}px 0px` }}
-            />
-          </clipPath>
+            >
+              <line
+                key={animKey}
+                x1={padL - 8}
+                y1={chartH / 2}
+                x2={chartW - padR + 8}
+                y2={chartH / 2}
+                stroke="white"
+                strokeWidth={chartH + 24}
+                pathLength={100}
+                strokeDasharray="101"
+                strokeDashoffset={revealed ? 0 : 101}
+                className={animated && revealed ? "animate-chart-draw" : undefined}
+              />
+            </mask>
+          )}
         </defs>
 
         {/* 가로 실선 그리드 (+ 옵션 Y축 눈금) */}
@@ -660,70 +705,104 @@ export function LineChart({
             );
           })}
 
-        {/* 시리즈 곡선 / 직선 / 계단 (좌→우 리빌 클립 적용) */}
-        <g clipPath={`url(#pv-clip-${uid})`}>
-          {series.map((s, sIdx) => {
-            const color = getSeriesColor(s, sIdx);
-            const bounds = seriesBounds[sIdx];
-            if (!bounds || bounds.length === 0) return null;
-            const pts = bounds.map((b, idx) => getPoint(idx, b.high));
-            const lowPts = bounds.map((b, idx) => getPoint(idx, b.low));
-            const curvePath = buildLinePath(pts, curve);
-            const areaPath = isStacked
-              ? `${curvePath} ${buildReverseBoundarySegment(lowPts, curve)} Z`
-              : `${curvePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
+        {/* 시리즈 곡선 / 직선 / 계단 (좌→우 stroke-dashoffset 드로잉 + 면적 동기화 스위프) */}
+        {series.map((s, sIdx) => {
+          const color = getSeriesColor(s, sIdx);
+          const bounds = seriesBounds[sIdx];
+          if (!bounds || bounds.length === 0) return null;
+          const pts = bounds.map((b, idx) => getPoint(idx, b.high));
+          const lowPts = bounds.map((b, idx) => getPoint(idx, b.low));
+          const curvePath = buildLinePath(pts, curve);
+          const areaPath = isStacked
+            ? `${curvePath} ${buildReverseBoundarySegment(lowPts, curve)} Z`
+            : `${curvePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
 
-            return (
-              <g key={s.key}>
-                {area && (
-                  <path
-                    d={areaPath}
-                    fill={gradient ? `url(#pv-area-${uid}-${s.key})` : color}
-                    fillOpacity={gradient ? 1 : 0.38}
-                  />
-                )}
+          return (
+            <g key={s.key}>
+              {area && (
                 <path
-                  d={curvePath}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  d={areaPath}
+                  fill={gradient ? `url(#pv-area-${uid}-${s.key})` : color}
+                  fillOpacity={gradient ? 1 : 0.38}
+                  mask={animated ? `url(#pv-area-mask-${uid})` : undefined}
                 />
-                {pts.map((p, i) => {
-                  const visible = showDots || hoveredIdx === i;
-                  const dotFill = dotColors ? dotColors[i % dotColors.length] : color;
-                  const rawVal = Number(data[i]?.[s.key] ?? 0);
-                  return (
-                    <g key={i}>
-                      {visible && (
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={hoveredIdx === i ? 4.5 : dotColors ? 4 : 3}
-                          fill={dotFill}
-                          stroke="rgb(var(--card))"
-                          strokeWidth={2}
-                          className="transition-all duration-150"
-                        />
-                      )}
-                      {showLabels && (
-                        <text
-                          x={p.x}
-                          y={p.y - 8}
-                          textAnchor="middle"
-                          className="fill-foreground font-mono text-[10px] font-medium tabular-nums"
-                        >
-                          {valueFormatter(rawVal)}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })}
-        </g>
+              )}
+              <path
+                key={`${s.key}-${animKey}`}
+                d={curvePath}
+                fill="none"
+                stroke={color}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength={100}
+                strokeDasharray="101"
+                strokeDashoffset={revealed ? 0 : 101}
+                className={animated && revealed ? "animate-chart-draw" : undefined}
+                style={
+                  animated && revealed && !area && sIdx > 0
+                    ? { animationDelay: `${sIdx * 120}ms` }
+                    : undefined
+                }
+              />
+              {pts.map((p, i) => {
+                const visible = showDots || hoveredIdx === i;
+                const dotFill = dotColors ? dotColors[i % dotColors.length] : color;
+                const rawVal = Number(data[i]?.[s.key] ?? 0);
+                const pointDelay = Math.min(280 + i * 45, 760);
+                return (
+                  <g key={i}>
+                    {visible && (
+                      <circle
+                        key={`dot-${animKey}-${i}`}
+                        cx={p.x}
+                        cy={p.y}
+                        r={hoveredIdx === i ? 4.5 : dotColors ? 4 : 3}
+                        fill={dotFill}
+                        stroke="rgb(var(--card))"
+                        strokeWidth={2}
+                        className={cn(
+                          "transition-all duration-150",
+                          animated && revealed && hoveredIdx !== i && "animate-chart-fade"
+                        )}
+                        style={
+                          hoveredIdx === i
+                            ? undefined
+                            : !revealed
+                              ? { opacity: 0 }
+                              : animated
+                                ? { animationDelay: `${pointDelay}ms` }
+                                : undefined
+                        }
+                      />
+                    )}
+                    {showLabels && (
+                      <text
+                        key={`lbl-${animKey}-${i}`}
+                        x={p.x}
+                        y={p.y - 8}
+                        textAnchor="middle"
+                        className={cn(
+                          "fill-foreground font-mono text-[10px] font-medium tabular-nums",
+                          animated && revealed && "animate-chart-fade"
+                        )}
+                        style={
+                          !revealed
+                            ? { opacity: 0 }
+                            : animated
+                              ? { animationDelay: `${pointDelay + 80}ms` }
+                              : undefined
+                        }
+                      >
+                        {valueFormatter(rawVal)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
 
         {/* 부드럽게 이동하는 호버 크로스헤어 */}
         {hoveredIdx !== null && data[hoveredIdx] && (
@@ -866,6 +945,7 @@ export function BarChart({
 }: BarChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
 
   const { minVal, maxVal, hasNegative } = React.useMemo(() => {
     let max = 0;
@@ -918,6 +998,7 @@ export function BarChart({
 
   return (
     <div
+      ref={containerRef}
       className={cn("relative w-full", className)}
       data-node-id="1999:12561"
       onMouseMove={onMouseMove}
@@ -1003,6 +1084,8 @@ export function BarChart({
                   : 0.45
                 : 1;
 
+          const colDelay = data.length > 12 ? Math.min(idx * 20, 520) : idx * 55;
+
           return (
             <g
               key={idx}
@@ -1039,18 +1122,27 @@ export function BarChart({
                   : barColors && series.length === 1
                     ? barColors[idx % barColors.length]
                     : getSeriesColor(s, sIdx);
+                const barDelay = colDelay + sIdx * 45;
 
                 return (
                   <g
                     key={s.key}
-                    className={animated ? "animate-chart-bar-y" : undefined}
+                    className={animated && revealed ? "animate-chart-bar-y" : undefined}
                     style={
-                      animated
+                      !revealed
                         ? {
                             transformOrigin: `0px ${zeroY}px`,
-                            animationDelay: `${Math.min(idx * 18 + sIdx * 35, 240)}ms`,
+                            transformBox: "view-box",
+                            transform: "scaleY(0)",
+                            opacity: 0,
                           }
-                        : undefined
+                        : animated
+                          ? {
+                              transformOrigin: `0px ${zeroY}px`,
+                              transformBox: "view-box",
+                              animationDelay: `${barDelay}ms`,
+                            }
+                          : undefined
                     }
                   >
                     <rect
@@ -1063,7 +1155,7 @@ export function BarChart({
                       stroke={isActive ? "rgb(var(--foreground))" : "none"}
                       strokeWidth={isActive ? 1.5 : 0}
                       strokeDasharray={isActive ? "4 2" : undefined}
-                      className="transition-[y,height,opacity,fill] duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
+                      className="transition-[y,height,opacity,fill] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       opacity={baseOpacity}
                     />
                     {showLabels && !stacked && (
@@ -1085,7 +1177,17 @@ export function BarChart({
                   x={groupCenter}
                   y={stackedBottomY - 5}
                   textAnchor="middle"
-                  className="fill-foreground font-mono text-[10px] font-medium tabular-nums"
+                  className={cn(
+                    "fill-foreground font-mono text-[10px] font-medium tabular-nums",
+                    animated && revealed && "animate-chart-fade"
+                  )}
+                  style={
+                    !revealed
+                      ? { opacity: 0 }
+                      : animated
+                        ? { animationDelay: `${colDelay + 360}ms` }
+                        : undefined
+                  }
                 >
                   {valueFormatter(stackedTotal)}
                 </text>
@@ -1166,11 +1268,12 @@ export function HorizontalBarChart({
 }: HorizontalBarChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
-  const revealed = useMountedReveal(animated);
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
   const maxVal = Math.max(1, ...data.map((d) => d.value));
 
   return (
     <div
+      ref={containerRef}
       className={cn("relative flex w-full flex-col gap-xs", className)}
       data-node-id="1999:12621"
       onMouseMove={onMouseMove}
@@ -1212,9 +1315,9 @@ export function HorizontalBarChart({
                   backgroundColor: color,
                   opacity: hoveredIdx === null || isHovered ? 1 : 0.6,
                   transitionProperty: "width, opacity",
-                  transitionDuration: animated ? "480ms, 150ms" : "0ms, 150ms",
-                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1), ease",
-                  transitionDelay: animated ? `${Math.min(idx * 45, 220)}ms, 0ms` : "0ms, 0ms",
+                  transitionDuration: animated ? "820ms, 150ms" : "0ms, 150ms",
+                  transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1), ease",
+                  transitionDelay: animated ? `${Math.min(idx * 75, 420)}ms, 0ms` : "0ms, 0ms",
                 }}
               >
                 {labelInside && (
@@ -1343,6 +1446,8 @@ export function PieChart({
     idx: number;
   } | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
+  const uid = React.useId();
 
   const hoveredIdx = hoveredTarget?.ring === "primary" ? hoveredTarget.idx : null;
   const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
@@ -1352,6 +1457,8 @@ export function PieChart({
   const baseR = size / 2 - pad;
   const primaryOuterR = outerRing ? baseR * 0.62 : baseR;
   const innerR = outerRing ? 0 : primaryOuterR * innerRadiusRatio;
+  const maskR = (baseR + 16) / 2;
+  const maskStrokeW = baseR + 16;
 
   const effectiveActiveIdx = hoveredIdx ?? activeIndex ?? null;
 
@@ -1437,6 +1544,7 @@ export function PieChart({
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "relative flex flex-col items-center justify-center gap-md",
         showLegend && "sm:flex-row",
@@ -1461,10 +1569,33 @@ export function PieChart({
           role="img"
           aria-label={innerRadiusRatio > 0 && !outerRing ? "도넛 차트" : "파이 차트"}
         >
-          <g
-            className={animated ? "animate-chart-pop" : undefined}
-            style={animated ? { transformOrigin: `${cx}px ${cy}px` } : undefined}
-          >
+          <defs>
+            <mask
+              id={`pv-pie-mask-${uid}`}
+              maskUnits="userSpaceOnUse"
+              x={-20}
+              y={-20}
+              width={size + 40}
+              height={size + 40}
+            >
+              <circle
+                cx={cx}
+                cy={cy}
+                r={maskR}
+                fill="none"
+                stroke="white"
+                strokeWidth={maskStrokeW}
+                pathLength={100}
+                strokeDasharray="101"
+                strokeDashoffset={revealed ? 0 : 101}
+                transform={`rotate(-90 ${cx} ${cy})`}
+                className={animated && revealed ? "animate-chart-draw" : undefined}
+              />
+            </mask>
+          </defs>
+
+          {/* 12시 방향부터 시계방향 360° 스위프 리빌 */}
+          <g mask={animated ? `url(#pv-pie-mask-${uid})` : undefined}>
             {slices.map((s) => {
               const dimmed =
                 hoveredTarget !== null
@@ -1476,6 +1607,7 @@ export function PieChart({
                   className="transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
                   style={{
                     transformOrigin: `${cx}px ${cy}px`,
+                    transformBox: "view-box",
                     transform: s.isExpanded ? "scale(1.06)" : "scale(1)",
                   }}
                 >
@@ -1489,29 +1621,6 @@ export function PieChart({
                     className="cursor-pointer transition-opacity duration-150"
                     opacity={dimmed ? 0.55 : 1}
                   />
-                  {showLabels && s.pct >= 7 && (
-                    <text
-                      x={s.labelX}
-                      y={s.labelY + 3}
-                      textAnchor={
-                        labelType === "name"
-                          ? Math.cos(s.midAngle) >= 0.1
-                            ? "start"
-                            : Math.cos(s.midAngle) <= -0.1
-                              ? "end"
-                              : "middle"
-                          : "middle"
-                      }
-                      className={cn(
-                        "pointer-events-none font-mono text-[10px] font-medium tabular-nums",
-                        labelType === "name"
-                          ? "fill-muted-foreground font-sans"
-                          : "fill-primary-foreground"
-                      )}
-                    >
-                      {formatSliceLabel(s)}
-                    </text>
-                  )}
                 </g>
               );
             })}
@@ -1535,6 +1644,42 @@ export function PieChart({
               );
             })}
           </g>
+
+          {showLabels &&
+            slices.map((s) =>
+              s.pct >= 7 ? (
+                <text
+                  key={`lbl-${s.name}`}
+                  x={s.labelX}
+                  y={s.labelY + 3}
+                  textAnchor={
+                    labelType === "name"
+                      ? Math.cos(s.midAngle) >= 0.1
+                        ? "start"
+                        : Math.cos(s.midAngle) <= -0.1
+                          ? "end"
+                          : "middle"
+                      : "middle"
+                  }
+                  className={cn(
+                    "pointer-events-none font-mono text-[10px] font-medium tabular-nums",
+                    labelType === "name"
+                      ? "fill-muted-foreground font-sans"
+                      : "fill-primary-foreground",
+                    animated && revealed && "animate-chart-fade"
+                  )}
+                  style={
+                    !revealed
+                      ? { opacity: 0 }
+                      : animated
+                        ? { animationDelay: "520ms" }
+                        : undefined
+                  }
+                >
+                  {formatSliceLabel(s)}
+                </text>
+              ) : null
+            )}
         </svg>
 
         {!outerRing && innerRadiusRatio > 0 && (centerValue !== undefined || centerLabel !== undefined) && (
@@ -1638,7 +1783,8 @@ export function RadialChart({
 }: RadialChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
-  const revealed = useMountedReveal(animated);
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
+  const uid = React.useId();
   const cx = size / 2;
   const cy = variant === "stacked" ? size * 0.62 : size / 2;
   const strokeW = data.length === 1 ? 14 : Math.max(8, Math.floor(44 / data.length));
@@ -1659,6 +1805,7 @@ export function RadialChart({
 
     return (
       <div
+        ref={containerRef}
         className={cn("relative flex items-center justify-center", className)}
         data-node-id="1999:13634"
       >
@@ -1672,6 +1819,28 @@ export function RadialChart({
           }}
         >
           <svg width={size} height={size * 0.72} role="img" aria-label="방사형 스택 차트">
+            <defs>
+              <mask
+                id={`pv-radial-mask-${uid}`}
+                maskUnits="userSpaceOnUse"
+                x={0}
+                y={0}
+                width={size}
+                height={size * 0.72}
+              >
+                <path
+                  d={arc(180, 360)}
+                  fill="none"
+                  stroke="white"
+                  strokeWidth={24}
+                  strokeLinecap="round"
+                  pathLength={100}
+                  strokeDasharray="101"
+                  strokeDashoffset={revealed ? 0 : 101}
+                  className={animated && revealed ? "animate-chart-draw" : undefined}
+                />
+              </mask>
+            </defs>
             <path
               d={arc(180, 360)}
               fill="none"
@@ -1679,10 +1848,7 @@ export function RadialChart({
               strokeWidth={14}
               strokeLinecap="round"
             />
-            <g
-              className={animated ? "animate-chart-pop" : undefined}
-              style={animated ? { transformOrigin: `${cx}px ${cy}px` } : undefined}
-            >
+            <g mask={animated ? `url(#pv-radial-mask-${uid})` : undefined}>
               {data.map((item, idx) => {
                 const span = (item.value / total) * 180;
                 const endDeg = startDeg + span;
@@ -1741,6 +1907,7 @@ export function RadialChart({
 
   return (
     <div
+      ref={containerRef}
       className={cn("relative flex items-center justify-center", className)}
       data-node-id="1999:13634"
     >
@@ -1818,9 +1985,9 @@ export function RadialChart({
                     opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.45}
                     style={{
                       transitionProperty: "stroke-dashoffset, opacity",
-                      transitionDuration: animated ? "560ms, 150ms" : "0ms, 150ms",
+                      transitionDuration: animated ? "1000ms, 150ms" : "0ms, 150ms",
                       transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1), ease",
-                      transitionDelay: animated ? `${Math.min(idx * 65, 240)}ms, 0ms` : "0ms, 0ms",
+                      transitionDelay: animated ? `${Math.min(idx * 100, 420)}ms, 0ms` : "0ms, 0ms",
                     }}
                   />
                 </g>
@@ -1915,6 +2082,7 @@ export function RadarChart({
 }: RadarChartProps) {
   const [hoveredAxis, setHoveredAxis] = React.useState<number | null>(null);
   const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const { ref: containerRef, revealed } = useInViewReveal(animated);
   const cx = size / 2;
   const cy = size / 2;
   const maxR = size / 2 - 34;
@@ -1944,6 +2112,7 @@ export function RadarChart({
 
   return (
     <div
+      ref={containerRef}
       className={cn("relative flex items-center justify-center", className)}
       data-node-id="1999:12670"
     >
@@ -2036,7 +2205,7 @@ export function RadarChart({
             );
           })}
 
-          {/* 시리즈 폴리곤 + 옵션 꼭짓점 도트 */}
+          {/* 시리즈 폴리곤 + 옵션 꼭짓점 도트 (중심→꼭짓점 확장 모션) */}
           {series.map((s, sIdx) => {
             const color = getSeriesColor(s, sIdx);
             const pts = data.map((row, i) => {
@@ -2047,14 +2216,22 @@ export function RadarChart({
             return (
               <g
                 key={s.key}
-                className={animated ? "animate-chart-pop" : undefined}
+                className={animated && revealed ? "animate-chart-radar" : undefined}
                 style={
-                  animated
+                  !revealed
                     ? {
                         transformOrigin: `${cx}px ${cy}px`,
-                        animationDelay: `${sIdx * 80}ms`,
+                        transformBox: "view-box",
+                        transform: "scale(0.04)",
+                        opacity: 0,
                       }
-                    : undefined
+                    : animated
+                      ? {
+                          transformOrigin: `${cx}px ${cy}px`,
+                          transformBox: "view-box",
+                          animationDelay: `${sIdx * 140}ms`,
+                        }
+                      : undefined
                 }
               >
                 <polygon

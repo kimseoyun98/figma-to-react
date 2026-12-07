@@ -113,9 +113,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-chart-reveal-x,
+  .animate-chart-draw,
   .animate-chart-bar-y,
-  .animate-chart-pop {
+  .animate-chart-radar,
+  .animate-chart-fade {
     animation: none !important;
   }
 }
