@@ -91,6 +91,7 @@ const SAMPLE_BY_VARIANT: Record<TypographyVariant, string> = {
 
 export const typographyStory: Story = {
   name: "Typography",
+  section: "foundation",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-8995",
   controls: [
     {

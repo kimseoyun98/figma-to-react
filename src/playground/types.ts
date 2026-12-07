@@ -16,6 +16,8 @@ export type SetArg = (name: string, value: string | boolean) => void;
 export interface Story {
   /** 탭/제목에 표시될 이름 */
   name: string;
+  /** 사이드바 소속 섹션 (기본 "component", 디자인 토큰 문서는 "foundation") */
+  section?: "foundation" | "component";
   /** Figma 문서 링크 (선택) */
   docs?: string;
   /** 외부 참고 문서 링크 — Figma에 없는 컴포넌트용 (예: shadcn/ui 문서) */

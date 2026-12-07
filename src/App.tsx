@@ -1,6 +1,10 @@
 import * as React from "react";
+import { Search, X } from "lucide-react";
 import { Playground } from "./playground/Playground";
 import type { Story } from "./playground/types";
+import { foundationColorsStory } from "./stories/foundation-colors.story";
+import { foundationShadowsStory } from "./stories/foundation-shadows.story";
+import { foundationSpacingStory } from "./stories/foundation-spacing.story";
 import { accordionStory } from "./stories/accordion.story";
 import { alertStory } from "./stories/alert.story";
 import { alertDialogStory } from "./stories/alert-dialog.story";
@@ -60,8 +64,16 @@ import { toggleStory } from "./stories/toggle.story";
 import { tooltipStory } from "./stories/tooltip.story";
 import { typographyStory } from "./stories/typography.story";
 
-// P.V UI Kit 공식 컴포넌트 목록 (BO UI Kit 레거시 완전 제거)
-const STORIES: Story[] = [
+// P.V UI Kit 파운데이션 (Figma Foundation 계층: Colors · Typography · Spacing & Radius · Shadows)
+const FOUNDATION_STORIES: Story[] = [
+  foundationColorsStory,
+  typographyStory,
+  foundationSpacingStory,
+  foundationShadowsStory,
+];
+
+// P.V UI Kit 공식 UI 컴포넌트 목록
+const COMPONENT_STORIES: Story[] = [
   accordionStory,
   alertStory,
   alertDialogStory,
@@ -119,12 +131,13 @@ const STORIES: Story[] = [
   toastStory,
   toggleStory,          // Toggle & Toggle Group 통합
   tooltipStory,
-  typographyStory,
 ];
 
-// 사이드바 표시용 인덱스 순서 (알파벳 정렬)
-const navOrder = STORIES.map((_, i) => i).sort((a, b) =>
-  STORIES[a].name.localeCompare(STORIES[b].name)
+const STORIES: Story[] = [...FOUNDATION_STORIES, ...COMPONENT_STORIES];
+
+const foundationIndices = FOUNDATION_STORIES.map((_, i) => i);
+const componentIndices = COMPONENT_STORIES.map((_, i) => FOUNDATION_STORIES.length + i).sort(
+  (a, b) => STORIES[a].name.localeCompare(STORIES[b].name)
 );
 
 /** 스토리 이름을 URL 딥링크용 슬러그로 변환 (예: "Avatar & Avatar Group" → "avatar-avatar-group") */
@@ -154,6 +167,8 @@ function readDarkFromUrl(): boolean {
 export default function App() {
   const [active, setActive] = React.useState<number>(findStoryIndexFromUrl);
   const [dark, setDark] = React.useState<boolean>(readDarkFromUrl);
+  const [query, setQuery] = React.useState("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -178,7 +193,60 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  // 단축키 (`/` 또는 `⌘K` / `Ctrl+K`)로 사이드바 검색 포커스
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (
+        e.key === "/" &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !(e.target instanceof HTMLSelectElement) &&
+        !(e.target instanceof HTMLElement && e.target.isContentEditable)
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredFoundation = normalizedQuery
+    ? foundationIndices.filter((i) =>
+        STORIES[i].name.toLowerCase().includes(normalizedQuery)
+      )
+    : foundationIndices;
+  const filteredComponents = normalizedQuery
+    ? componentIndices.filter((i) =>
+        STORIES[i].name.toLowerCase().includes(normalizedQuery)
+      )
+    : componentIndices;
+
   const story = STORIES[active];
+
+  const renderNavItem = (idx: number) => {
+    const s = STORIES[idx];
+    return (
+      <button
+        key={s.name}
+        type="button"
+        onClick={() => setActive(idx)}
+        className={`w-full text-left px-2.5 py-1.5 rounded-radius-sm text-xs font-medium transition-colors ${
+          active === idx
+            ? "bg-primary text-primary-foreground font-semibold"
+            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        }`}
+      >
+        {s.name}
+      </button>
+    );
+  };
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
@@ -193,6 +261,7 @@ export default function App() {
             </span>
           </div>
           <button
+            type="button"
             onClick={() => setDark((d) => !d)}
             className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground text-xs"
             title="다크 모드 전환"
@@ -201,29 +270,77 @@ export default function App() {
           </button>
         </div>
 
-        {/* 카테고리/목록 */}
-        <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
-          {navOrder.map((idx) => {
-            const s = STORIES[idx];
-            return (
+        {/* 사이드바 검색 */}
+        <div className="px-2.5 pt-2.5 pb-1.5">
+          <div className="relative flex items-center">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-2.5 size-3.5 text-muted-foreground"
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  searchInputRef.current?.blur();
+                }
+              }}
+              placeholder="검색... (/)"
+              aria-label="컴포넌트 및 파운데이션 검색"
+              className="h-8 w-full rounded-radius-md border border-input bg-card ps-8 pe-7 text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-foreground/30 focus:ring-2 focus:ring-ring"
+            />
+            {query && (
               <button
-                key={s.name}
-                onClick={() => setActive(idx)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  active === idx
-                    ? "bg-primary text-primary-foreground font-semibold"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                }`}
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="검색어 지우기"
+                className="absolute end-1.5 rounded-radius-sm p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
-                {s.name}
+                <X className="size-3.5" />
               </button>
-            );
-          })}
+            )}
+          </div>
+        </div>
+
+        {/* 섹션별 목록 (Foundation / Components) */}
+        <nav className="flex-1 overflow-y-auto px-2 pb-3 pt-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-radius-full [&::-webkit-scrollbar-thumb]:bg-border hover:[&::-webkit-scrollbar-thumb]:bg-ring">
+          {filteredFoundation.length > 0 && (
+            <div className="mb-3">
+              <div className="flex items-center justify-between px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Foundation</span>
+                <span className="font-mono">{filteredFoundation.length}</span>
+              </div>
+              <div className="space-y-0.5">
+                {filteredFoundation.map(renderNavItem)}
+              </div>
+            </div>
+          )}
+
+          {filteredComponents.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Components</span>
+                <span className="font-mono">{filteredComponents.length}</span>
+              </div>
+              <div className="space-y-0.5">
+                {filteredComponents.map(renderNavItem)}
+              </div>
+            </div>
+          )}
+
+          {filteredFoundation.length === 0 && filteredComponents.length === 0 && (
+            <p className="px-2.5 py-6 text-center text-xs text-muted-foreground">
+              &ldquo;{query}&rdquo; 검색 결과 없음
+            </p>
+          )}
         </nav>
 
         {/* 푸터 */}
         <div className="px-4 py-2 border-t border-border text-[11px] text-muted-foreground font-mono">
-          총 {STORIES.length}개 컴포넌트
+          Foundation {FOUNDATION_STORIES.length} · Components {COMPONENT_STORIES.length}
         </div>
       </aside>
 
