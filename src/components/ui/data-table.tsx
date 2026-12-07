@@ -3,6 +3,7 @@ import { cn } from "../../lib/utils";
 import { Checkbox } from "./checkbox";
 import { Input } from "./input";
 import { Button } from "./button";
+import { Skeleton } from "./skeleton";
 import {
   Table,
   TableBody,
@@ -10,6 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  type TableAlign,
   type TableSortDirection,
 } from "./table";
 import {
@@ -21,16 +23,9 @@ import {
 /**
  * DataTable — P.V UI Kit Data Table 컴포넌트 (Page `1999:6573`, Frame `1999:9149`)
  *
- * - ComponentSets:
- *   - `Table Header` (`1999:9215` / `1999:9233`): Text / Sortable / Checkbox / Empty × Left / Right × Default / Hover / Active
- *   - `Table Cell` (`1999:9349` / `1999:9350`): Text (1 Line) / Text (2 Lines) / Checkbox / Slot × Left / Right × Default / Hover / Active
- * - 기능:
- *   - 컬럼 기반 선언형 렌더링 (`columns`, `data`, `getRowId`, `descriptionAccessor`)
- *   - 내장 컬럼 정렬 (오름차순 / 내림차순 / 해제)
- *   - 행 다중 선택 (전체 선택 / 부분 선택 indeterminate / 개별 선택)
- *   - 키워드 검색 필터링 툴바 + 커스텀 우측 액션 슬롯
- *   - 내장 클라이언트 페이지네이션, 빈 상태(Empty), 로딩 스켈레톤
- *   - `bordered` 외곽 보더 토글 및 `showRowBorder` 행 구분선 제어
+ * 상위 컴포넌트 조합 (Composition):
+ * - 테이블 구조 → `Table` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell`
+ * - 검색 / 행 선택 / 페이지네이션 / 로딩 → `Input` · `Checkbox` · `Button` · `Skeleton`
  */
 
 export interface DataTableColumn<T> {
@@ -49,8 +44,8 @@ export interface DataTableColumn<T> {
   sortable?: boolean;
   /** 정렬 기준 함수 (없으면 accessor 값으로 기본 비교) */
   sortFn?: (a: T, b: T) => number;
-  /** 정렬 방향 */
-  align?: "left" | "center" | "right";
+  /** 정렬 방향 (논리 정렬 `start`/`end` 포함 — RTL 자동 대응) */
+  align?: TableAlign;
   /** 컬럼 너비 (CSS 값) */
   width?: string;
   /** 헤더/셀 추가 클래스 */
@@ -92,6 +87,8 @@ export interface DataTableProps<T> {
   emptyMessage?: React.ReactNode;
   /** 행 클릭 이벤트 */
   onRowClick?: (row: T) => void;
+  /** 텍스트·레이아웃 방향 (`ltr` | `rtl`) */
+  dir?: "ltr" | "rtl";
   className?: string;
 }
 
@@ -113,6 +110,7 @@ export function DataTable<T extends Record<string, unknown>>({
   loading = false,
   emptyMessage = "표시할 데이터가 없습니다.",
   onRowClick,
+  dir,
   className,
 }: DataTableProps<T>) {
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -244,6 +242,7 @@ export function DataTable<T extends Record<string, unknown>>({
 
   return (
     <div
+      dir={dir}
       data-node-id="1999:9149"
       className={cn("flex w-full flex-col gap-sm", className)}
     >
@@ -272,7 +271,7 @@ export function DataTable<T extends Record<string, unknown>>({
       )}
 
       {/* 테이블 본체 */}
-      <Table bordered={bordered}>
+      <Table bordered={bordered} dir={dir}>
         <TableHeader>
           <TableRow showBorder={showRowBorder} className="hover:bg-transparent">
             {selectable && (
@@ -315,7 +314,7 @@ export function DataTable<T extends Record<string, unknown>>({
               >
                 {Array.from({ length: colSpanCount }).map((__, cellIdx) => (
                   <TableCell key={`sk-${rowIdx}-${cellIdx}`}>
-                    <div className="h-4 w-full animate-pulse rounded bg-muted" />
+                    <Skeleton variant="line" className="h-md w-full" />
                   </TableCell>
                 ))}
               </TableRow>

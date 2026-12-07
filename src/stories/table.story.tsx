@@ -13,8 +13,15 @@ import {
 import { DataTable, type DataTableColumn } from "../components/ui/data-table";
 import { Avatar } from "../components/ui/avatar";
 import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
+import { Button, IconButton } from "../components/ui/button";
 import { Checkbox } from "../components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../components/ui/menu";
 import {
   ChevronDownIcon,
   DownloadIcon,
@@ -125,14 +132,17 @@ function InteractiveDataTableDemo({
   paginated,
   bordered,
   loading,
+  dir,
 }: {
   selectable: boolean;
   searchable: boolean;
   paginated: boolean;
   bordered: boolean;
   loading: boolean;
+  dir: "ltr" | "rtl";
 }) {
   const [selectedIds, setSelectedIds] = React.useState<string[]>(["pay-1"]);
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   const columns: DataTableColumn<PaymentRow>[] = [
     {
@@ -173,7 +183,7 @@ function InteractiveDataTableDemo({
       header: "결제금액",
       accessorKey: "amount",
       sortable: true,
-      align: "right",
+      align: "end",
       cell: (row) => (
         <span className="font-mono font-medium text-foreground">
           ₩{row.amount.toLocaleString("ko-KR")}
@@ -183,23 +193,46 @@ function InteractiveDataTableDemo({
     {
       id: "actions",
       header: "",
-      align: "right",
+      align: "end",
       width: "48px",
-      cell: () => (
-        <button
-          type="button"
-          className="inline-flex size-7 items-center justify-center rounded-radius-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="행 더보기"
-        >
-          <MoreHorizontalIcon size={16} />
-        </button>
+      cell: (row) => (
+        <DropdownMenu dir={dir}>
+          <DropdownMenuTrigger asChild>
+            <IconButton
+              variant="ghost"
+              size="sm"
+              aria-label={`${row.orderNo} 행 더보기`}
+              icon={<MoreHorizontalIcon size={16} />}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onSelect={() => setLastAction(`${row.orderNo} 상세 보기`)}
+            >
+              결제 상세 보기
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => setLastAction(`${row.orderNo} 주문번호 복사`)}
+            >
+              주문번호 복사
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => setLastAction(`${row.orderNo} 결제 취소 요청`)}
+            >
+              결제 취소
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ];
 
   return (
-    <div className="w-full max-w-4xl p-xs">
+    <div className="flex w-full max-w-4xl flex-col gap-xs p-xs">
       <DataTable
+        dir={dir}
         data={SAMPLE_PAYMENTS}
         columns={columns}
         bordered={bordered}
@@ -218,6 +251,11 @@ function InteractiveDataTableDemo({
           </Button>
         }
       />
+      {lastAction && (
+        <p className="px-2xs text-xs text-muted-foreground">
+          최근 실행된 행 액션: <strong className="text-foreground">{lastAction}</strong>
+        </p>
+      )}
     </div>
   );
 }
@@ -235,6 +273,104 @@ const BASIC_INVOICES = [
   { invoice: "INV-004", status: "미결제", method: "신용카드", amount: "₩450,000" },
 ];
 
+const ACTION_PRODUCTS = [
+  { id: "p-1", name: "Payverse Enterprise API", price: "₩490,000 / 월", status: "활성" },
+  { id: "p-2", name: "실시간 정산 웹훅 애드온", price: "₩120,000 / 월", status: "활성" },
+  { id: "p-3", name: "글로벌 멀티통화 모듈", price: "₩290,000 / 월", status: "검토중" },
+];
+
+const RTL_INVOICES = [
+  { invoice: "INV001", status: "مدفوعة", method: "بطاقة ائتمان", amount: "$250.00" },
+  { invoice: "INV002", status: "قيد الانتظار", method: "PayPal", amount: "$150.00" },
+  { invoice: "INV003", status: "غير مدفوعة", method: "تحويل بنكي", amount: "$350.00" },
+  { invoice: "INV004", status: "مدفوعة", method: "بطاقة ائتمان", amount: "$450.00" },
+];
+
+function ActionsTableExample() {
+  const [products, setProducts] = React.useState(ACTION_PRODUCTS);
+
+  return (
+    <Table bordered>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead>상품명</TableHead>
+          <TableHead>상태</TableHead>
+          <TableHead align="end">요금</TableHead>
+          <TableHead align="end" className="w-[72px]">
+            액션
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {products.map((product) => (
+          <TableRow key={product.id}>
+            <TableCell className="font-medium">{product.name}</TableCell>
+            <TableCell>
+              <Badge variant={product.status === "활성" ? "primary" : "secondary"}>
+                {product.status}
+              </Badge>
+            </TableCell>
+            <TableCell align="end" className="font-mono">
+              {product.price}
+            </TableCell>
+            <TableCell align="end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`${product.name} 메뉴 열기`}
+                    icon={<MoreHorizontalIcon size={16} />}
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      setProducts((prev) =>
+                        prev.map((p) =>
+                          p.id === product.id
+                            ? { ...p, status: p.status === "활성" ? "검토중" : "활성" }
+                            : p
+                        )
+                      )
+                    }
+                  >
+                    상태 전환
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      setProducts((prev) => [
+                        ...prev,
+                        {
+                          ...product,
+                          id: `${product.id}-${Date.now()}`,
+                          name: `${product.name} (복사본)`,
+                        },
+                      ])
+                    }
+                  >
+                    복제
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={products.length <= 1}
+                    onSelect={() =>
+                      setProducts((prev) => prev.filter((p) => p.id !== product.id))
+                    }
+                  >
+                    삭제
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 export const tableStory: Story = {
   name: "Table & Data Table",
   docs: "https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1999-6573",
@@ -244,25 +380,50 @@ export const tableStory: Story = {
     { type: "boolean", name: "paginated", label: "페이지네이션", default: true },
     { type: "boolean", name: "bordered", label: "외곽 보더 (bordered)", default: true },
     { type: "boolean", name: "loading", label: "로딩 스켈레톤", default: false },
+    {
+      type: "select",
+      name: "dir",
+      label: "Direction (LTR / RTL)",
+      options: ["ltr", "rtl"],
+      default: "ltr",
+    },
   ],
-  code: (args) => `import { DataTable, type DataTableColumn } from "pv-ui-kit";
+  code: (args) => `import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "pv-ui-kit";
 
-const columns: DataTableColumn<PaymentRow>[] = [
-  { id: "orderNo", header: "주문번호", accessorKey: "orderNo", sortable: true },
-  {
-    id: "merchant",
-    header: "가맹점",
-    accessorKey: "merchant",
-    descriptionFn: (row) => row.email,
-    sortable: true,
-  },
-  { id: "amount", header: "결제금액", accessorKey: "amount", sortable: true, align: "right" },
-];
-
-<DataTable
-  data={rows}
-  columns={columns}${args.bordered ? "" : "\n  bordered={false}"}${args.selectable ? "\n  selectable" : ""}${args.searchable ? "\n  searchable" : ""}${args.paginated ? "\n  paginated" : ""}${args.loading ? "\n  loading" : ""}
-/>`,
+<Table${args.bordered ? " bordered" : ""}${args.dir === "rtl" ? ' dir="rtl"' : ""}>
+  <TableCaption>최근 정산 인보이스 내역</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead className="w-[100px]">Invoice</TableHead>
+      <TableHead>Status</TableHead>
+      <TableHead>Method</TableHead>
+      <TableHead align="end">Amount</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell className="font-medium">INV-001</TableCell>
+      <TableCell>결제완료</TableCell>
+      <TableCell>신용카드</TableCell>
+      <TableCell align="end">₩250,000</TableCell>
+    </TableRow>
+  </TableBody>
+  <TableFooter>
+    <TableRow>
+      <TableCell colSpan={3}>합계</TableCell>
+      <TableCell align="end">₩1,200,000</TableCell>
+    </TableRow>
+  </TableFooter>
+</Table>`,
   render: (args) => (
     <InteractiveDataTableDemo
       selectable={Boolean(args.selectable)}
@@ -270,14 +431,115 @@ const columns: DataTableColumn<PaymentRow>[] = [
       paginated={Boolean(args.paginated)}
       bordered={Boolean(args.bordered)}
       loading={Boolean(args.loading)}
+      dir={(args.dir as "ltr" | "rtl") ?? "ltr"}
     />
   ),
   gallery: (
     <div className="flex w-full max-w-4xl flex-col gap-xl p-xs">
-      {/* 1. Table Header ComponentSet (1999:9215 / 1999:9233) */}
+      {/* 1. 기본 시맨틱 Table + Footer (shadcn table-demo / table-footer) */}
       <section className="flex flex-col gap-sm">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          1. Table Header (1999:9215 — Text / Sortable / Checkbox / Empty × Left / Right × State)
+          1. Table & Footer (TableCaption · TableHeader · TableBody · TableFooter)
+        </h4>
+        <Table bordered>
+          <TableCaption>최근 정산 인보이스 내역 (2026년 12월)</TableCaption>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[120px]">인보이스</TableHead>
+              <TableHead>상태</TableHead>
+              <TableHead>결제수단</TableHead>
+              <TableHead align="end">금액</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {BASIC_INVOICES.map((item) => (
+              <TableRow key={item.invoice}>
+                <TableCell className="font-mono font-medium">
+                  {item.invoice}
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      item.status === "결제완료"
+                        ? "primary"
+                        : item.status === "미결제"
+                        ? "destructive"
+                        : "secondary"
+                    }
+                  >
+                    {item.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>{item.method}</TableCell>
+                <TableCell align="end" className="font-mono">
+                  {item.amount}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={3}>합계</TableCell>
+              <TableCell align="end" className="font-mono font-semibold">
+                ₩1,200,000
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>
+      </section>
+
+      {/* 2. Row Actions with DropdownMenu (shadcn table-actions) */}
+      <section className="flex flex-col gap-sm">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          2. Row Actions (DropdownMenu + IconButton 조합)
+        </h4>
+        <ActionsTableExample />
+      </section>
+
+      {/* 3. RTL Table (shadcn table-rtl) */}
+      <section className="flex flex-col gap-sm">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          3. RTL Table (dir=&quot;rtl&quot; 논리 정렬 자동 반전)
+        </h4>
+        <Table dir="rtl" bordered>
+          <TableCaption>قائمة الفواتير الأخيرة الخاصة بك.</TableCaption>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[100px]">الفاتورة</TableHead>
+              <TableHead>الحالة</TableHead>
+              <TableHead>طريقة الدفع</TableHead>
+              <TableHead align="end">المبلغ</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {RTL_INVOICES.map((item) => (
+              <TableRow key={item.invoice}>
+                <TableCell className="font-mono font-medium">
+                  {item.invoice}
+                </TableCell>
+                <TableCell>{item.status}</TableCell>
+                <TableCell>{item.method}</TableCell>
+                <TableCell align="end" className="font-mono">
+                  {item.amount}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={3}>الإجمالي</TableCell>
+              <TableCell align="end" className="font-mono font-semibold">
+                $1,200.00
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>
+      </section>
+
+      {/* 4. Table Header ComponentSet (1999:9215 / 1999:9233) */}
+      <section className="flex flex-col gap-sm">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          4. Table Header (1999:9215 — Text / Sortable / Checkbox / Empty × Left / Right × State)
         </h4>
         <Table bordered>
           <TableHeader>
@@ -337,10 +599,10 @@ const columns: DataTableColumn<PaymentRow>[] = [
         </Table>
       </section>
 
-      {/* 2. Table Cell ComponentSet (1999:9349 / 1999:9350) */}
+      {/* 5. Table Cell ComponentSet (1999:9349 / 1999:9350) */}
       <section className="flex flex-col gap-sm">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          2. Table Cell (1999:9349 — 1 Line / 2 Lines / Checkbox / Slot × Left / Right × State)
+          5. Table Cell (1999:9349 — 1 Line / 2 Lines / Checkbox / Slot × Left / Right × State)
         </h4>
         <Table bordered>
           <TableHeader>
@@ -386,10 +648,25 @@ const columns: DataTableColumn<PaymentRow>[] = [
                 </div>
               </TableCell>
               <TableCell align="right">
-                <div className="flex items-center justify-end gap-xs text-muted-foreground">
-                  <FileIcon size={14} />
-                  <TrashIcon size={14} />
-                  <SettingsIcon size={14} />
+                <div className="inline-flex items-center gap-3xs">
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    aria-label="문서"
+                    icon={<FileIcon size={14} />}
+                  />
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    aria-label="삭제"
+                    icon={<TrashIcon size={14} />}
+                  />
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    aria-label="설정"
+                    icon={<SettingsIcon size={14} />}
+                  />
                 </div>
               </TableCell>
             </TableRow>
@@ -397,10 +674,10 @@ const columns: DataTableColumn<PaymentRow>[] = [
         </Table>
       </section>
 
-      {/* 3. Figma Data Table Examples (1999:9149) */}
+      {/* 6. Figma Data Table Examples (1999:9149) */}
       <section className="flex flex-col gap-md">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          3. Figma Data Table Examples (Action Icons / Badges / Member Roster)
+          6. Figma Data Table Examples (Action Icons / Badges / Member Roster)
         </h4>
 
         {/* Example A: Action Icons */}
@@ -428,10 +705,25 @@ const columns: DataTableColumn<PaymentRow>[] = [
                 <TableCell>Table cell</TableCell>
                 <TableCell>Table cell</TableCell>
                 <TableCell align="right">
-                  <div className="inline-flex items-center gap-sm text-foreground">
-                    <FileIcon size={14} />
-                    <TrashIcon size={14} />
-                    <SettingsIcon size={14} />
+                  <div className="inline-flex items-center gap-3xs">
+                    <IconButton
+                      variant="ghost"
+                      size="xs"
+                      aria-label={`행 ${idx + 1} 문서`}
+                      icon={<FileIcon size={14} />}
+                    />
+                    <IconButton
+                      variant="ghost"
+                      size="xs"
+                      aria-label={`행 ${idx + 1} 삭제`}
+                      icon={<TrashIcon size={14} />}
+                    />
+                    <IconButton
+                      variant="ghost"
+                      size="xs"
+                      aria-label={`행 ${idx + 1} 설정`}
+                      icon={<SettingsIcon size={14} />}
+                    />
                   </div>
                 </TableCell>
               </TableRow>
@@ -468,7 +760,12 @@ const columns: DataTableColumn<PaymentRow>[] = [
                 </div>
               </TableCell>
               <TableCell align="right">
-                <MoreHorizontalIcon size={16} className="inline text-foreground" />
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label="예제 B 행 1 더보기"
+                  icon={<MoreHorizontalIcon size={16} />}
+                />
               </TableCell>
             </TableRow>
             <TableRow>
@@ -491,7 +788,12 @@ const columns: DataTableColumn<PaymentRow>[] = [
                 </div>
               </TableCell>
               <TableCell align="right">
-                <MoreHorizontalIcon size={16} className="inline text-foreground" />
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label="예제 B 행 2 더보기"
+                  icon={<MoreHorizontalIcon size={16} />}
+                />
               </TableCell>
             </TableRow>
           </TableBody>
@@ -541,58 +843,6 @@ const columns: DataTableColumn<PaymentRow>[] = [
               </TableRow>
             ))}
           </TableBody>
-        </Table>
-      </section>
-
-      {/* 4. 기본 시맨틱 Table (TableHeader / TableBody / TableFooter) */}
-      <section className="flex flex-col gap-sm">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          4. 기본 시맨틱 Table (TableHeader / TableBody / TableFooter)
-        </h4>
-        <Table bordered>
-          <TableCaption>최근 정산 인보이스 내역 (2026년 12월)</TableCaption>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="w-[120px]">인보이스</TableHead>
-              <TableHead>상태</TableHead>
-              <TableHead>결제수단</TableHead>
-              <TableHead align="right">금액</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {BASIC_INVOICES.map((item) => (
-              <TableRow key={item.invoice}>
-                <TableCell className="font-mono font-medium">
-                  {item.invoice}
-                </TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      item.status === "결제완료"
-                        ? "primary"
-                        : item.status === "미결제"
-                        ? "destructive"
-                        : "secondary"
-                    }
-                  >
-                    {item.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{item.method}</TableCell>
-                <TableCell align="right" className="font-mono">
-                  {item.amount}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={3}>합계</TableCell>
-              <TableCell align="right" className="font-mono font-semibold">
-                ₩1,200,000
-              </TableCell>
-            </TableRow>
-          </TableFooter>
         </Table>
       </section>
     </div>
