@@ -156,6 +156,114 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
 );
 ChartTooltip.displayName = "ChartTooltip";
 
+// ================= Motion & Dynamic Floating Tooltip Helpers =================
+interface ChartPointer {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function useChartPointer() {
+  const [pointer, setPointer] = React.useState<ChartPointer | null>(null);
+
+  const onMouseMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPointer({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      width: rect.width,
+      height: rect.height,
+    });
+  }, []);
+
+  const onMouseLeave = React.useCallback(() => {
+    setPointer(null);
+  }, []);
+
+  return { pointer, onMouseMove, onMouseLeave };
+}
+
+function useMountedReveal(animated: boolean) {
+  const [revealed, setRevealed] = React.useState(!animated);
+
+  React.useEffect(() => {
+    if (!animated) {
+      setRevealed(true);
+      return;
+    }
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => setRevealed(true));
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [animated]);
+
+  return revealed;
+}
+
+interface FloatingChartTooltipProps extends ChartTooltipProps {
+  /** 차트 컨테이너 기준 마우스 포인터 위치 */
+  pointer?: ChartPointer | null;
+  /** 데이터 컬럼/포인트 기준 X 비율 (0~100, 지정 시 X 위치를 포인트에 스냅) */
+  anchorXPct?: number;
+  /** 데이터 포인트 기준 Y 비율 (0~100, pointer가 없을 때 폴백) */
+  anchorYPct?: number;
+}
+
+function FloatingChartTooltip({
+  pointer,
+  anchorXPct,
+  anchorYPct = 18,
+  className,
+  style,
+  ...props
+}: FloatingChartTooltipProps) {
+  const useAnchorX = anchorXPct !== undefined;
+  const xRatio = useAnchorX
+    ? anchorXPct / 100
+    : pointer && pointer.width > 0
+      ? pointer.x / pointer.width
+      : 0.5;
+  const flipLeft = xRatio > 0.54;
+
+  const yRatio =
+    pointer && pointer.height > 0 ? pointer.y / pointer.height : anchorYPct / 100;
+  const flipUp = yRatio > 0.72;
+
+  const leftVal = useAnchorX
+    ? `${anchorXPct.toFixed(2)}%`
+    : pointer
+      ? `${Math.round(pointer.x)}px`
+      : "50%";
+
+  const topVal = pointer
+    ? `${Math.max(8, Math.min(Math.round(pointer.y), Math.max(24, pointer.height - 16)))}px`
+    : `${Math.max(6, Math.min(anchorYPct, 78)).toFixed(1)}%`;
+
+  const tx = flipLeft ? "calc(-100% - 14px)" : "14px";
+  const ty = flipUp ? "calc(-100% - 10px)" : "-10px";
+
+  return (
+    <ChartTooltip
+      {...props}
+      style={{
+        left: leftVal,
+        top: topVal,
+        transform: `translate(${tx}, ${ty})`,
+        ...style,
+      }}
+      className={cn(
+        "pointer-events-none absolute z-20 will-change-transform transition-[left,top,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+        className
+      )}
+    />
+  );
+}
+
 // ================= ChartContainer =================
 export interface ChartContainerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -378,6 +486,8 @@ export interface LineChartProps {
   xTickInterval?: number;
   /** SVG 내부 좌표계 너비 (기본: `520`, 풀폭 대시보드 카드는 `960` 권장) */
   viewBoxWidth?: number;
+  /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   /** 툴팁 인디케이터 형태 */
   tooltipIndicator?: ChartTooltipIndicator;
   valueFormatter?: (value: number) => string;
@@ -402,11 +512,13 @@ export function LineChart({
   showLabels = false,
   xTickInterval,
   viewBoxWidth = 520,
+  animated = true,
   tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: LineChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
   const uid = React.useId();
   const isStacked = stacked || expanded;
 
@@ -462,6 +574,7 @@ export function LineChart({
   const gridLines = [0, 0.25, 0.5, 0.75, 1];
   const tickStep =
     xTickInterval ?? (data.length > 12 ? Math.max(1, Math.ceil(data.length / 7)) : 1);
+  const animKey = `${data.length}-${series.map((s) => s.key).join(",")}-${curve}-${stacked}-${expanded}`;
 
   const getPoint = (idx: number, val: number) => ({
     x: padL + idx * stepX,
@@ -469,7 +582,15 @@ export function LineChart({
   });
 
   return (
-    <div className={cn("relative w-full", className)} data-node-id="1999:12545">
+    <div
+      className={cn("relative w-full", className)}
+      data-node-id="1999:12545"
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => {
+        onMouseLeave();
+        setHoveredIdx(null);
+      }}
+    >
       <svg
         viewBox={`0 0 ${chartW} ${chartH}`}
         className="w-full overflow-visible"
@@ -493,6 +614,17 @@ export function LineChart({
               </linearGradient>
             );
           })}
+          <clipPath id={`pv-clip-${uid}`}>
+            <rect
+              key={animKey}
+              x={padL - 12}
+              y={0}
+              width={innerW + padR + 24}
+              height={chartH}
+              className={animated ? "animate-chart-reveal-x" : undefined}
+              style={{ transformOrigin: `${padL}px 0px` }}
+            />
+          </clipPath>
         </defs>
 
         {/* 가로 실선 그리드 (+ 옵션 Y축 눈금) */}
@@ -528,70 +660,86 @@ export function LineChart({
             );
           })}
 
-        {/* 시리즈 곡선 / 직선 / 계단 */}
-        {series.map((s, sIdx) => {
-          const color = getSeriesColor(s, sIdx);
-          const bounds = seriesBounds[sIdx];
-          if (!bounds || bounds.length === 0) return null;
-          const pts = bounds.map((b, idx) => getPoint(idx, b.high));
-          const lowPts = bounds.map((b, idx) => getPoint(idx, b.low));
-          const curvePath = buildLinePath(pts, curve);
-          const areaPath = isStacked
-            ? `${curvePath} ${buildReverseBoundarySegment(lowPts, curve)} Z`
-            : `${curvePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
+        {/* 시리즈 곡선 / 직선 / 계단 (좌→우 리빌 클립 적용) */}
+        <g clipPath={`url(#pv-clip-${uid})`}>
+          {series.map((s, sIdx) => {
+            const color = getSeriesColor(s, sIdx);
+            const bounds = seriesBounds[sIdx];
+            if (!bounds || bounds.length === 0) return null;
+            const pts = bounds.map((b, idx) => getPoint(idx, b.high));
+            const lowPts = bounds.map((b, idx) => getPoint(idx, b.low));
+            const curvePath = buildLinePath(pts, curve);
+            const areaPath = isStacked
+              ? `${curvePath} ${buildReverseBoundarySegment(lowPts, curve)} Z`
+              : `${curvePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`;
 
-          return (
-            <g key={s.key}>
-              {area && (
+            return (
+              <g key={s.key}>
+                {area && (
+                  <path
+                    d={areaPath}
+                    fill={gradient ? `url(#pv-area-${uid}-${s.key})` : color}
+                    fillOpacity={gradient ? 1 : 0.38}
+                  />
+                )}
                 <path
-                  d={areaPath}
-                  fill={gradient ? `url(#pv-area-${uid}-${s.key})` : color}
-                  fillOpacity={gradient ? 1 : 0.38}
+                  d={curvePath}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-              )}
-              <path
-                d={curvePath}
-                fill="none"
-                stroke={color}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {pts.map((p, i) => {
-                const visible = showDots || hoveredIdx === i;
-                const dotFill = dotColors ? dotColors[i % dotColors.length] : color;
-                const rawVal = Number(data[i]?.[s.key] ?? 0);
-                return (
-                  <g key={i}>
-                    {visible && (
-                      <circle
-                        cx={p.x}
-                        cy={p.y}
-                        r={hoveredIdx === i ? 4.5 : dotColors ? 4 : 3}
-                        fill={dotFill}
-                        stroke="rgb(var(--card))"
-                        strokeWidth={2}
-                        className="transition-all duration-150"
-                      />
-                    )}
-                    {showLabels && (
-                      <text
-                        x={p.x}
-                        y={p.y - 8}
-                        textAnchor="middle"
-                        className="fill-foreground font-mono text-[10px] font-medium tabular-nums"
-                      >
-                        {valueFormatter(rawVal)}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
+                {pts.map((p, i) => {
+                  const visible = showDots || hoveredIdx === i;
+                  const dotFill = dotColors ? dotColors[i % dotColors.length] : color;
+                  const rawVal = Number(data[i]?.[s.key] ?? 0);
+                  return (
+                    <g key={i}>
+                      {visible && (
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={hoveredIdx === i ? 4.5 : dotColors ? 4 : 3}
+                          fill={dotFill}
+                          stroke="rgb(var(--card))"
+                          strokeWidth={2}
+                          className="transition-all duration-150"
+                        />
+                      )}
+                      {showLabels && (
+                        <text
+                          x={p.x}
+                          y={p.y - 8}
+                          textAnchor="middle"
+                          className="fill-foreground font-mono text-[10px] font-medium tabular-nums"
+                        >
+                          {valueFormatter(rawVal)}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </g>
 
-        {/* 호버 크로스헤어 & 투명 히트영역 */}
+        {/* 부드럽게 이동하는 호버 크로스헤어 */}
+        {hoveredIdx !== null && data[hoveredIdx] && (
+          <line
+            x1={0}
+            y1={padT}
+            x2={0}
+            y2={padT + innerH}
+            stroke="currentColor"
+            className="pointer-events-none text-border transition-transform duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
+            strokeWidth={1}
+            style={{ transform: `translateX(${(padL + hoveredIdx * stepX).toFixed(2)}px)` }}
+          />
+        )}
+
+        {/* 투명 히트영역 & X축 눈금 */}
         {data.map((row, idx) => {
           const x = padL + idx * stepX;
           const hitW = Math.max(12, stepX);
@@ -601,20 +749,8 @@ export function LineChart({
             <g
               key={idx}
               onMouseEnter={() => setHoveredIdx(idx)}
-              onMouseLeave={() => setHoveredIdx(null)}
               className="cursor-pointer"
             >
-              {hoveredIdx === idx && (
-                <line
-                  x1={x}
-                  y1={padT}
-                  x2={x}
-                  y2={padT + innerH}
-                  stroke="currentColor"
-                  className="text-border"
-                  strokeWidth={1}
-                />
-              )}
               <rect
                 x={x - hitW / 2}
                 y={padT}
@@ -638,8 +774,10 @@ export function LineChart({
       </svg>
 
       {hoveredIdx !== null && data[hoveredIdx] && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-xs top-xs z-10 animate-in fade-in-0 duration-100"
+        <FloatingChartTooltip
+          pointer={pointer}
+          anchorXPct={((padL + hoveredIdx * stepX) / chartW) * 100}
+          anchorYPct={20}
           label={String(data[hoveredIdx][xKey])}
           indicator={tooltipIndicator}
           rows={series.map((s, sIdx) => {
@@ -699,6 +837,8 @@ export interface BarChartProps {
   xTickInterval?: number;
   /** SVG 내부 좌표계 너비 (기본: `520`, 풀폭 대시보드 카드는 `960` 권장) */
   viewBoxWidth?: number;
+  /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   tooltipIndicator?: ChartTooltipIndicator;
   valueFormatter?: (value: number) => string;
   className?: string;
@@ -719,11 +859,13 @@ export function BarChart({
   barRadius = 6,
   xTickInterval,
   viewBoxWidth = 520,
+  animated = true,
   tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: BarChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
 
   const { minVal, maxVal, hasNegative } = React.useMemo(() => {
     let max = 0;
@@ -775,7 +917,15 @@ export function BarChart({
     xTickInterval ?? (data.length > 12 ? Math.max(1, Math.ceil(data.length / 7)) : 1);
 
   return (
-    <div className={cn("relative w-full", className)} data-node-id="1999:12561">
+    <div
+      className={cn("relative w-full", className)}
+      data-node-id="1999:12561"
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => {
+        onMouseLeave();
+        setHoveredIdx(null);
+      }}
+    >
       <svg
         viewBox={`0 0 ${chartW} ${chartH}`}
         className="w-full overflow-visible"
@@ -857,7 +1007,6 @@ export function BarChart({
             <g
               key={idx}
               onMouseEnter={() => setHoveredIdx(idx)}
-              onMouseLeave={() => setHoveredIdx(null)}
               className="cursor-pointer"
             >
               <rect
@@ -892,7 +1041,18 @@ export function BarChart({
                     : getSeriesColor(s, sIdx);
 
                 return (
-                  <g key={s.key}>
+                  <g
+                    key={s.key}
+                    className={animated ? "animate-chart-bar-y" : undefined}
+                    style={
+                      animated
+                        ? {
+                            transformOrigin: `0px ${zeroY}px`,
+                            animationDelay: `${Math.min(idx * 18 + sIdx * 35, 240)}ms`,
+                          }
+                        : undefined
+                    }
+                  >
                     <rect
                       x={x}
                       y={y}
@@ -903,7 +1063,7 @@ export function BarChart({
                       stroke={isActive ? "rgb(var(--foreground))" : "none"}
                       strokeWidth={isActive ? 1.5 : 0}
                       strokeDasharray={isActive ? "4 2" : undefined}
-                      className="transition-opacity duration-150"
+                      className="transition-[y,height,opacity,fill] duration-300 ease-[cubic-bezier(0.2,0,0,1)]"
                       opacity={baseOpacity}
                     />
                     {showLabels && !stacked && (
@@ -947,8 +1107,10 @@ export function BarChart({
       </svg>
 
       {hoveredIdx !== null && data[hoveredIdx] && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-xs top-xs z-10 animate-in fade-in-0 duration-100"
+        <FloatingChartTooltip
+          pointer={pointer}
+          anchorXPct={((padL + groupW * hoveredIdx + groupW / 2) / chartW) * 100}
+          anchorYPct={20}
           label={String(data[hoveredIdx][xKey])}
           indicator={tooltipIndicator}
           rows={series.map((s, sIdx) => {
@@ -987,6 +1149,8 @@ export interface HorizontalBarChartProps {
   showValues?: boolean;
   /** 카테고리 라벨을 막대 안쪽에 배치 (`Bar Chart - Custom Label`) */
   labelInside?: boolean;
+  /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   valueFormatter?: (value: number) => string;
   className?: string;
 }
@@ -996,16 +1160,24 @@ export function HorizontalBarChart({
   unit,
   showValues = false,
   labelInside = false,
+  animated = true,
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: HorizontalBarChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const revealed = useMountedReveal(animated);
   const maxVal = Math.max(1, ...data.map((d) => d.value));
 
   return (
     <div
       className={cn("relative flex w-full flex-col gap-xs", className)}
       data-node-id="1999:12621"
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => {
+        onMouseLeave();
+        setHoveredIdx(null);
+      }}
     >
       {data.map((item, idx) => {
         const pct = Math.max(labelInside ? 18 : 4, (item.value / maxVal) * 100);
@@ -1015,7 +1187,6 @@ export function HorizontalBarChart({
           <div
             key={item.label}
             onMouseEnter={() => setHoveredIdx(idx)}
-            onMouseLeave={() => setHoveredIdx(null)}
             className={cn(
               "grid cursor-pointer items-center gap-sm",
               labelInside
@@ -1033,13 +1204,17 @@ export function HorizontalBarChart({
             <div className="flex h-[34px] w-full items-center gap-xs">
               <div
                 className={cn(
-                  "flex h-full items-center rounded-radius-sm transition-all duration-200 ease-[cubic-bezier(0.2,0,0,1)]",
+                  "flex h-full items-center overflow-hidden rounded-radius-sm",
                   labelInside && "px-sm"
                 )}
                 style={{
-                  width: `${pct}%`,
+                  width: revealed ? `${pct}%` : "0%",
                   backgroundColor: color,
                   opacity: hoveredIdx === null || isHovered ? 1 : 0.6,
+                  transitionProperty: "width, opacity",
+                  transitionDuration: animated ? "480ms, 150ms" : "0ms, 150ms",
+                  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1), ease",
+                  transitionDelay: animated ? `${Math.min(idx * 45, 220)}ms, 0ms` : "0ms, 0ms",
                 }}
               >
                 {labelInside && (
@@ -1060,8 +1235,9 @@ export function HorizontalBarChart({
       })}
 
       {hoveredIdx !== null && data[hoveredIdx] && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-0 top-0 z-10 animate-in fade-in-0 duration-100"
+        <FloatingChartTooltip
+          pointer={pointer}
+          anchorYPct={((hoveredIdx + 0.5) / Math.max(1, data.length)) * 100}
           rows={[
             {
               label: data[hoveredIdx].label,
@@ -1110,6 +1286,8 @@ export interface PieChartProps {
   activeIndex?: number;
   /** 호버 또는 `activeIndex` 슬라이스를 바깥으로 돌출 강조 (`Pie Chart - Donut Active`) */
   expandOnHover?: boolean;
+  /** 마운트·상태 전환 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   tooltipIndicator?: ChartTooltipIndicator;
   valueFormatter?: (value: number) => string;
   className?: string;
@@ -1155,6 +1333,7 @@ export function PieChart({
   labelType = "value",
   activeIndex,
   expandOnHover = false,
+  animated = true,
   tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
@@ -1163,6 +1342,7 @@ export function PieChart({
     ring: "primary" | "outer";
     idx: number;
   } | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
 
   const hoveredIdx = hoveredTarget?.ring === "primary" ? hoveredTarget.idx : null;
   const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
@@ -1185,24 +1365,28 @@ export function PieChart({
 
     const isExpanded =
       (expandOnHover || activeIndex !== undefined) && effectiveActiveIdx === idx;
-    const sliceOuterR = isExpanded ? primaryOuterR + 6 : primaryOuterR;
-    const d = buildPieSlicePath(cx, cy, sliceOuterR, innerR, startAngle, endAngle);
+    const d = buildPieSlicePath(cx, cy, primaryOuterR, innerR, startAngle, endAngle);
 
     const labelRadius =
       labelType === "name"
-        ? sliceOuterR + 14
+        ? primaryOuterR + 14
         : innerR > 0
-          ? (sliceOuterR + innerR) / 2
-          : sliceOuterR * 0.64;
+          ? (primaryOuterR + innerR) / 2
+          : primaryOuterR * 0.64;
+
+    const anchorR = innerR > 0 ? (primaryOuterR + innerR) / 2 : primaryOuterR * 0.6;
 
     return {
       ...item,
       color: item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length],
       idx,
       d,
+      isExpanded,
       midAngle,
       labelX: cx + labelRadius * Math.cos(midAngle),
       labelY: cy + labelRadius * Math.sin(midAngle),
+      anchorX: cx + anchorR * Math.cos(midAngle),
+      anchorY: cy + anchorR * Math.sin(midAngle),
       pct: Math.round((item.value / total) * 100),
     };
   });
@@ -1211,17 +1395,21 @@ export function PieChart({
     if (!outerRing || outerRing.length === 0) return [];
     const outerTotal = outerRing.reduce((sum, d) => sum + d.value, 0) || 1;
     const ringInnerR = baseR * 0.7;
+    const outerAnchorR = (baseR + ringInnerR) / 2;
     let angleAcc = -Math.PI / 2;
     return outerRing.map((item, idx) => {
       const angle = (item.value / outerTotal) * Math.PI * 2;
       const startAngle = angleAcc;
       const endAngle = angleAcc + angle;
+      const midAngle = (startAngle + endAngle) / 2;
       angleAcc = endAngle;
       return {
         ...item,
         color: item.color ?? PV_CHART_COLORS[(idx + 1) % PV_CHART_COLORS.length],
         idx,
         d: buildPieSlicePath(cx, cy, baseR, ringInnerR, startAngle, endAngle),
+        anchorX: cx + outerAnchorR * Math.cos(midAngle),
+        anchorY: cy + outerAnchorR * Math.sin(midAngle),
         pct: Math.round((item.value / outerTotal) * 100),
       };
     });
@@ -1256,7 +1444,15 @@ export function PieChart({
       )}
       data-node-id="1999:13457"
     >
-      <div className="relative" style={{ width: size, height: size }}>
+      <div
+        className="relative"
+        style={{ width: size, height: size }}
+        onMouseMove={onMouseMove}
+        onMouseLeave={() => {
+          onMouseLeave();
+          setHoveredTarget(null);
+        }}
+      >
         <svg
           width={size}
           height={size}
@@ -1265,68 +1461,80 @@ export function PieChart({
           role="img"
           aria-label={innerRadiusRatio > 0 && !outerRing ? "도넛 차트" : "파이 차트"}
         >
-          {slices.map((s) => {
-            const dimmed =
-              hoveredTarget !== null
-                ? !(hoveredTarget.ring === "primary" && hoveredTarget.idx === s.idx)
-                : activeIndex !== undefined && activeIndex !== s.idx;
-            return (
-              <g key={s.name}>
+          <g
+            className={animated ? "animate-chart-pop" : undefined}
+            style={animated ? { transformOrigin: `${cx}px ${cy}px` } : undefined}
+          >
+            {slices.map((s) => {
+              const dimmed =
+                hoveredTarget !== null
+                  ? !(hoveredTarget.ring === "primary" && hoveredTarget.idx === s.idx)
+                  : activeIndex !== undefined && activeIndex !== s.idx;
+              return (
+                <g
+                  key={s.name}
+                  className="transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)]"
+                  style={{
+                    transformOrigin: `${cx}px ${cy}px`,
+                    transform: s.isExpanded ? "scale(1.06)" : "scale(1)",
+                  }}
+                >
+                  <path
+                    d={s.d}
+                    fill={s.color}
+                    stroke={separator || outerRing ? "rgb(var(--card))" : "none"}
+                    strokeWidth={separator || outerRing ? 2 : 0}
+                    onMouseEnter={() => setHoveredTarget({ ring: "primary", idx: s.idx })}
+                    onMouseLeave={() => setHoveredTarget(null)}
+                    className="cursor-pointer transition-opacity duration-150"
+                    opacity={dimmed ? 0.55 : 1}
+                  />
+                  {showLabels && s.pct >= 7 && (
+                    <text
+                      x={s.labelX}
+                      y={s.labelY + 3}
+                      textAnchor={
+                        labelType === "name"
+                          ? Math.cos(s.midAngle) >= 0.1
+                            ? "start"
+                            : Math.cos(s.midAngle) <= -0.1
+                              ? "end"
+                              : "middle"
+                          : "middle"
+                      }
+                      className={cn(
+                        "pointer-events-none font-mono text-[10px] font-medium tabular-nums",
+                        labelType === "name"
+                          ? "fill-muted-foreground font-sans"
+                          : "fill-primary-foreground"
+                      )}
+                    >
+                      {formatSliceLabel(s)}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+
+            {outerSlices.map((s) => {
+              const dimmed =
+                hoveredTarget !== null &&
+                !(hoveredTarget.ring === "outer" && hoveredTarget.idx === s.idx);
+              return (
                 <path
+                  key={`outer-${s.name}`}
                   d={s.d}
                   fill={s.color}
-                  stroke={separator || outerRing ? "rgb(var(--card))" : "none"}
-                  strokeWidth={separator || outerRing ? 2 : 0}
-                  onMouseEnter={() => setHoveredTarget({ ring: "primary", idx: s.idx })}
+                  stroke="rgb(var(--card))"
+                  strokeWidth={2}
+                  onMouseEnter={() => setHoveredTarget({ ring: "outer", idx: s.idx })}
                   onMouseLeave={() => setHoveredTarget(null)}
-                  className="cursor-pointer transition-all duration-150"
+                  className="cursor-pointer transition-opacity duration-150"
                   opacity={dimmed ? 0.55 : 1}
                 />
-                {showLabels && s.pct >= 7 && (
-                  <text
-                    x={s.labelX}
-                    y={s.labelY + 3}
-                    textAnchor={
-                      labelType === "name"
-                        ? Math.cos(s.midAngle) >= 0.1
-                          ? "start"
-                          : Math.cos(s.midAngle) <= -0.1
-                            ? "end"
-                            : "middle"
-                        : "middle"
-                    }
-                    className={cn(
-                      "pointer-events-none font-mono text-[10px] font-medium tabular-nums",
-                      labelType === "name"
-                        ? "fill-muted-foreground font-sans"
-                        : "fill-primary-foreground"
-                    )}
-                  >
-                    {formatSliceLabel(s)}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-
-          {outerSlices.map((s) => {
-            const dimmed =
-              hoveredTarget !== null &&
-              !(hoveredTarget.ring === "outer" && hoveredTarget.idx === s.idx);
-            return (
-              <path
-                key={`outer-${s.name}`}
-                d={s.d}
-                fill={s.color}
-                stroke="rgb(var(--card))"
-                strokeWidth={2}
-                onMouseEnter={() => setHoveredTarget({ ring: "outer", idx: s.idx })}
-                onMouseLeave={() => setHoveredTarget(null)}
-                className="cursor-pointer transition-opacity duration-150"
-                opacity={dimmed ? 0.55 : 1}
-              />
-            );
-          })}
+              );
+            })}
+          </g>
         </svg>
 
         {!outerRing && innerRadiusRatio > 0 && (centerValue !== undefined || centerLabel !== undefined) && (
@@ -1341,22 +1549,24 @@ export function PieChart({
             </span>
           </div>
         )}
-      </div>
 
-      {!showLegend && hoverOnlySlice && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-0 top-0 z-10 animate-in fade-in-0 duration-100"
-          indicator={tooltipIndicator}
-          rows={[
-            {
-              label: hoverOnlySlice.name,
-              value: valueFormatter(hoverOnlySlice.value),
-              unit: `(${hoverOnlySlice.pct}%)`,
-              color: hoverOnlySlice.color,
-            },
-          ]}
-        />
-      )}
+        {!showLegend && hoverOnlySlice && (
+          <FloatingChartTooltip
+            pointer={pointer}
+            anchorXPct={pointer ? undefined : (hoverOnlySlice.anchorX / size) * 100}
+            anchorYPct={(hoverOnlySlice.anchorY / size) * 100}
+            indicator={tooltipIndicator}
+            rows={[
+              {
+                label: hoverOnlySlice.name,
+                value: valueFormatter(hoverOnlySlice.value),
+                unit: `(${hoverOnlySlice.pct}%)`,
+                color: hoverOnlySlice.color,
+              },
+            ]}
+          />
+        )}
+      </div>
 
       {showLegend && (
         <div className="flex flex-col gap-2xs text-xs">
@@ -1406,6 +1616,8 @@ export interface RadialChartProps {
   showGrid?: boolean;
   /** 각 링 시작점 좌측에 라벨 표시 여부 (`Radial Chart - Label` 변형) */
   showLabels?: boolean;
+  /** 마운트·데이터 전환 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   centerValue?: React.ReactNode;
   centerLabel?: React.ReactNode;
   valueFormatter?: (value: number) => string;
@@ -1418,12 +1630,15 @@ export function RadialChart({
   variant = "full",
   showGrid = false,
   showLabels = false,
+  animated = true,
   centerValue,
   centerLabel,
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: RadialChartProps) {
   const [hoveredIdx, setHoveredIdx] = React.useState<number | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
+  const revealed = useMountedReveal(animated);
   const cx = size / 2;
   const cy = variant === "stacked" ? size * 0.62 : size / 2;
   const strokeW = data.length === 1 ? 14 : Math.max(8, Math.floor(44 / data.length));
@@ -1447,7 +1662,15 @@ export function RadialChart({
         className={cn("relative flex items-center justify-center", className)}
         data-node-id="1999:13634"
       >
-        <div className="relative" style={{ width: size, height: size * 0.72 }}>
+        <div
+          className="relative"
+          style={{ width: size, height: size * 0.72 }}
+          onMouseMove={onMouseMove}
+          onMouseLeave={() => {
+            onMouseLeave();
+            setHoveredIdx(null);
+          }}
+        >
           <svg width={size} height={size * 0.72} role="img" aria-label="방사형 스택 차트">
             <path
               d={arc(180, 360)}
@@ -1456,26 +1679,31 @@ export function RadialChart({
               strokeWidth={14}
               strokeLinecap="round"
             />
-            {data.map((item, idx) => {
-              const span = (item.value / total) * 180;
-              const endDeg = startDeg + span;
-              const pathD = arc(startDeg, endDeg);
-              startDeg = endDeg;
-              const color = item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length];
-              return (
-                <path
-                  key={item.label}
-                  d={pathD}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={14}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                  className="cursor-pointer transition-opacity duration-150"
-                  opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.5}
-                />
-              );
-            })}
+            <g
+              className={animated ? "animate-chart-pop" : undefined}
+              style={animated ? { transformOrigin: `${cx}px ${cy}px` } : undefined}
+            >
+              {data.map((item, idx) => {
+                const span = (item.value / total) * 180;
+                const endDeg = startDeg + span;
+                const pathD = arc(startDeg, endDeg);
+                startDeg = endDeg;
+                const color = item.color ?? PV_CHART_COLORS[idx % PV_CHART_COLORS.length];
+                return (
+                  <path
+                    key={item.label}
+                    d={pathD}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={14}
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    className="cursor-pointer transition-opacity duration-150"
+                    opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.5}
+                  />
+                );
+              })}
+            </g>
           </svg>
           <div className="pointer-events-none absolute inset-x-0 bottom-sm flex flex-col items-center gap-3xs text-center">
             <span className="text-h2 tabular-nums text-foreground">
@@ -1487,6 +1715,22 @@ export function RadialChart({
               {hoveredIdx !== null ? data[hoveredIdx].label : centerLabel}
             </span>
           </div>
+
+          {hoveredIdx !== null && data[hoveredIdx] && (
+            <FloatingChartTooltip
+              pointer={pointer}
+              anchorYPct={24}
+              rows={[
+                {
+                  label: data[hoveredIdx].label,
+                  value: valueFormatter(data[hoveredIdx].value),
+                  color:
+                    data[hoveredIdx].color ??
+                    PV_CHART_COLORS[hoveredIdx % PV_CHART_COLORS.length],
+                },
+              ]}
+            />
+          )}
         </div>
       </div>
     );
@@ -1500,7 +1744,15 @@ export function RadialChart({
       className={cn("relative flex items-center justify-center", className)}
       data-node-id="1999:13634"
     >
-      <div className="relative" style={{ width: size, height: size }}>
+      <div
+        className="relative"
+        style={{ width: size, height: size }}
+        onMouseMove={onMouseMove}
+        onMouseLeave={() => {
+          onMouseLeave();
+          setHoveredIdx(null);
+        }}
+      >
         <svg
           width={size}
           height={size}
@@ -1561,10 +1813,15 @@ export function RadialChart({
                     stroke={color}
                     strokeWidth={strokeW}
                     strokeDasharray={circ}
-                    strokeDashoffset={dashOffset}
+                    strokeDashoffset={revealed ? dashOffset : circ}
                     strokeLinecap="butt"
-                    className="transition-all duration-300"
                     opacity={hoveredIdx === null || hoveredIdx === idx ? 1 : 0.45}
+                    style={{
+                      transitionProperty: "stroke-dashoffset, opacity",
+                      transitionDuration: animated ? "560ms, 150ms" : "0ms, 150ms",
+                      transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1), ease",
+                      transitionDelay: animated ? `${Math.min(idx * 65, 240)}ms, 0ms` : "0ms, 0ms",
+                    }}
                   />
                 </g>
                 {showLabels && (
@@ -1594,23 +1851,24 @@ export function RadialChart({
             </span>
           </div>
         )}
-      </div>
 
-      {centerValue === undefined && hoveredIdx !== null && data[hoveredIdx] && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-0 top-0 z-10 animate-in fade-in-0 duration-100"
-          rows={[
-            {
-              label: data[hoveredIdx].label,
-              value: valueFormatter(data[hoveredIdx].value),
-              unit: data[hoveredIdx].max ? `/ ${data[hoveredIdx].max}` : undefined,
-              color:
-                data[hoveredIdx].color ??
-                PV_CHART_COLORS[hoveredIdx % PV_CHART_COLORS.length],
-            },
-          ]}
-        />
-      )}
+        {centerValue === undefined && hoveredIdx !== null && data[hoveredIdx] && (
+          <FloatingChartTooltip
+            pointer={pointer}
+            anchorYPct={20}
+            rows={[
+              {
+                label: data[hoveredIdx].label,
+                value: valueFormatter(data[hoveredIdx].value),
+                unit: data[hoveredIdx].max ? `/ ${data[hoveredIdx].max}` : undefined,
+                color:
+                  data[hoveredIdx].color ??
+                  PV_CHART_COLORS[hoveredIdx % PV_CHART_COLORS.length],
+              },
+            ]}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -1633,6 +1891,8 @@ export interface RadarChartProps {
   showDots?: boolean;
   /** 호버 시 축별 툴팁 표시 여부 (기본: `true`) */
   showTooltip?: boolean;
+  /** 마운트 시 모션 활성화 여부 (기본: `true`) */
+  animated?: boolean;
   tooltipIndicator?: ChartTooltipIndicator;
   valueFormatter?: (value: number) => string;
   className?: string;
@@ -1648,11 +1908,13 @@ export function RadarChart({
   linesOnly = false,
   showDots = false,
   showTooltip = true,
+  animated = true,
   tooltipIndicator = "dot",
   valueFormatter = (v) => v.toLocaleString("ko-KR"),
   className,
 }: RadarChartProps) {
   const [hoveredAxis, setHoveredAxis] = React.useState<number | null>(null);
+  const { pointer, onMouseMove, onMouseLeave } = useChartPointer();
   const cx = size / 2;
   const cy = size / 2;
   const maxR = size / 2 - 34;
@@ -1678,159 +1940,185 @@ export function RadarChart({
     };
   };
 
+  const hoveredHit = hoveredAxis !== null ? pointAt(hoveredAxis, maxR * 0.75) : null;
+
   return (
     <div
       className={cn("relative flex items-center justify-center", className)}
       data-node-id="1999:12670"
     >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="overflow-visible"
-        role="img"
-        aria-label="레이더 차트"
+      <div
+        className="relative"
+        style={{ width: size, height: size }}
+        onMouseMove={onMouseMove}
+        onMouseLeave={() => {
+          onMouseLeave();
+          setHoveredAxis(null);
+        }}
       >
-        {/* 그리드 (다각형 / 원형 / 채움 / 없음) */}
-        {gridType === "polygon" &&
-          levels.map((lv) => {
-            const poly = data
-              .map((_, i) => {
-                const p = pointAt(i, maxR * lv);
-                return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-              })
-              .join(" ");
-            return (
-              <polygon
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="overflow-visible"
+          role="img"
+          aria-label="레이더 차트"
+        >
+          {/* 그리드 (다각형 / 원형 / 채움 / 없음) */}
+          {gridType === "polygon" &&
+            levels.map((lv) => {
+              const poly = data
+                .map((_, i) => {
+                  const p = pointAt(i, maxR * lv);
+                  return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+                })
+                .join(" ");
+              return (
+                <polygon
+                  key={lv}
+                  points={poly}
+                  fill={gridFilled && lv === 1 ? "rgb(var(--primary))" : "none"}
+                  fillOpacity={gridFilled && lv === 1 ? 0.08 : 0}
+                  stroke="currentColor"
+                  className="text-border"
+                  strokeWidth={1}
+                />
+              );
+            })}
+
+          {gridType === "circle" &&
+            levels.map((lv) => (
+              <circle
                 key={lv}
-                points={poly}
+                cx={cx}
+                cy={cy}
+                r={maxR * lv}
                 fill={gridFilled && lv === 1 ? "rgb(var(--primary))" : "none"}
                 fillOpacity={gridFilled && lv === 1 ? 0.08 : 0}
                 stroke="currentColor"
                 className="text-border"
                 strokeWidth={1}
               />
-            );
-          })}
+            ))}
 
-        {gridType === "circle" &&
-          levels.map((lv) => (
-            <circle
-              key={lv}
-              cx={cx}
-              cy={cy}
-              r={maxR * lv}
-              fill={gridFilled && lv === 1 ? "rgb(var(--primary))" : "none"}
-              fillOpacity={gridFilled && lv === 1 ? 0.08 : 0}
-              stroke="currentColor"
-              className="text-border"
-              strokeWidth={1}
-            />
-          ))}
-
-        {/* 방사 축선 + 축 라벨 */}
-        {data.map((row, i) => {
-          const edge = pointAt(i, maxR);
-          const lbl = pointAt(i, maxR + 18);
-          return (
-            <g key={i}>
-              {gridType !== "none" && (
-                <line
-                  x1={cx}
-                  y1={cy}
-                  x2={edge.x}
-                  y2={edge.y}
-                  stroke="currentColor"
-                  className={cn(
-                    "transition-colors",
-                    hoveredAxis === i ? "text-primary" : "text-border"
-                  )}
-                  strokeWidth={hoveredAxis === i ? 1.5 : 1}
-                />
-              )}
-              <text
-                x={lbl.x}
-                y={lbl.y + 4}
-                textAnchor="middle"
-                className={cn(
-                  "text-xs transition-colors",
-                  hoveredAxis === i ? "fill-foreground font-medium" : "fill-muted-foreground"
-                )}
-              >
-                {String(row[axisKey])}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* 시리즈 폴리곤 + 옵션 꼭짓점 도트 */}
-        {series.map((s, sIdx) => {
-          const color = getSeriesColor(s, sIdx);
-          const pts = data.map((row, i) => {
-            const v = Number(row[s.key] ?? 0);
-            return pointAt(i, (v / maxVal) * maxR);
-          });
-          const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-          return (
-            <g key={s.key}>
-              <polygon
-                points={poly}
-                fill={linesOnly ? "none" : color}
-                fillOpacity={linesOnly ? 0 : sIdx === 0 ? 0.55 : 0.75}
-                stroke={color}
-                strokeWidth={linesOnly ? 2 : 1.5}
-              />
-              {pts.map((p, i) => {
-                if (!showDots && hoveredAxis !== i) return null;
-                return (
-                  <circle
-                    key={i}
-                    cx={p.x}
-                    cy={p.y}
-                    r={hoveredAxis === i ? 4.5 : 3.5}
-                    fill={color}
-                    stroke="rgb(var(--card))"
-                    strokeWidth={1.5}
-                  />
-                );
-              })}
-            </g>
-          );
-        })}
-
-        {/* 축별 투명 호버 히트 영역 */}
-        {showTooltip &&
-          data.map((_, i) => {
-            const hit = pointAt(i, maxR * 0.75);
+          {/* 방사 축선 + 축 라벨 */}
+          {data.map((row, i) => {
+            const edge = pointAt(i, maxR);
+            const lbl = pointAt(i, maxR + 18);
             return (
-              <circle
-                key={`hit-${i}`}
-                cx={hit.x}
-                cy={hit.y}
-                r={22}
-                fill="transparent"
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredAxis(i)}
-                onMouseLeave={() => setHoveredAxis(null)}
-              />
+              <g key={i}>
+                {gridType !== "none" && (
+                  <line
+                    x1={cx}
+                    y1={cy}
+                    x2={edge.x}
+                    y2={edge.y}
+                    stroke="currentColor"
+                    className={cn(
+                      "transition-colors",
+                      hoveredAxis === i ? "text-primary" : "text-border"
+                    )}
+                    strokeWidth={hoveredAxis === i ? 1.5 : 1}
+                  />
+                )}
+                <text
+                  x={lbl.x}
+                  y={lbl.y + 4}
+                  textAnchor="middle"
+                  className={cn(
+                    "text-xs transition-colors",
+                    hoveredAxis === i ? "fill-foreground font-medium" : "fill-muted-foreground"
+                  )}
+                >
+                  {String(row[axisKey])}
+                </text>
+              </g>
             );
           })}
-      </svg>
 
-      {showTooltip && hoveredAxis !== null && data[hoveredAxis] && (
-        <ChartTooltip
-          className="pointer-events-none absolute right-0 top-0 z-10 animate-in fade-in-0 duration-100"
-          label={String(data[hoveredAxis][axisKey])}
-          indicator={tooltipIndicator}
-          rows={series.map((s, sIdx) => ({
-            label: s.label,
-            value: valueFormatter(Number(data[hoveredAxis][s.key] ?? 0)),
-            unit: s.unit,
-            color: getSeriesColor(s, sIdx),
-            icon: s.icon,
-          }))}
-        />
-      )}
+          {/* 시리즈 폴리곤 + 옵션 꼭짓점 도트 */}
+          {series.map((s, sIdx) => {
+            const color = getSeriesColor(s, sIdx);
+            const pts = data.map((row, i) => {
+              const v = Number(row[s.key] ?? 0);
+              return pointAt(i, (v / maxVal) * maxR);
+            });
+            const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            return (
+              <g
+                key={s.key}
+                className={animated ? "animate-chart-pop" : undefined}
+                style={
+                  animated
+                    ? {
+                        transformOrigin: `${cx}px ${cy}px`,
+                        animationDelay: `${sIdx * 80}ms`,
+                      }
+                    : undefined
+                }
+              >
+                <polygon
+                  points={poly}
+                  fill={linesOnly ? "none" : color}
+                  fillOpacity={linesOnly ? 0 : sIdx === 0 ? 0.55 : 0.75}
+                  stroke={color}
+                  strokeWidth={linesOnly ? 2 : 1.5}
+                />
+                {pts.map((p, i) => {
+                  if (!showDots && hoveredAxis !== i) return null;
+                  return (
+                    <circle
+                      key={i}
+                      cx={p.x}
+                      cy={p.y}
+                      r={hoveredAxis === i ? 4.5 : 3.5}
+                      fill={color}
+                      stroke="rgb(var(--card))"
+                      strokeWidth={1.5}
+                      className="transition-all duration-150"
+                    />
+                  );
+                })}
+              </g>
+            );
+          })}
+
+          {/* 축별 투명 호버 히트 영역 */}
+          {showTooltip &&
+            data.map((_, i) => {
+              const hit = pointAt(i, maxR * 0.75);
+              return (
+                <circle
+                  key={`hit-${i}`}
+                  cx={hit.x}
+                  cy={hit.y}
+                  r={22}
+                  fill="transparent"
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredAxis(i)}
+                  onMouseLeave={() => setHoveredAxis(null)}
+                />
+              );
+            })}
+        </svg>
+
+        {showTooltip && hoveredAxis !== null && data[hoveredAxis] && hoveredHit && (
+          <FloatingChartTooltip
+            pointer={pointer}
+            anchorXPct={(hoveredHit.x / size) * 100}
+            anchorYPct={(hoveredHit.y / size) * 100}
+            label={String(data[hoveredAxis][axisKey])}
+            indicator={tooltipIndicator}
+            rows={series.map((s, sIdx) => ({
+              label: s.label,
+              value: valueFormatter(Number(data[hoveredAxis][s.key] ?? 0)),
+              unit: s.unit,
+              color: getSeriesColor(s, sIdx),
+              icon: s.icon,
+            }))}
+          />
+        )}
+      </div>
     </div>
   );
 }

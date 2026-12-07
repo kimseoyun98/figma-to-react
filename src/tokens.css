@@ -111,3 +111,11 @@
   --sidebar-border: 38 38 38; /* #262626 — Neutral 800 */
   --sidebar-ring: 115 115 115; /* #737373 — Neutral 500 */
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-chart-reveal-x,
+  .animate-chart-bar-y,
+  .animate-chart-pop {
+    animation: none !important;
+  }
+}

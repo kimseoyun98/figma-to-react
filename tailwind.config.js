@@ -156,6 +156,25 @@ export default {
         overlay:
           "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)",
       },
+      keyframes: {
+        "chart-reveal-x": {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
+        "chart-bar-y": {
+          "0%": { transform: "scaleY(0)", opacity: "0.2" },
+          "100%": { transform: "scaleY(1)", opacity: "1" },
+        },
+        "chart-pop": {
+          "0%": { transform: "scale(0.88)", opacity: "0" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+      },
+      animation: {
+        "chart-reveal-x": "chart-reveal-x 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "chart-bar-y": "chart-bar-y 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        "chart-pop": "chart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+      },
     },
   },
   plugins: [],
