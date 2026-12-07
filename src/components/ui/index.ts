@@ -27,6 +27,7 @@ export * from "./input-otp";
 export * from "./kbd";
 export * from "./label";
 export * from "./menu";
+export * from "./native-select";
 export * from "./overlay";
 export * from "./pagination";
 export * from "./popover";
@@ -45,6 +46,7 @@ export * from "./toast";
 export * from "./toggle";
 export * from "./toggle-group";
 export * from "./tooltip";
+export * from "./typography";
 
 // P.V UI Kit 확장 컴포넌트
 export { Slider } from "./slider";

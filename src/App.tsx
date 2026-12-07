@@ -36,6 +36,7 @@ import { labelStory } from "./stories/label.story";
 import { markerStory } from "./stories/marker.story";
 import { menuStory } from "./stories/menu.story";
 import { menubarStory } from "./stories/menubar.story";
+import { nativeSelectStory } from "./stories/native-select.story";
 import { navigationMenuStory } from "./stories/navigation-menu.story";
 import { paginationStory } from "./stories/pagination.story";
 import { popoverStory } from "./stories/popover.story";
@@ -57,6 +58,7 @@ import { textareaStory } from "./stories/textarea.story";
 import { toastStory } from "./stories/toast.story";
 import { toggleStory } from "./stories/toggle.story";
 import { tooltipStory } from "./stories/tooltip.story";
+import { typographyStory } from "./stories/typography.story";
 
 // P.V UI Kit 공식 컴포넌트 목록 (BO UI Kit 레거시 완전 제거)
 const STORIES: Story[] = [
@@ -95,6 +97,7 @@ const STORIES: Story[] = [
   markerStory,
   menuStory,            // Dropdown Menu
   menubarStory,
+  nativeSelectStory,
   navigationMenuStory,
   paginationStory,
   popoverStory,
@@ -116,6 +119,7 @@ const STORIES: Story[] = [
   toastStory,
   toggleStory,          // Toggle & Toggle Group 통합
   tooltipStory,
+  typographyStory,
 ];
 
 // 사이드바 표시용 인덱스 순서 (알파벳 정렬)

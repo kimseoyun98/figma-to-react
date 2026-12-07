@@ -38,7 +38,7 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 
 ## 주요 특징
 
-- **순수 P.V UI Kit 100% 반영** — Figma `P.V UI Kit`의 모든 활성 컴포넌트(60개 매니페스트 항목, 56개 플레이그라운드 스토리)를 1:1 토큰 기반으로 구현 (`[OFF]` 아카이브 제외).
+- **순수 P.V UI Kit 100% 반영** — Figma `P.V UI Kit`의 모든 활성 컴포넌트(60개 매니페스트 항목, 58개 플레이그라운드 스토리)를 1:1 토큰 기반으로 구현 (`[OFF]` 아카이브 제외).
 - **Tailwind 불필요 (소비 앱 기준)** — `pv-ui-kit/styles.css`에 디자인 토큰과 컴포넌트 스타일이 포함되며 전역 preflight 충돌이 없습니다.
 - **ESM · CommonJS · TypeScript** — 듀얼 번들 및 `.d.ts` / `.d.cts` 타입 선언 제공.
 - **다크 모드 & 테마 커스터마이징** — 루트에 `class="dark"` 적용으로 다크 모드 전환, CSS 변수(`--primary`, `--muted-foreground`, `--chart-1`~`--chart-5`, `--radius` 등) 재정의 가능.
@@ -60,6 +60,7 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 | Switch | `Switch` |
 | Slider | `Slider` |
 | Select | `Select` |
+| Native Select | `NativeSelect`, `NativeSelectOption`, `NativeSelectOptGroup` |
 | Combobox | `Combobox`, `ComboBox` |
 | Calendar / Date Picker | `Calendar`, `DatePicker` |
 | Field / Label | `Field`, `Label` |
@@ -93,7 +94,7 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 | Collapsible | `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent` |
 | Resizable | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` |
 | Carousel | `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `CarouselDots`, `useCarousel` |
-| Scroll Area | `ScrollArea` |
+| Scroll Area | `ScrollArea`, `ScrollBar` |
 | Separator | `Separator` |
 | Aspect Ratio | `AspectRatio` |
 
@@ -111,6 +112,7 @@ npm run build:lib      # ESM/CJS + .d.ts + styles.css 라이브러리 빌드
 | Marker | `Marker` |
 | Kbd | `Kbd` |
 | Code Block | `CodeBlock`, `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton`, `CodeBlockContent`, `CodeBlockLine`, `CodeBlockFooter`, `useHighlightedCode`, `highlightCode` |
+| Typography | `Typography`, `TypographyH1`, `TypographyH2`, `TypographyH3`, `TypographyH4`, `TypographyP`, `TypographyLead`, `TypographyLarge`, `TypographySmall`, `TypographyCaption`, `TypographyMuted`, `TypographyBlockquote`, `TypographyInlineCode`, `TypographyList`, `Typeset` |
 | Empty | `Empty` |
 
 ### 6. 오버레이 & 피드백 (Overlays & Feedback)

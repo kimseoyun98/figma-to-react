@@ -1,4 +1,9 @@
-import { ScrollArea, ScrollBar } from "../components/ui/scroll-area";
+import {
+  ScrollArea,
+  ScrollBar,
+  type ScrollAreaOrientation,
+  type ScrollAreaVisibility,
+} from "../components/ui/scroll-area";
 import { Separator } from "../components/ui/separator";
 import type { Story } from "../playground/types";
 
@@ -23,31 +28,72 @@ export const scrollAreaStory: Story = {
       options: ["vertical", "horizontal", "both"],
       default: "vertical",
     },
+    {
+      type: "select",
+      name: "scrollbarVisibility",
+      label: "scrollbarVisibility",
+      options: ["auto", "hover", "always"],
+      default: "auto",
+    },
   ],
-  render: (args) =>
-    args.orientation === "horizontal" ? (
-      <ScrollArea
-        bordered={Boolean(args.bordered)}
-        orientation="horizontal"
-        className="w-[360px]"
-      >
-        <div className="flex w-max gap-sm pb-2xs">
-          {ARTWORKS.map((art) => (
-            <figure key={art.artist} className="w-[140px] shrink-0">
+  render: (args) => {
+    const orientation = args.orientation as ScrollAreaOrientation;
+    const visibility = args.scrollbarVisibility as ScrollAreaVisibility;
+
+    if (orientation === "horizontal") {
+      return (
+        <ScrollArea
+          bordered={Boolean(args.bordered)}
+          orientation="horizontal"
+          scrollbarVisibility={visibility}
+          className="w-[360px]"
+        >
+          <div className="flex w-max gap-sm pb-2xs">
+            {ARTWORKS.map((art) => (
+              <figure key={art.artist} className="w-[140px] shrink-0">
+                <div
+                  className={`h-[160px] w-full rounded-radius-md bg-gradient-to-br ${art.tone}`}
+                />
+                <figcaption className="mt-xs text-xs text-muted-foreground">
+                  Photo by <span className="font-medium text-foreground">{art.artist}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
+      );
+    }
+
+    if (orientation === "both") {
+      return (
+        <ScrollArea
+          bordered={Boolean(args.bordered)}
+          orientation="both"
+          scrollbarVisibility={visibility}
+          className="h-[220px] w-[320px]"
+        >
+          <div className="w-[520px] space-y-xs text-sm text-foreground">
+            <p className="font-medium">2D Scrollable Matrix</p>
+            {TAGS.map((tag, idx) => (
               <div
-                className={`h-[160px] w-full rounded-radius-md bg-gradient-to-br ${art.tone}`}
-              />
-              <figcaption className="mt-xs text-xs text-muted-foreground">
-                Photo by <span className="font-medium text-foreground">{art.artist}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </ScrollArea>
-    ) : (
+                key={tag}
+                className="flex items-center justify-between border-b border-border py-2xs text-xs text-muted-foreground"
+              >
+                <span className="font-mono text-foreground">{tag}</span>
+                <span>P.V UI Kit · Cross-browser custom overlay scrollbar · row #{idx + 1}</span>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      );
+    }
+
+    return (
       <ScrollArea
         bordered={Boolean(args.bordered)}
-        orientation={args.orientation as "vertical" | "horizontal" | "both"}
+        orientation="vertical"
+        scrollbarVisibility={visibility}
         className="h-[220px] w-[240px]"
       >
         <p className="mb-sm text-sm font-medium leading-5 text-foreground">Tags</p>
@@ -60,7 +106,38 @@ export const scrollAreaStory: Story = {
           ))}
         </div>
       </ScrollArea>
-    ),
+    );
+  },
+  code: (args) => {
+    const orientation = String(args.orientation);
+    const vis = String(args.scrollbarVisibility);
+    const props = [
+      !args.bordered ? "bordered={false}" : "",
+      orientation !== "vertical" ? `orientation="${orientation}"` : "",
+      vis !== "auto" ? `scrollbarVisibility="${vis}"` : "",
+      orientation === "horizontal"
+        ? `className="w-[360px]"`
+        : orientation === "both"
+          ? `className="h-[220px] w-[320px]"`
+          : `className="h-[220px] w-[240px]"`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return [
+      `import { ScrollArea, ScrollBar } from "pv-ui-kit";`,
+      ``,
+      `export function ScrollAreaDemo() {`,
+      `  return (`,
+      `    <ScrollArea ${props}>`,
+      orientation === "horizontal"
+        ? `      <div className="flex w-max gap-sm">{/* horizontal items */}</div>\n      <ScrollBar orientation="horizontal" />`
+        : `      {/* scrollable content */}`,
+      `    </ScrollArea>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+  },
   gallery: (
     <div className="flex flex-col gap-xl">
       {/* 1. Figma Scrollbar 프리미티브 (1953:14936) */}
@@ -80,7 +157,7 @@ export const scrollAreaStory: Story = {
         </div>
       </div>
 
-      {/* 2. Figma Examples: Vertical Tags + Horizontal Photo Gallery */}
+      {/* 2. Figma Examples: Vertical Tags + Horizontal Photo Gallery + RTL */}
       <div className="flex flex-wrap items-start gap-xl">
         <div className="flex flex-col gap-xs">
           <span className="text-xs font-semibold text-muted-foreground">
@@ -101,9 +178,9 @@ export const scrollAreaStory: Story = {
 
         <div className="flex flex-col gap-xs">
           <span className="text-xs font-semibold text-muted-foreground">
-            Horizontal Scroll (Gallery)
+            Horizontal Scroll (Gallery · &lt;ScrollBar orientation=&quot;horizontal&quot; /&gt;)
           </span>
-          <ScrollArea orientation="horizontal" className="w-[380px] max-w-full">
+          <ScrollArea className="w-[380px] max-w-full">
             <div className="flex w-max gap-sm pb-2xs">
               {ARTWORKS.map((art) => (
                 <figure key={art.artist} className="w-[150px] shrink-0">
@@ -114,6 +191,24 @@ export const scrollAreaStory: Story = {
                     Photo by <span className="font-medium text-foreground">{art.artist}</span>
                   </figcaption>
                 </figure>
+              ))}
+            </div>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
+        </div>
+
+        <div className="flex flex-col gap-xs" dir="rtl">
+          <span className="text-xs font-semibold text-muted-foreground">
+            RTL (스크롤바 좌측 배치)
+          </span>
+          <ScrollArea className="h-[240px] w-[220px]">
+            <p className="mb-sm text-sm font-medium leading-5 text-foreground">العلامات</p>
+            <div className="flex flex-col text-sm leading-5 text-foreground">
+              {TAGS.slice(0, 10).map((tag, idx) => (
+                <div key={tag}>
+                  <div className="py-2xs font-mono text-xs">{tag}</div>
+                  {idx < 9 && <Separator spacing="regular" />}
+                </div>
               ))}
             </div>
           </ScrollArea>
