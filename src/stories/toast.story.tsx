@@ -157,7 +157,7 @@ export function ToastDemo() {
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           상태별 토스트 (Success / Info / Warning / Error / Loading)
         </span>
-        <div className="grid grid-cols-1 gap-sm md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-sm md:grid-cols-2">
           <Toast
             type="success"
             title="업로드가 완료되었습니다"

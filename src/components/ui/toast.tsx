@@ -90,30 +90,37 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
         )}
         {...props}
       >
-        {resolvedIcon && (
-          <span
-            data-slot="sonner-icon"
-            className={cn(
-              "inline-flex shrink-0 items-center justify-center text-foreground",
-              isLoadingIcon ? "[&>svg]:size-md" : "[&>svg]:size-lg",
-              hasSubText && "self-start"
-            )}
-          >
-            {resolvedIcon}
-          </span>
-        )}
-
         <div
-          data-slot="sonner-content"
-          data-node-id="2047:14610"
-          className="flex min-w-0 flex-1 flex-col gap-2xs"
+          className={cn(
+            "flex min-w-0 flex-1 gap-sm",
+            hasSubText ? "items-start" : "items-center"
+          )}
         >
-          {contentText != null && (
-            <p className="text-sm font-medium leading-5 text-foreground">{contentText}</p>
+          {resolvedIcon && (
+            <span
+              data-slot="sonner-icon"
+              className={cn(
+                "inline-flex shrink-0 items-center justify-center text-foreground",
+                isLoadingIcon ? "[&>svg]:size-md" : "[&>svg]:size-lg",
+                hasSubText && isLoadingIcon && "mt-3xs"
+              )}
+            >
+              {resolvedIcon}
+            </span>
           )}
-          {hasSubText && (
-            <p className="text-xs font-normal leading-4 text-muted-foreground">{subText}</p>
-          )}
+
+          <div
+            data-slot="sonner-content"
+            data-node-id="2047:14610"
+            className="flex min-w-0 flex-1 flex-col gap-2xs"
+          >
+            {contentText != null && (
+              <p className="text-sm font-medium leading-5 text-foreground">{contentText}</p>
+            )}
+            {hasSubText && (
+              <p className="text-xs font-normal leading-4 text-muted-foreground">{subText}</p>
+            )}
+          </div>
         </div>
 
         {action && (
