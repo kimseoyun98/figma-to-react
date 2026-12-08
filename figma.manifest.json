@@ -2,8 +2,8 @@
   "$schema": "./figma.manifest.schema.json",
   "fileKey": "nWWbXWk6UCKXHM28os0NTd",
   "fileName": "P.V UI Kit",
-  "lastSyncedVersion": "2428967498120854686",
-  "lastSyncedAt": "2026-12-04T03:20:53.809Z",
+  "lastSyncedVersion": "2430444328020528554",
+  "lastSyncedAt": "2026-12-08T02:23:58Z",
   "tokens": {
     "css": "src/tokens.css",
     "tailwind": "tailwind.config.js",
@@ -30,7 +30,8 @@
           "Default",
           "Large",
           "Small",
-          "Extra small"
+          "Extra small",
+          "Extra large"
         ],
         "variant": [
           "Primary",
@@ -354,7 +355,8 @@
       "variants": {
         "size": [
           "Default",
-          "Small"
+          "Small",
+          "Large"
         ],
         "state": [
           "Unchecked",
@@ -437,7 +439,8 @@
         ],
         "size": [
           "Default",
-          "Small"
+          "Small",
+          "Large"
         ]
       },
       "notes": "P.V UI Kit Spinner (Node 1953:14612, Page 1953:9033). Lucide SpinnerIcon 연동, sm/default/lg 규격 지원.",
@@ -449,6 +452,11 @@
       "story": "src/stories/textarea.story.tsx",
       "figmaNodeId": "1953:11724",
       "variants": {
+        "size": [
+          "Default",
+          "Small",
+          "Large"
+        ],
         "state": [
           "Empty",
           "Placeholder",
@@ -471,7 +479,13 @@
         "size": [
           "Small",
           "Default",
-          "Large"
+          "Large",
+          "Extra large",
+          "2X large"
+        ],
+        "shape": [
+          "Circle",
+          "Square"
         ]
       },
       "notes": "P.V UI Kit Avatar (Node 1953:32193, Page 1953:9002). 3종 크기, 이니셜 및 UserIcon 폴백, Online/Busy/Offline 상태 뱃지 지원.",
@@ -504,6 +518,11 @@
       "story": "src/stories/badge.story.tsx",
       "figmaNodeId": "1953:31170",
       "variants": {
+        "size": [
+          "Small",
+          "Default",
+          "Large"
+        ],
         "variant": [
           "Primary",
           "Secondary",
@@ -733,6 +752,20 @@
         "1953:14936"
       ],
       "variants": {
+        "orientation": [
+          "Vertical",
+          "Horizontal",
+          "Both"
+        ],
+        "visibility": [
+          "Auto",
+          "Hover",
+          "Always"
+        ],
+        "bordered": [
+          "True",
+          "False"
+        ],
         "type": [
           "Vertical",
           "Horizontal"
@@ -793,6 +826,16 @@
       "story": "src/stories/sheet.story.tsx",
       "figmaNodeId": "1953:14738",
       "variants": {
+        "side": [
+          "Right",
+          "Left",
+          "Top",
+          "Bottom"
+        ],
+        "inset": [
+          "False",
+          "True"
+        ],
         "scrollable": [
           "True",
           "False"
@@ -846,7 +889,8 @@
       "variants": {
         "style": [
           "Default",
-          "Alt"
+          "Alt",
+          "Ghost"
         ]
       },
       "figmaPage": "1953:9020"
@@ -1086,6 +1130,10 @@
           "1 Month",
           "2 Months",
           "3 Months"
+        ],
+        "presets": [
+          "False",
+          "True"
         ]
       }
     },
@@ -1279,12 +1327,25 @@
       "figmaPage": "2047:13020",
       "figmaNodeId": "4264:1205",
       "variants": {
+        "variant": [
+          "Sidebar",
+          "Inset",
+          "Floating",
+          "Primary",
+          "Default"
+        ],
         "state": [
+          "Expanded",
+          "Collapsed",
           "Default",
           "Focus",
           "Active",
           "Active Focus",
           "Regular"
+        ],
+        "side": [
+          "Left",
+          "Right"
         ],
         "type": [
           "Base",
@@ -1294,9 +1355,10 @@
           "Badge",
           "Action"
         ],
-        "variant": [
-          "Primary",
-          "Default"
+        "size": [
+          "Default",
+          "Small",
+          "Large"
         ]
       },
       "notes": "P.V UI Kit Sidebar (Page 2047:13020, Node 4264:1205). 백오피스 및 앱 전역 사이드바 네비게이션, 워크스페이스 스위처, 1단/2단 서브메뉴, 배지, 축소형 아이콘 모드 지원.",
@@ -1323,10 +1385,29 @@
         "1999:9349"
       ],
       "variants": {
+        "bordered": [
+          "False",
+          "True"
+        ],
+        "alignment": [
+          "Left",
+          "Right"
+        ],
+        "content": [
+          "Text",
+          "Sortable",
+          "Checkbox",
+          "Empty",
+          "Sorted Asc",
+          "Sorted Desc",
+          "Text (1 Line)",
+          "Text (2 Lines)",
+          "Slot"
+        ],
         "state": [
-          "default",
-          "hover",
-          "selected"
+          "Default",
+          "Hover",
+          "Active"
         ]
       },
       "notes": "P.V UI Kit Table (Page 1953:9036, Node 4261:808). 시맨틱 테이블 프리미티브(TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption), 정렬 헤더 및 2줄 셀 지원.",
@@ -1342,7 +1423,24 @@
         "state": [
           "Default",
           "Loading",
-          "Empty"
+          "Empty",
+          "Hover",
+          "Active"
+        ],
+        "content": [
+          "Text",
+          "Sortable",
+          "Checkbox",
+          "Empty",
+          "Sorted Asc",
+          "Sorted Desc",
+          "Text (1 Line)",
+          "Text (2 Lines)",
+          "Slot"
+        ],
+        "alignment": [
+          "Left",
+          "Right"
         ]
       },
       "notes": "P.V UI Kit Data Table (Page 1999:6573, Node 4263:1160). 백오피스용 선언형 데이터 테이블 — 정렬, 전체/개별 체크박스 선택, 검색 필터, 페이지네이션, 스켈레톤 로딩 지원.",
@@ -1418,6 +1516,10 @@
           "1",
           "2",
           "3"
+        ],
+        "shape": [
+          "Circle",
+          "Rounded"
         ]
       },
       "notes": "P.V UI Kit Carousel (Page 1953:9008, Node 1953:26877). 가로/세로 슬라이드, 1~3장 멀티뷰, 루프 모드, 키보드 화살표 탐색, 원형 이전/다음 버튼 및 페이지 인디케이터(CarouselDots) 지원.",
@@ -1458,27 +1560,49 @@
       ],
       "variants": {
         "type": [
-          "line-linear",
-          "line-multi",
-          "area-linear",
-          "area-stacked",
-          "bar-1",
-          "bar-2",
-          "bar-horizontal",
-          "pie",
-          "donut",
-          "radial-shape",
-          "radial-multi",
-          "radial-stacked",
-          "radar"
+          "Default",
+          "Interactive",
+          "Linear",
+          "Step",
+          "Multiple",
+          "Stacked",
+          "Horizontal",
+          "Pie",
+          "Donut"
         ],
-        "tooltip": [
-          "default",
-          "line",
-          "no-indicator",
-          "custom-label",
-          "label-formatter",
-          "with-icons"
+        "indicator": [
+          "Dot",
+          "Line",
+          "Dashed",
+          "None"
+        ],
+        "label tone": [
+          "Muted",
+          "Default"
+        ],
+        "variant": [
+          "Full",
+          "Stacked"
+        ],
+        "shape": [
+          "Default",
+          "Text",
+          "Shape"
+        ],
+        "labels": [
+          "False",
+          "True"
+        ],
+        "grid": [
+          "False",
+          "True",
+          "Polygon",
+          "Circle",
+          "None"
+        ],
+        "center text": [
+          "False",
+          "True"
         ]
       },
       "notes": "P.V UI Kit Chart (Page 1999:12481, Nodes 1999:12540 / 4266:1360 / 4266:1502 / 4266:1630 / 4266:1631). Blue 5단계 팔레트(--chart-1~5), Line/Area(부드러운 베지어), Vertical Bar 1/2, Horizontal Bar, Pie/Donut, Radial(Shape/Multi/Stacked), Radar 및 6종 ChartTooltip 지원."
@@ -1522,17 +1646,14 @@
       "variants": {
         "variant": [
           "Default",
-          "Destructive"
+          "Destructive",
+          "Highlighted",
+          "Added",
+          "Removed"
         ],
         "size": [
           "Default",
           "Small"
-        ],
-        "lineVariant": [
-          "Default",
-          "Highlighted",
-          "Added",
-          "Removed"
         ]
       },
       "notes": "P.V UI Kit Code Block (Page 4270:25, Nodes 4271:159 / 4270:78). Variant(Default/Destructive), Size(Default/Small), LineVariant(Default/Highlighted/Added/Removed) 지원."
@@ -1543,7 +1664,22 @@
       "story": "src/stories/native-select.story.tsx",
       "figmaPage": "4248:274",
       "figmaNodeId": "4248:465",
-      "notes": "P.V UI Kit Native Select (Page 4248:274, Node 4248:465)."
+      "notes": "P.V UI Kit Native Select (Page 4248:274, Node 4248:465).",
+      "variants": {
+        "size": [
+          "Extra small",
+          "Small",
+          "Default",
+          "Large"
+        ],
+        "state": [
+          "Default",
+          "Focus",
+          "Invalid",
+          "Invalid Focus",
+          "Disabled"
+        ]
+      }
     }
   ]
 }
