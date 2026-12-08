@@ -109,7 +109,7 @@ export function PopoverDemo() {
   gallery: <PopoverGallery />,
 };
 
-/** Figma 3 alignments (1953:17326 Start / 1953:17339 Center / 1953:17352 End) */
+/** Figma 3 alignments (4268:733 Start / 4268:829 Center / 4268:925 End) */
 function PopoverGallery() {
   const alignments = [
     { align: "start", label: "Popover - Start", wrapperClass: "items-start" },

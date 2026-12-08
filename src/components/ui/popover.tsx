@@ -3,11 +3,11 @@ import { cn } from "../../lib/utils";
 import { useControllableOpen, useFocusTrap, useA11yIds, useRegisterPresence } from "./overlay";
 
 /**
- * Popover — P.V UI Kit Popover 컴포넌트 (Page `1953:9024`, Node `1953:17325`, Card `1953:17338`).
+ * Popover — P.V UI Kit Popover 컴포넌트 (Page `1953:9024`, 세트 `4268:1008`, 변형 `4268:733`·`4268:829`·`4268:925`).
  * 트리거 근처에 떠서 임의 콘텐츠(폼/텍스트 등)를 담는 비모달 플로팅 패널.
  *
  * Figma 스펙:
- * - 패널 (`Card` `1953:17338`): `w-[280px]`, `p-md` (16px), `gap-md` (16px), `rounded-radius-xl` (14px), `border border-border`, `bg-popover`, `shadow-md`
+ * - 패널 (변형 `4268:733`·`4268:829`·`4268:925`): `w-[280px]`, `p-md` (16px), `gap-md` (16px), `rounded-radius-xl` (14px), `border border-border`, `bg-popover`, `shadow-md`
  * - `PopoverHeader`: `gap-2xs` (4px)
  * - `PopoverTitle`: `text-sm font-medium leading-5 text-foreground` (14/20px w500)
  * - `PopoverDescription`: `text-sm font-normal leading-5 text-muted-foreground` (14/20px w400)
@@ -72,7 +72,7 @@ const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(
         <div
           ref={mergeRef}
           data-slot="popover"
-          data-node-id="1953:17325"
+          data-node-id="4268:1008"
           className={cn("relative inline-block", className)}
           {...props}
         >
@@ -192,7 +192,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
         id={panelId}
         tabIndex={inline ? undefined : -1}
         data-slot="popover-content"
-        data-node-id="1953:17338"
+        data-node-id={align === "center" ? "4268:829" : align === "end" ? "4268:925" : "4268:733"}
         {...labelProps}
         onKeyDown={(e) => {
           if (!inline && e.key === "Escape") {

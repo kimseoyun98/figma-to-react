@@ -68,7 +68,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
       scrollbarVisibility="hover"
       dir={dir}
       data-slot="table-container"
-      data-node-id="1953:12834"
+      data-node-id="4261:808"
       className={cn(
         "relative w-full",
         bordered && "rounded-radius border border-border bg-card"
@@ -123,6 +123,7 @@ export const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     data-slot="table-footer"
+    data-node-id="4261:637"
     className={cn(
       "border-t border-border bg-muted/50 font-medium text-foreground [&>tr]:last:border-b-0",
       className
@@ -316,6 +317,7 @@ export const TableCaption = React.forwardRef<
   <caption
     ref={ref}
     data-slot="table-caption"
+    data-node-id="4261:610"
     className={cn("py-sm text-xs text-muted-foreground", className)}
     {...props}
   />

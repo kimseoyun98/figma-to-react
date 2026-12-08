@@ -8,7 +8,7 @@ import { ChevronDownIcon } from "./icons";
  * Figma 스펙:
  * - Collapsible은 단독 시각 컴포넌트가 아닌 인터랙티브 펼침/접힘 동작 프리미티브이며,
  *   Figma 페이지에서는 4개 패턴으로 문서화된다:
- *   1. `Demo` (`1953:25893` / `1953:25907`): Order #4189 + Ghost IconButton(`ChevronsUpDown`) + 항상 표시 행 + CollapsibleContent
+ *   1. `Demo` (`4268:413` / `4268:423`): Order #4189 + Ghost IconButton(`ChevronsUpDown`) + 항상 표시 행 + CollapsibleContent
  *   2. `Basic` (`1953:25930` / `1953:25938`): Card 내부 펼침 시 `bg-muted` 배경 전환 패널
  *   3. `Settings Panel` (`1953:25953` / `1953:25966`): Card + 입력 필드 행 + Outline IconButton 토글
  *   4. `File Tree` (`1953:26024` / `1953:26079`): 중첩 폴더 트리 펼침/접힘
@@ -90,7 +90,7 @@ const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
       >
         <div
           ref={ref}
-          data-node-id="1953:9010"
+          data-node-id="4268:412"
           data-state={isOpen ? "open" : "closed"}
           data-disabled={disabled ? "" : undefined}
           className={cn("flex w-full flex-col gap-xs", className)}

@@ -442,7 +442,7 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
           data-orientation={effectiveOrientation}
           data-hovering={hovering ? "true" : undefined}
           data-scrolling={scrolling ? "true" : undefined}
-          data-node-id="1953:14936"
+          data-node-id="4264:493"
           onPointerEnter={(e) => {
             setHovering(true);
             onPointerEnter?.(e);

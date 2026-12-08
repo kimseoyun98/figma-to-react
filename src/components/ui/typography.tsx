@@ -105,7 +105,7 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
         ref={ref}
         data-slot="typography"
         data-variant={resolvedVariant}
-        data-node-id="1953:8995"
+        data-node-id="4268:87"
         className={cn(typographyVariants({ variant: resolvedVariant }), className)}
         {...props}
       />

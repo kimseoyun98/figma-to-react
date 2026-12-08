@@ -966,6 +966,7 @@ export const SidebarMenuSkeleton = React.forwardRef<
       ref={ref}
       data-slot="sidebar-menu-skeleton"
       data-sidebar="menu-skeleton"
+      data-node-id="4264:1905"
       className={cn("flex h-2xl items-center gap-xs rounded-radius-md px-sm", className)}
       style={style}
       {...props}

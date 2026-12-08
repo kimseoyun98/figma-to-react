@@ -16,11 +16,11 @@ import {
  * | Figma Frame / Component | Node ID | 핵심 스펙 |
  * | --- | --- | --- |
  * | `Charts (Theme colors)` | `1999:12540` | `--chart-1`(#93c5fd) ~ `--chart-5`(#1e40af) 5단계 블루, X축 `12/16` (`text-xs`), Bar `rx=6` |
- * | `Chart Tooltips` (6종 + Custom) | `1999:12689` | `px-sm py-xs` (12/8px), `rounded-radius` (10px), `border-border`, `bg-popover`, `shadow-overlay`, Dot `10×10 r=2`, Value `12/16 w500 font-mono` |
+ * | `Chart Tooltips` (6종 + Custom) | `4266:1360` | `px-sm py-xs` (12/8px), `rounded-radius` (10px), `border-border`, `bg-popover`, `shadow-overlay`, Dot `10×10 r=2`, Value `12/16 w500 font-mono` |
  * | `Charts building blocks` / `.Legend` | `1999:12785` / `1999:13022` | Legend `gap-md` (16px), Item `gap-2xs` (4px), Dot `8×8 rounded-radius-full`, Label `12/16 text-foreground` |
  * | `Examples` (Line / Area / Bar) | `1999:13340` | Card `rounded-radius-xl` (14px), `border-border`, Header `px-md py-sm border-b`, Body `p-xl`, Curve `smooth/linear/step`, Bar `grouped/stacked` |
- * | `Charts - Pie Charts` | `1999:13457` | Center value `text-h2` (26/26 w500 ls=-1px) + `gap-3xs` + `text-xs`, Footer `14/20` (`text-sm`) |
- * | `Charts - Radial Charts` | `1999:13634` | Single Shape / Multi Ring / Grid / Stacked 180°, Center value `text-h2` |
+ * | `Charts - Pie Charts` | `4266:1631` | Center value `text-h2` (26/26 w500 ls=-1px) + `gap-3xs` + `text-xs`, Footer `14/20` (`text-sm`) |
+ * | `Charts - Radial Charts` | `4266:1502` | Single Shape / Multi Ring / Grid / Stacked 180°, Center value `text-h2` |
  */
 
 export const PV_CHART_COLORS = [
@@ -43,7 +43,7 @@ function getSeriesColor(series: ChartSeriesConfig, index: number): string {
   return series.color ?? PV_CHART_COLORS[index % PV_CHART_COLORS.length];
 }
 
-// ================= ChartTooltip (Figma Node 1999:12689) =================
+// ================= ChartTooltip (Figma Node 4266:1360) =================
 export type ChartTooltipIndicator = "dot" | "line" | "dashed" | "none";
 
 export interface ChartTooltipRow {
@@ -79,7 +79,7 @@ export const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
   ) => (
     <div
       ref={ref}
-      data-node-id="1999:12689"
+      data-node-id="4266:1360"
       className={cn(
         "min-w-[136px] rounded-radius border border-border bg-popover px-sm py-xs text-xs text-popover-foreground shadow-overlay",
         className
@@ -1625,7 +1625,7 @@ export function HorizontalBarChart({
   );
 }
 
-// ================= PieChart / DonutChart (Figma .Pie Chart 1999:12634 & .Donut Chart 1999:12642) =================
+// ================= PieChart / DonutChart (Figma Pie Chart 세트 4266:1631) =================
 export interface PieChartSlice {
   name: string;
   value: number;
@@ -1849,7 +1849,7 @@ export function PieChart({
         showLegend && "sm:flex-row",
         className
       )}
-      data-node-id="1999:13457"
+      data-node-id="4266:1631"
     >
       <div
         className="relative"
@@ -2044,7 +2044,7 @@ export function PieChart({
   );
 }
 
-// ================= RadialChart (Figma .Radial Chart 1999:12662 & 1999:13634) =================
+// ================= RadialChart (Figma Radial Chart 세트 4266:1502) =================
 export interface RadialChartItem {
   label: string;
   value: number;
@@ -2117,7 +2117,7 @@ export function RadialChart({
       <div
         ref={containerRef}
         className={cn("relative flex items-center justify-center", className)}
-        data-node-id="1999:13634"
+        data-node-id="4266:1502"
       >
         <div
           className="relative"
@@ -2228,7 +2228,7 @@ export function RadialChart({
     <div
       ref={containerRef}
       className={cn("relative flex items-center justify-center", className)}
-      data-node-id="1999:13634"
+      data-node-id="4266:1502"
     >
       <div
         className="relative"
@@ -2481,7 +2481,7 @@ export function RadarChart({
     <div
       ref={containerRef}
       className={cn("relative flex items-center justify-center", className)}
-      data-node-id="1999:12670"
+      data-node-id="4266:1630"
     >
       <div
         className="relative"

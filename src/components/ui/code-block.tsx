@@ -102,6 +102,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
         <div
           ref={ref}
           data-slot="code-block"
+          data-node-id="4271:159"
           data-variant={resolvedVariant}
           data-size={resolvedSize}
           className={cn(codeBlockVariants({ variant: resolvedVariant, size: resolvedSize }), className)}
@@ -418,6 +419,7 @@ const CodeBlockLine = React.forwardRef<HTMLSpanElement, CodeBlockLineProps>(
       <span
         ref={ref}
         data-slot="code-block-line"
+        data-node-id="4270:78"
         data-variant={resolvedVariant !== "default" ? resolvedVariant : undefined}
         className={cn(
           codeBlockLineVariants({ variant: resolvedVariant }),

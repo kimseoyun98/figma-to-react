@@ -243,7 +243,7 @@ export function DataTable<T extends Record<string, unknown>>({
   return (
     <div
       dir={dir}
-      data-node-id="1999:9149"
+      data-node-id="4263:1160"
       className={cn("flex w-full flex-col gap-sm", className)}
     >
       {/* 상단 툴바 */}

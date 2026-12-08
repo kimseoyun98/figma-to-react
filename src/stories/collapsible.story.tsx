@@ -249,10 +249,10 @@ function FileTreeExample({ defaultOpen = false }: { defaultOpen?: boolean }) {
 function CollapsibleGallery() {
   return (
     <div className="flex max-w-[740px] flex-col gap-2xl p-xs">
-      {/* 1. Figma Example: Demo (1953:25893 / 1953:25907) */}
+      {/* 1. Figma Example: Demo (4268:413 / 4268:423) */}
       <section className="flex flex-col gap-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Demo — Order #4189 (Closed / Open · 1953:25893)
+          Demo — Order #4189 (Closed / Open · 4268:413 / 4268:423)
         </h3>
         <div className="grid grid-cols-1 gap-xl sm:grid-cols-2">
           <DemoOrderExample defaultOpen={false} />
