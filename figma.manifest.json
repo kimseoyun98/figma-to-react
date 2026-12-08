@@ -220,6 +220,9 @@
       "file": "src/components/ui/input-otp.tsx",
       "story": "src/stories/input-otp.story.tsx",
       "figmaNodeId": "1999:16048",
+      "figmaNodeIds": [
+        "4247:4204"
+      ],
       "variants": {
         "state": [
           "Empty",
@@ -615,7 +618,9 @@
       "notes": "P.V UI Kit Tabs (Node 1953:12386 & 1953:11877, Page 1953:9037). 3가지 크기, Segmented 및 Line 스타일, Icon/Counter 뱃지 슬롯, SEED 150ms bezier 햅틱 모션 지원.",
       "figmaPage": "1953:9037",
       "figmaNodeIds": [
-        "1953:11877"
+        "1953:11877",
+        "4247:3361",
+        "4247:4115"
       ]
     },
     {
@@ -710,6 +715,9 @@
       "file": "src/components/ui/toast.tsx",
       "story": "src/stories/toast.story.tsx",
       "figmaNodeId": "2047:14610",
+      "figmaNodeIds": [
+        "4254:623"
+      ],
       "variants": {
         "type": [
           "Loading",
@@ -726,6 +734,9 @@
       "file": "src/components/ui/tooltip.tsx",
       "story": "src/stories/tooltip.story.tsx",
       "figmaNodeId": "1953:11601",
+      "figmaNodeIds": [
+        "4254:819"
+      ],
       "variants": {
         "side": [
           "Top",
@@ -850,15 +861,15 @@
       "story": "src/stories/drawer.story.tsx",
       "figmaNodeId": "1962:14345",
       "variants": {
-        "position": [
-          "Right",
-          "Left",
+        "direction": [
+          "Bottom",
           "Top",
-          "Bottom"
+          "Left",
+          "Right"
         ],
-        "withInset": [
-          "True",
-          "False"
+        "inset": [
+          "False",
+          "True"
         ]
       },
       "notes": "P.V UI Kit Drawer (Node 1962:14345, Page 1953:9014). 상단 50×3px 드래그 핸들, 바텀 시트 및 SEED 200ms 모션 지원.",
@@ -994,16 +1005,23 @@
       "name": "Input Group",
       "file": "src/components/ui/input-group.tsx",
       "story": "src/stories/input.story.tsx",
-      "figmaNodeId": "1953:19926",
-      "notes": "P.V UI Kit Input & Input Group (Node 1953:19926, Page 1953:9018). 버튼, 뱃지, 단축키 칩, 로딩 스피너, 이너 라벨 결합 지원.",
+      "figmaNodeId": "4254:419",
+      "figmaNodeIds": [
+        "1953:19926"
+      ],
+      "notes": "P.V UI Kit Input & Input Group (Node 4254:419, Page 1953:9018). 버튼, 뱃지, 단축키 칩, 로딩 스피너, 이너 라벨 결합 지원. (.Input Decoration 1953:19926: type=Icon|Icon muted, size=Default|Large)",
       "variants": {
-        "type": [
-          "Icon",
-          "Icon muted"
+        "additional": [
+          "Button",
+          "Badge",
+          "Kbd",
+          "Loading",
+          "Inner label"
         ],
-        "size": [
+        "state": [
           "Default",
-          "Large"
+          "Invalid",
+          "Disabled"
         ]
       },
       "figmaPage": "1953:9018",
@@ -1296,7 +1314,7 @@
       "file": "src/components/ui/navigation-menu.tsx",
       "story": "src/stories/navigation-menu.story.tsx",
       "figmaPage": "2047:14828",
-      "figmaNodeId": "2078:520",
+      "figmaNodeId": "2078:525",
       "variants": {
         "state": [
           "default",
@@ -1304,7 +1322,7 @@
           "focus"
         ]
       },
-      "notes": "P.V UI Kit Navigation Menu (Page 2047:14828, Node 2078:520). GNB 네비게이션 컨테이너, 드롭다운 트리거 버튼, 다단 드롭다운 링크 아이템(아이콘/타이틀/설명) 지원."
+      "notes": "P.V UI Kit Navigation Menu (Page 2047:14828, Node 2078:525). GNB 네비게이션 컨테이너, 드롭다운 트리거 버튼, 다단 드롭다운 링크 아이템(아이콘/타이틀/설명) 지원."
     },
     {
       "name": "Menubar",
@@ -1507,7 +1525,7 @@
       "file": "src/components/ui/carousel.tsx",
       "story": "src/stories/carousel.story.tsx",
       "figmaPage": "1953:9008",
-      "figmaNodeId": "1953:26877",
+      "figmaNodeId": "1953:26893",
       "variants": {
         "slides": [
           "1 Slide",
@@ -1522,10 +1540,11 @@
           "Rounded"
         ]
       },
-      "notes": "P.V UI Kit Carousel (Page 1953:9008, Node 1953:26877). 가로/세로 슬라이드, 1~3장 멀티뷰, 루프 모드, 키보드 화살표 탐색, 원형 이전/다음 버튼 및 페이지 인디케이터(CarouselDots) 지원.",
+      "notes": "P.V UI Kit Carousel (Page 1953:9008, Node 1953:26893). 가로/세로 슬라이드, 1~3장 멀티뷰, 루프 모드, 키보드 화살표 탐색, 원형 이전/다음 버튼 및 페이지 인디케이터(CarouselDots) 지원.",
       "figmaNodeIds": [
-        "1953:26893",
-        "1953:26931"
+        "1953:26931",
+        "4255:211",
+        "4255:212"
       ]
     },
     {
