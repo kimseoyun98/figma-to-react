@@ -10,7 +10,7 @@
   --foreground: 0 0 0; /* #000000 — P.V UI Kit Primary Foreground */
   --card: 255 255 255; /* #ffffff */
   --card-foreground: 0 0 0; /* #000000 */
-  --primary: 30 58 138; /* #1e3a8a — P.V UI Kit Blue 900 (VariableID:1953:9380) */
+  --primary: 59 130 246; /* #3b82f6 — P.V UI Kit Blue 500 (VariableID:1953:9380) */
   --primary-foreground: 255 255 255; /* #ffffff */
   --secondary: 245 245 245; /* #f5f5f5 — P.V UI Kit Neutral 100 (VariableID:1953:9382) */
   --secondary-foreground: 23 23 23; /* #171717 — P.V UI Kit Neutral 900 */
@@ -26,8 +26,8 @@
   --success-foreground: 0 187 167; /* #00bba7 */
   --warning: 255 186 0; /* #ffba00 */
   --warning-foreground: 253 154 0; /* #fd9a00 */
-  --info: 30 58 138; /* #1e3a8a */
-  --info-foreground: 30 58 138; /* #1e3a8a */
+  --info: 59 130 246; /* #3b82f6 */
+  --info-foreground: 59 130 246; /* #3b82f6 */
   --border: 229 229 229; /* #e5e5e5 — P.V UI Kit Neutral 200 (VariableID:1953:9389) */
   --input: 229 229 229; /* #e5e5e5 — P.V UI Kit Input/Checkbox Default Stroke (Neutral 200) */
   --ring: 212 212 212; /* #d4d4d4 — P.V UI Kit Focus Ring (Neutral 300) */
@@ -48,7 +48,7 @@
   /* Sidebar — P.V UI Kit Sidebar 파운데이션 (Node 2047:13443) */
   --sidebar: 250 250 250; /* #fafafa — P.V UI Kit Neutral 50 (Variant=Default) */
   --sidebar-foreground: 64 64 64; /* #404040 — P.V UI Kit Neutral 700 (VariableID:1953:9398) */
-  --sidebar-primary: 30 58 138; /* #1e3a8a — Blue 900 */
+  --sidebar-primary: 59 130 246; /* #3b82f6 — Blue 500 */
   --sidebar-primary-foreground: 255 255 255; /* #ffffff */
   --sidebar-accent: 245 245 245; /* #f5f5f5 — Neutral 100 (State=Active) */
   --sidebar-accent-foreground: 23 23 23; /* #171717 — Neutral 900 */

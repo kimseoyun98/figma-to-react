@@ -7,7 +7,7 @@ import { cn } from "../../lib/utils";
  * Figma 컴포넌트 매핑:
  * - `Slider Horizontal` (`1953:14453`): `Type=Default | Range`, `State=Active | Disabled`
  *   - `Overall` 트랙: `h-2xs` (4px), `rounded-radius-full`, `bg-muted` (`#f5f5f5`)
- *   - `Value` 채움: `h-2xs` (4px), `rounded-radius-full`, `bg-primary` (`#1e3a8a`)
+ *   - `Value` 채움: `h-2xs` (4px), `rounded-radius-full`, `bg-primary` (`#3b82f6`)
  *   - `.Marker` (`1953:14539`): `12×12px` (`size-sm`), `rounded-radius-full`, `bg-background` (`#ffffff`), `border border-ring` (`#d4d4d4`), Focus `border-foreground/40 ring-2 ring-ring`
  *   - `Disabled`: `opacity-50`
  * - `Slider Vertical` (`1953:14500`): `w-2xs` (4px) 수직 트랙, `Type=Default | Range`, `State=Active | Disabled`
@@ -263,7 +263,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
               isVertical ? "h-full w-2xs" : "h-2xs w-full"
             )}
           >
-            {/* Value 채움 (Primary #1e3a8a) */}
+            {/* Value 채움 (Primary #3b82f6) */}
             <div
               data-slot="slider-range"
               className="absolute rounded-radius-full bg-primary"

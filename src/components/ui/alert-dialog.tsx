@@ -42,7 +42,7 @@ export type AlertDialogFooterLayout = "hug" | "fill";
  *
  * | variant     | 장식 아이콘 배경/색                   | Action 버튼 variant |
  * |-------------|---------------------------------------|---------------------|
- * | regular     | `bg-secondary` / `text-foreground`    | `primary` (#1e3a8a) |
+ * | regular     | `bg-secondary` / `text-foreground`    | `primary` (#3b82f6) |
  * | destructive | `bg-destructive/15` / `text-destructive` | `destructive` (틴트 레드) |
  *
  * | footerOrientation | 버튼 배치 (`gap-xs` 8px)            |

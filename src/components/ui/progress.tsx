@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils";
  * Figma 스펙 (`1953:17809`):
  * - 레이아웃: `flex items-center gap-md` (16px 간격)
  * - Track (`Overall` `1953:17812`): `h-2xs` (4px), `rounded-radius-full`, `bg-muted` (#f5f5f5)
- * - Indicator (`Progress` `1953:17817`): `h-full`, `rounded-radius-full`, `bg-primary` (#1e3a8a)
+ * - Indicator (`Progress` `1953:17817`): `h-full`, `rounded-radius-full`, `bg-primary` (#3b82f6)
  * - Percentage (`Show %: On` `1953:17813`): 우측 인라인 `text-xs font-medium leading-4 text-muted-foreground tabular-nums` (12/16px w500 #737373)
  * - 선택적 상단 라벨 행(`label` 전달 시)도 하위 호환 지원.
  *
