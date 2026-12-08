@@ -539,7 +539,7 @@ ComboBox.displayName = "ComboBox";
 /**
  * MultiComboBoxTag — Figma Multi Combobox Tag (`1953:14176`)
  *
- * - Size: height `20px` (`h-lg`), padding `py-3xs pl-xs pr-0.5`, radius `rounded-radius-sm` (`6px`)
+ * - Size: height `20px` (`h-lg`), padding `py-3xs pl-xs pr-3xs`, radius `rounded-radius-sm` (`6px`)
  * - Fill: `bg-muted` (`#f5f5f5`), Text: `text-xs font-medium text-foreground` (`12/16 w500`)
  * - Remove button: `20×20` (`size-lg`), `CloseIcon` 12×12 (`text-muted-foreground`, hover `text-foreground rounded-radius-sm`)
  */
@@ -558,7 +558,7 @@ const MultiComboBoxTag = React.forwardRef<HTMLSpanElement, MultiComboBoxTagProps
       ref={ref}
       data-node-id="1953:14176"
       className={cn(
-        "inline-flex h-lg max-w-full shrink-0 items-center rounded-radius-sm bg-muted py-3xs pl-xs pr-0.5 text-xs font-medium text-foreground",
+        "inline-flex h-lg max-w-full shrink-0 items-center rounded-radius-sm bg-muted py-3xs pl-xs pr-3xs text-xs font-medium text-foreground",
         className
       )}
       {...props}

@@ -142,7 +142,7 @@ const menuGroupTitleVariants = cva(
     variants: {
       size: {
         sm: "min-h-2xl px-xs py-1.5 text-xs",
-        regular: "min-h-9 px-sm py-2 text-sm",
+        regular: "min-h-9 px-sm py-xs text-sm",
       },
       indented: {
         true: "pl-3xl",

@@ -193,7 +193,7 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
                 {description}
               </p>
             )}
-            {children && <div className="pt-0.5">{children}</div>}
+            {children && <div className="pt-3xs">{children}</div>}
           </div>
         </div>
       );
