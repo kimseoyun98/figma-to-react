@@ -62,13 +62,10 @@ function InteractiveCommandDemo({
     <div className="flex w-full max-w-xl flex-col gap-md p-md">
       {/* 다이얼로그 실행 트리거 */}
       <div className="flex flex-wrap items-center justify-between gap-sm rounded-radius-xl border border-border bg-card p-sm">
-        <div className="flex items-center gap-2xs text-xs text-muted-foreground">
-          <span>어디서든</span>
-          <Kbd>⌘K</Kbd>
-          <span>또는</span>
-          <Kbd>Ctrl+K</Kbd>
-          <span>로 커맨드 모달을 열 수 있습니다.</span>
-        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground break-keep">
+          어디서든 <Kbd className="align-middle">⌘K</Kbd> 또는{" "}
+          <Kbd className="align-middle">Ctrl+K</Kbd>로 커맨드 모달을 열 수 있습니다.
+        </p>
         <Button
           variant="outline"
           size="sm"
