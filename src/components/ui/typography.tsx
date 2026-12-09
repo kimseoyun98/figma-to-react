@@ -24,6 +24,8 @@ import { cn } from "../../lib/utils";
  * | `inlineCode` | `font-mono text-xs` | `Geist Mono` 인라인 코드 칩 |
  * | `list` | `text-sm` | 불릿 리스트 (`list-disc`) |
  *
+ * 문단 간격 토큰: `paragraph-h1` … `paragraph-xs` (Figma `paragraphSpacing`)
+ *
  * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-8995
  */
 
@@ -50,8 +52,8 @@ const typographyVariants = cva("font-sans text-foreground", {
       h2: "scroll-m-20 text-h2 tracking-[-1px] font-medium",
       h3: "scroll-m-20 text-h3 tracking-[-0.5px] font-medium",
       h4: "scroll-m-20 text-h4 font-medium",
-      p: "text-base leading-7 [&:not(:first-child)]:mt-md",
-      body: "text-sm leading-6",
+      p: "text-base [&:not(:first-child)]:mt-paragraph-base",
+      body: "text-sm",
       lead: "text-lg text-muted-foreground",
       large: "text-lg font-semibold",
       small: "text-xs font-medium leading-4",
@@ -61,7 +63,7 @@ const typographyVariants = cva("font-sans text-foreground", {
         "mt-md border-s-2 border-border ps-md text-sm italic text-muted-foreground",
       inlineCode:
         "relative rounded-radius-sm bg-muted px-1.5 py-3xs font-mono text-xs font-medium text-foreground",
-      list: "my-sm ms-lg list-disc text-sm leading-6 [&>li]:mt-2xs",
+      list: "my-sm ms-lg list-disc text-sm [&>li]:mt-2xs",
     },
   },
   defaultVariants: {

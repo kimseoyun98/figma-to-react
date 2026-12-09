@@ -112,6 +112,16 @@ export default {
         "8xl": "112px",
         "9xl": "128px",
         "10xl": "144px",
+        // P.V UI Kit Typography paragraph spacing (Page 1953:8995) — 텍스트 스타일 paragraphSpacing
+        "paragraph-h1": "48px", // heading 1/spacing
+        "paragraph-h2": "30px", // heading 2/spacing
+        "paragraph-h3": "20px", // heading 3/spacing
+        "paragraph-h4": "20px", // heading 4/spacing
+        "paragraph-caption": "13px", // caption/spacing
+        "paragraph-lg": "18px", // paragraph/large/spacing
+        "paragraph-base": "16px", // paragraph/regular/spacing, monospace/regular/spacing
+        "paragraph-sm": "14px", // paragraph/small/spacing, monospace/small/spacing
+        "paragraph-xs": "12px", // paragraph/mini/spacing, monospace/mini/spacing
       },
       fontFamily: {
         // P.V UI Kit Typography (Page 1953:8995) — Pretendard Variable + Geist Mono
