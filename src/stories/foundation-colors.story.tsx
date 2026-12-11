@@ -16,7 +16,7 @@ const CORE_TOKENS: ColorTokenSpec[] = [
   { name: "foreground", twBg: "bg-foreground", cssVar: "--foreground", lightHex: "#000000", darkHex: "#fafafa", usage: "기본 본문·제목 텍스트" },
   { name: "card", twBg: "bg-card", cssVar: "--card", lightHex: "#ffffff", darkHex: "#171717", usage: "카드·입력 필드 표면" },
   { name: "popover", twBg: "bg-popover", cssVar: "--popover", lightHex: "#ffffff", darkHex: "#171717", usage: "드롭다운·팝오버 표면" },
-  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#3b82f6", darkHex: "#60a5fa", usage: "주요 액션·강조 (Blue 500 / 400)" },
+  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#3b82f6", darkHex: "#60a5fa", usage: "주요 액션·강조 (Blue 500 / 400 · fg #ffffff / #0a0a0a)" },
   { name: "secondary", twBg: "bg-secondary", cssVar: "--secondary", lightHex: "#f5f5f5", darkHex: "#262626", usage: "보조 버튼·배지 배경" },
   { name: "muted", twBg: "bg-muted", cssVar: "--muted", lightHex: "#f5f5f5", darkHex: "#262626", usage: "서브 영역·비활성 표면" },
   { name: "muted-foreground", twBg: "bg-muted-foreground", cssVar: "--muted-foreground", lightHex: "#737373", darkHex: "#a3a3a3", usage: "보조 텍스트·플레이스홀더" },
@@ -29,9 +29,9 @@ const CORE_TOKENS: ColorTokenSpec[] = [
 const STATUS_TOKENS: ColorTokenSpec[] = [
   { name: "destructive", twBg: "bg-destructive", cssVar: "--destructive", lightHex: "#dc2626", darkHex: "#dc2626", usage: "삭제·오류·경고 액션 (Red 600 · fg #ffffff)" },
   { name: "ring-destructive", twBg: "bg-ring-destructive", cssVar: "--ring-destructive", lightHex: "#fecaca", darkHex: "#dc2626", usage: "오류 입력 포커스 링" },
-  { name: "success", twBg: "bg-success", cssVar: "--success", lightHex: "#16a34a", darkHex: "#4ade80", usage: "성공·완료·추가(Diff) (Green 600 / 400 · fg #ffffff)" },
-  { name: "warning", twBg: "bg-warning", cssVar: "--warning", lightHex: "#d97706", darkHex: "#fbbf24", usage: "주의·대기 상태 (Amber 600 / 400 · fg #ffffff)" },
-  { name: "info", twBg: "bg-info", cssVar: "--info", lightHex: "#2563eb", darkHex: "#60a5fa", usage: "정보 안내 (Blue 600 / 400 · fg #ffffff)" },
+  { name: "success", twBg: "bg-success", cssVar: "--success", lightHex: "#16a34a", darkHex: "#4ade80", usage: "성공·완료·추가(Diff) (Green 600 / 400 · fg #ffffff / #0a0a0a)" },
+  { name: "warning", twBg: "bg-warning", cssVar: "--warning", lightHex: "#d97706", darkHex: "#fbbf24", usage: "주의·대기 상태 (Amber 600 / 400 · fg #ffffff / #0a0a0a)" },
+  { name: "info", twBg: "bg-info", cssVar: "--info", lightHex: "#2563eb", darkHex: "#60a5fa", usage: "정보 안내 (Blue 600 / 400 · fg #ffffff / #0a0a0a)" },
   { name: "tooltip", twBg: "bg-tooltip", cssVar: "--tooltip", lightHex: "#000000", darkHex: "#262626", usage: "툴팁 다크 칩 배경" },
 ];
 
