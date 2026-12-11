@@ -91,8 +91,8 @@ const TOKEN_CLASS: Record<TokenKind, string> = {
   string: "text-primary",
   comment: "text-tertiary-foreground italic",
   tag: "text-foreground font-medium",
-  attr: "text-info-foreground",
-  number: "text-warning-foreground",
+  attr: "text-info",
+  number: "text-warning",
   punct: "text-muted-foreground",
 };
 
