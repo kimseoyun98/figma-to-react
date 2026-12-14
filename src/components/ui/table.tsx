@@ -24,9 +24,10 @@ import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "./icons";
  *   - `Table Header` (`1999:9215` / `1999:9233`): `Content` (`Text` | `Sortable` | `Checkbox` | `Empty`) × `Alignment` (`Left` | `Right`) × `State` (`Default` | `Hover` | `Active`)
  *     - Height `36px` (`h-9`), Padding `p-xs` (8px; Checkbox `px-xs py-2.5` 32×36), Gap `gap-xs` (8px), Font `text-sm font-medium text-foreground` (14/20 w500 `#000000`)
  *     - Sort icon: `ArrowUpDownIcon` (`16×16` `text-foreground/50`) → 정렬 시 `ArrowUpIcon` / `ArrowDownIcon` (`text-foreground`)
- *   - `Table Cell` (`1999:9349` / `1999:9350`): `Content` (`Text 1 Line` | `Text 2 Lines` | `Checkbox` | `Slot`) × `Alignment` (`Left` | `Right`) × `State` (`Default` | `Hover` | `Active`)
- *     - 1 Line: `min-h-[35px] px-xs py-[7.5px]`, `text-sm font-normal text-foreground` (14/20 w400 `#000000`)
- *     - 2 Lines: `min-h-[60px] px-xs py-[7.5px]`, Line 1 `text-sm font-normal text-foreground` + Line 2 `text-xs font-normal text-muted-foreground` (12/16 w400 `#737373`)
+ *   - `Table Cell` (`1999:9349` / `1999:9350`): `Content` (`Text 1 Line` | `Text 2 Lines` | `Checkbox` | `Slot`) × `Alignment` (`Left` | `Right`) × `State` (`Default` | `Hover` | `Active`) × `Size` (`Default` | `Comfortable`)
+ *     - `Default` 1 Line: `min-h-[35px] px-xs py-[7.5px]`, `text-sm font-normal text-foreground` (14/20 w400 `#000000`)
+ *     - `Comfortable` 1 Line: `min-h-[44px] px-xs py-sm` (12px 상하 패딩)
+ *     - 2 Lines: `min-h-[60px] px-xs` (`py-[7.5px]` / `py-sm`), Line 1 `text-sm font-normal text-foreground` + Line 2 `text-xs font-normal text-muted-foreground` (12/16 w400 `#737373`)
  *
  * ### 상태 진리표 (Header & Cell Truth Table)
  * | State   | Background              | Text               | Border          |
@@ -38,6 +39,9 @@ import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "./icons";
 
 export type TableCellVisualState = "default" | "hover" | "active";
 export type TableAlign = "start" | "center" | "end" | "left" | "right";
+export type TableSize = "default" | "comfortable";
+
+const TableSizeContext = React.createContext<TableSize>("default");
 
 function getTextAlignClass(align: TableAlign) {
   switch (align) {
@@ -58,34 +62,40 @@ function getTextAlignClass(align: TableAlign) {
 export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   /** 외곽 보더 및 라운드 컨테이너 래핑 여부 */
   bordered?: boolean;
+  /** 행 밀도 (Figma Table Cell `Size`: `default` 35px / `comfortable` 44px) */
+  size?: TableSize;
 }
 
 export const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, bordered = false, dir, ...props }, ref) => (
-    <ScrollArea
-      bordered={false}
-      orientation="horizontal"
-      scrollbarVisibility="hover"
-      dir={dir}
-      data-slot="table-container"
-      data-node-id="4261:808"
-      className={cn(
-        "relative w-full",
-        bordered && "rounded-radius border border-border bg-card"
-      )}
-      viewportProps={{ tabIndex: -1 }}
-    >
-      <table
-        ref={ref}
+  ({ className, bordered = false, size = "default", dir, ...props }, ref) => (
+    <TableSizeContext.Provider value={size}>
+      <ScrollArea
+        bordered={false}
+        orientation="horizontal"
+        scrollbarVisibility="hover"
         dir={dir}
-        data-slot="table"
+        data-slot="table-container"
+        data-node-id="4261:808"
+        data-size={size}
         className={cn(
-          "w-full caption-bottom border-collapse text-sm text-foreground",
-          className
+          "relative w-full",
+          bordered && "rounded-radius border border-border bg-card"
         )}
-        {...props}
-      />
-    </ScrollArea>
+        viewportProps={{ tabIndex: -1 }}
+      >
+        <table
+          ref={ref}
+          dir={dir}
+          data-slot="table"
+          data-size={size}
+          className={cn(
+            "w-full caption-bottom border-collapse text-sm text-foreground",
+            className
+          )}
+          {...props}
+        />
+      </ScrollArea>
+    </TableSizeContext.Provider>
   )
 );
 Table.displayName = "Table";
@@ -271,42 +281,51 @@ export interface TableCellProps
   description?: React.ReactNode;
   /** 시각 상태 프리뷰 강제 지정 (Figma State: Default | Hover | Active) */
   state?: TableCellVisualState;
+  /** 셀 밀도 오버라이드 (미지정 시 상위 Table의 size 상속, Figma `Size=Default | Comfortable`) */
+  size?: TableSize;
 }
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, align = "start", description, state, children, ...props }, ref) => (
-    <td
-      ref={ref}
-      data-slot="table-cell"
-      data-node-id="1999:9350"
-      data-state={state ?? "default"}
-      className={cn(
-        "whitespace-nowrap px-xs py-[7.5px] align-middle text-sm font-normal text-foreground transition-colors duration-150",
-        getTextAlignClass(align),
-        state === "hover" && "bg-muted",
-        state === "active" && "bg-foreground/[0.08]",
-        className
-      )}
-      {...props}
-    >
-      {description != null ? (
-        <div
-          className={cn(
-            "flex min-h-[45px] flex-col justify-center",
-            (align === "end" || align === "right") && "items-end",
-            align === "center" && "items-center"
-          )}
-        >
-          <div className="text-sm font-normal text-foreground">{children}</div>
-          <div className="text-xs font-normal text-muted-foreground">
-            {description}
+  ({ className, align = "start", description, state, size, children, ...props }, ref) => {
+    const inheritedSize = React.useContext(TableSizeContext);
+    const resolvedSize: TableSize = size ?? inheritedSize;
+
+    return (
+      <td
+        ref={ref}
+        data-slot="table-cell"
+        data-node-id="1999:9350"
+        data-state={state ?? "default"}
+        data-size={resolvedSize}
+        className={cn(
+          "whitespace-nowrap px-xs align-middle text-sm font-normal text-foreground transition-colors duration-150",
+          resolvedSize === "comfortable" ? "py-sm" : "py-[7.5px]",
+          getTextAlignClass(align),
+          state === "hover" && "bg-muted",
+          state === "active" && "bg-foreground/[0.08]",
+          className
+        )}
+        {...props}
+      >
+        {description != null ? (
+          <div
+            className={cn(
+              "flex min-h-[45px] flex-col justify-center",
+              (align === "end" || align === "right") && "items-end",
+              align === "center" && "items-center"
+            )}
+          >
+            <div className="text-sm font-normal text-foreground">{children}</div>
+            <div className="text-xs font-normal text-muted-foreground">
+              {description}
+            </div>
           </div>
-        </div>
-      ) : (
-        children
-      )}
-    </td>
-  )
+        ) : (
+          children
+        )}
+      </td>
+    );
+  }
 );
 TableCell.displayName = "TableCell";
 

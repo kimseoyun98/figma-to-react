@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
   type TableAlign,
+  type TableSize,
   type TableSortDirection,
 } from "./table";
 import {
@@ -21,7 +22,7 @@ import {
 } from "./icons";
 
 /**
- * DataTable — P.V UI Kit Data Table 컴포넌트 (Page `1999:6573`, Frame `1999:9149`)
+ * DataTable — P.V UI Kit Data Table 컴포넌트 (Page `1999:6573`, Node `4263:1160`)
  *
  * 상위 컴포넌트 조합 (Composition):
  * - 테이블 구조 → `Table` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell`
@@ -61,6 +62,8 @@ export interface DataTableProps<T> {
   getRowId?: (row: T, index: number) => string;
   /** 외곽 보더 및 라운드 래퍼 표시 (기본 true; Figma borderless 예제는 false) */
   bordered?: boolean;
+  /** 셀 밀도 (Figma Table Cell `Size`: `default` | `comfortable`) */
+  size?: TableSize;
   /** 행 하단 구분선 표시 (Figma Show border, 기본 true) */
   showRowBorder?: boolean;
   /** 체크박스 행 선택 기능 활성화 */
@@ -97,6 +100,7 @@ export function DataTable<T extends Record<string, unknown>>({
   columns,
   getRowId,
   bordered = true,
+  size = "default",
   showRowBorder = true,
   selectable = false,
   selectedIds: controlledSelectedIds,
@@ -271,7 +275,7 @@ export function DataTable<T extends Record<string, unknown>>({
       )}
 
       {/* 테이블 본체 */}
-      <Table bordered={bordered} dir={dir}>
+      <Table bordered={bordered} size={size} dir={dir}>
         <TableHeader>
           <TableRow showBorder={showRowBorder} className="hover:bg-transparent">
             {selectable && (

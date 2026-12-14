@@ -27,7 +27,8 @@ export type AvatarStatus = "online" | "busy" | "offline";
  * | sm / xs | 24×24       | `text-xs`   | 6×6 (`size-1.5`)       |
  * | default | 32×32       | `text-sm`   | 8×8 (`size-xs`)        |
  * | lg      | 40×40       | `text-base` | 10×10 (`size-2.5`)     |
- * | xl / 2xl| 48 / 56     | `text-lg`   | 12×12 (`size-sm`)      |
+ * | xl      | 48×48       | `text-lg`   | 12×12 (`size-sm`)      |
+ * | 2xl     | 56×56       | `text-lg`   | 14×14 (`size-3.5`)     |
  *
  * | 콘텐츠 우선순위 | 렌더 결과 |
  * |-----------------|-----------|
@@ -83,7 +84,8 @@ const statusColors: Record<AvatarStatus, string> = {
 function getBadgeSizeClass(size: AvatarProps["size"]) {
   if (size === "xs" || size === "sm") return "size-1.5 [&>svg]:size-1";
   if (size === "lg") return "size-2.5 [&>svg]:size-xs";
-  if (size === "xl" || size === "2xl") return "size-sm [&>svg]:size-2.5";
+  if (size === "xl") return "size-sm [&>svg]:size-2.5";
+  if (size === "2xl") return "size-3.5 [&>svg]:size-3";
   return "size-xs [&>svg]:size-1.5";
 }
 

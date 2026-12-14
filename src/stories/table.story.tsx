@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
   type TableCellVisualState,
+  type TableSize,
 } from "../components/ui/table";
 import { DataTable, type DataTableColumn } from "../components/ui/data-table";
 import { Avatar } from "../components/ui/avatar";
@@ -131,6 +132,7 @@ function InteractiveDataTableDemo({
   searchable,
   paginated,
   bordered,
+  size,
   loading,
   dir,
 }: {
@@ -138,6 +140,7 @@ function InteractiveDataTableDemo({
   searchable: boolean;
   paginated: boolean;
   bordered: boolean;
+  size: TableSize;
   loading: boolean;
   dir: "ltr" | "rtl";
 }) {
@@ -236,6 +239,7 @@ function InteractiveDataTableDemo({
         data={SAMPLE_PAYMENTS}
         columns={columns}
         bordered={bordered}
+        size={size}
         selectable={selectable}
         selectedIds={selectedIds}
         onSelectedIdsChange={setSelectedIds}
@@ -379,6 +383,13 @@ export const tableStory: Story = {
     { type: "boolean", name: "searchable", label: "검색 필터", default: true },
     { type: "boolean", name: "paginated", label: "페이지네이션", default: true },
     { type: "boolean", name: "bordered", label: "외곽 보더 (bordered)", default: true },
+    {
+      type: "select",
+      name: "size",
+      label: "셀 밀도 (Size)",
+      options: ["default", "comfortable"],
+      default: "default",
+    },
     { type: "boolean", name: "loading", label: "로딩 스켈레톤", default: false },
     {
       type: "select",
@@ -401,7 +412,7 @@ export const tableStory: Story = {
 
 export function TableDemo() {
   return (
-    <Table${args.bordered ? " bordered" : ""}${args.dir === "rtl" ? ' dir="rtl"' : ""}>
+    <Table${args.bordered ? " bordered" : ""}${args.size === "comfortable" ? ' size="comfortable"' : ""}${args.dir === "rtl" ? ' dir="rtl"' : ""}>
       <TableCaption>최근 정산 인보이스 내역</TableCaption>
       <TableHeader>
         <TableRow>
@@ -434,6 +445,7 @@ export function TableDemo() {
       searchable={Boolean(args.searchable)}
       paginated={Boolean(args.paginated)}
       bordered={Boolean(args.bordered)}
+      size={(args.size as TableSize) ?? "default"}
       loading={Boolean(args.loading)}
       dir={(args.dir as "ltr" | "rtl") ?? "ltr"}
     />
@@ -844,6 +856,33 @@ export function TableDemo() {
                     </Button>
                   </div>
                 </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
+
+      {/* Comfortable Size 비교 (Figma Table Cell Size=Comfortable 44px) */}
+      <section className="flex flex-col gap-sm">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Table Cell Size — Comfortable (py-sm · 44px, Node 1999:9349)
+        </h4>
+        <Table bordered size="comfortable">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>인보이스</TableHead>
+              <TableHead>상태</TableHead>
+              <TableHead>결제 수단</TableHead>
+              <TableHead align="end">금액</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {BASIC_INVOICES.slice(0, 3).map((item) => (
+              <TableRow key={`comfortable-${item.invoice}`}>
+                <TableCell className="font-medium">{item.invoice}</TableCell>
+                <TableCell>{item.status}</TableCell>
+                <TableCell>{item.method}</TableCell>
+                <TableCell align="end">{item.amount}</TableCell>
               </TableRow>
             ))}
           </TableBody>

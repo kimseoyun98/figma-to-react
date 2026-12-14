@@ -245,6 +245,7 @@ const InputOTPSeparator = React.forwardRef<
     ref={ref}
     role="separator"
     data-slot="input-otp-separator"
+    data-node-id="4247:4204"
     data-variant={variant}
     className={cn(
       "flex shrink-0 items-center justify-center",
