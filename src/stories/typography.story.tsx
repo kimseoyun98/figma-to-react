@@ -9,7 +9,10 @@ import {
   TypographyInlineCode,
   TypographyLarge,
   TypographyLead,
+  TypographyLink,
+  TypographyExternalLink,
   TypographyList,
+  TypographyOrderedList,
   TypographyMuted,
   TypographyP,
   TypographySmall,
@@ -87,6 +90,9 @@ const SAMPLE_BY_VARIANT: Record<TypographyVariant, string> = {
   blockquote: "일관된 타이포 리듬은 복잡한 데이터 화면에서도 사용자의 시선을 자연스럽게 안내합니다.",
   inlineCode: "npm i pv-ui-kit",
   list: "list",
+  orderedList: "orderedList",
+  link: "결제 연동 가이드 보기",
+  externalLink: "P.V UI Kit Figma 바로가기",
 };
 
 export const typographyStory: Story = {
@@ -112,6 +118,8 @@ export const typographyStory: Story = {
         "muted",
         "blockquote",
         "inlineCode",
+        "link",
+        "externalLink",
       ],
       default: "h2",
     },
@@ -134,7 +142,14 @@ export const typographyStory: Story = {
             variant=&quot;{variant}&quot;
           </span>
           <div>
-            <Typography variant={variant}>{SAMPLE_BY_VARIANT[variant]}</Typography>
+            <Typography
+              variant={variant}
+              {...(variant === "link" || variant === "externalLink"
+                ? { href: "#typography-preview", onClick: (e) => e.preventDefault() }
+                : {})}
+            >
+              {SAMPLE_BY_VARIANT[variant]}
+            </Typography>
           </div>
         </div>
 
@@ -244,6 +259,22 @@ export const typographyStory: Story = {
                 <TypographyInlineCode>Geist Mono</TypographyInlineCode> — 코드·로그·정렬 숫자
               </li>
             </TypographyList>
+            <TypographyOrderedList>
+              <li>테스트 API 키를 발급받습니다.</li>
+              <li>결제창 SDK를 호출하고 승인 API로 검증합니다.</li>
+            </TypographyOrderedList>
+            <div className="mt-sm flex flex-wrap items-center gap-md">
+              <TypographyLink href="#guide" onClick={(e) => e.preventDefault()}>
+                내부 경로 링크 (link)
+              </TypographyLink>
+              <TypographyExternalLink
+                href="https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4268-87"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                외부 링크 (externalLink)
+              </TypographyExternalLink>
+            </div>
             <div className="mt-md flex items-center justify-between border-t border-border pt-sm">
               <TypographyCaption>P.V UI KIT · TYPE SPEC</TypographyCaption>
               <div className="flex items-center gap-xs">

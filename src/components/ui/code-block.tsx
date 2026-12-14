@@ -3,22 +3,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button, type ButtonProps } from "./button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
 /**
  * CodeBlock — shadcn/ui Code Block 규격 + P.V UI Kit 토큰 기반 코드/터미널/Diff 표시 컴포넌트.
  *
  * 구성 (Composition):
  * ```text
- * CodeBlock
+ * CodeBlock (options 전달 시 헤더 바로 아래 언어 탭 + 선택 코드 자동 렌더)
  * ├── CodeBlockHeader
  * │   ├── CodeBlockTitle
  * │   └── CodeBlockActions
- * │       └── CodeBlockCopyButton
+ * │       └── CodeBlockCopyButton (options 사용 시 value 생략하면 활성 탭 코드 복사)
  * ├── CodeBlockActions (헤더 없이 직속 배치 시 우측 상단 플로팅)
+ * ├── Tabs (variant="line", size="sm" — options 제공 시, Figma Show tabs)
  * ├── CodeBlockContent
  * │   └── CodeBlockLine
  * └── CodeBlockFooter
  * ```
+ *
+ * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4271-159
+ * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4270-78
  *
  * 상태 진리표 (`variant` × `size` × `CodeBlockLine.variant`):
  * | Prop | Value | 렌더 결과 |
@@ -64,9 +69,21 @@ const codeBlockVariants = cva(
   }
 );
 
+export interface CodeBlockOption {
+  /** 탭 식별자 (label 미지정 시 탭 라벨로도 사용) */
+  value: string;
+  /** 탭에 표시할 라벨 (선택, 기본 value) */
+  label?: React.ReactNode;
+  /** 구문 강조 언어 (예: "java", "javascript", "bash") */
+  language: string;
+  /** 해당 탭에서 표시·복사할 코드 문자열 */
+  code: string;
+}
+
 interface CodeBlockContextValue {
   variant: CodeBlockVariant;
   size: CodeBlockSize;
+  activeOption?: CodeBlockOption;
 }
 
 const CodeBlockContext = React.createContext<CodeBlockContextValue>({
@@ -88,26 +105,177 @@ const CodeBlockContentContext = React.createContext<CodeBlockContentContextValue
   size: "default",
 });
 
+function CodeBlockOptionPanel({
+  option,
+  lineNumbers,
+  wrap,
+}: {
+  option: CodeBlockOption;
+  lineNumbers?: boolean;
+  wrap?: boolean;
+}) {
+  const highlighted = useHighlightedCode(option.code, option.language);
+  return (
+    <CodeBlockContent lineNumbers={lineNumbers} wrap={wrap}>
+      {highlighted.map((line, idx) => (
+        <CodeBlockLine key={idx}>{line}</CodeBlockLine>
+      ))}
+    </CodeBlockContent>
+  );
+}
+
 export interface CodeBlockProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof codeBlockVariants> {}
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue">,
+    VariantProps<typeof codeBlockVariants> {
+  /** 언어별 탭 옵션 (Figma `Show tabs`). 지정 시 헤더 바로 아래에 라인 탭 줄을 렌더한다. */
+  options?: CodeBlockOption[];
+  /** 초기 선택 탭 value (비제어, 미지정 시 첫 번째 option 활성) */
+  defaultValue?: string;
+  /** 현재 선택 탭 value (제어) */
+  value?: string;
+  /** 탭 변경 콜백 */
+  onValueChange?: (value: string) => void;
+  /** `options` 모드에서 줄 번호 표시 여부 */
+  lineNumbers?: boolean;
+  /** `options` 모드에서 긴 줄 자동 줄바꿈 여부 */
+  wrap?: boolean;
+}
 
 const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
-  ({ className, variant = "default", size = "default", ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      options,
+      defaultValue,
+      value,
+      onValueChange,
+      lineNumbers = false,
+      wrap = false,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const resolvedVariant: CodeBlockVariant = variant ?? "default";
     const resolvedSize: CodeBlockSize = size ?? "default";
+    const hasOptions = Boolean(options && options.length > 0);
+    const firstValue = hasOptions ? options![0].value : undefined;
+    const isControlled = value !== undefined;
+    const [internalTab, setInternalTab] = React.useState<string | undefined>(
+      () => defaultValue ?? firstValue
+    );
+
+    const currentTab = isControlled
+      ? value
+      : internalTab && options?.some((opt) => opt.value === internalTab)
+        ? internalTab
+        : firstValue;
+
+    const activeOption = hasOptions
+      ? options!.find((opt) => opt.value === currentTab) ?? options![0]
+      : undefined;
+
+    const handleTabChange = React.useCallback(
+      (nextValue: string) => {
+        if (!isControlled) setInternalTab(nextValue);
+        onValueChange?.(nextValue);
+      },
+      [isControlled, onValueChange]
+    );
+
+    const content = React.useMemo(() => {
+      if (!hasOptions || !options || !activeOption) return children;
+
+      const headerNodes: React.ReactNode[] = [];
+      const footerNodes: React.ReactNode[] = [];
+      const otherNodes: React.ReactNode[] = [];
+
+      React.Children.forEach(children, (child) => {
+        if (
+          React.isValidElement(child) &&
+          (child.type === CodeBlockHeader || child.type === CodeBlockActions)
+        ) {
+          headerNodes.push(child);
+        } else if (React.isValidElement(child) && child.type === CodeBlockFooter) {
+          footerNodes.push(child);
+        } else {
+          otherNodes.push(child);
+        }
+      });
+
+      return (
+        <>
+          {headerNodes}
+          {headerNodes.length === 0 && (
+            <CodeBlockActions>
+              <CodeBlockCopyButton />
+            </CodeBlockActions>
+          )}
+          <Tabs
+            value={activeOption.value}
+            onValueChange={handleTabChange}
+            variant="line"
+            size="sm"
+            className="gap-0"
+          >
+            <div
+              data-slot="code-block-tabs"
+              className={cn(
+                "border-b border-border px-md",
+                resolvedVariant === "destructive" && "border-destructive/30"
+              )}
+            >
+              <TabsList className="border-b-0">
+                {options.map((opt) => (
+                  <TabsTrigger key={opt.value} value={opt.value}>
+                    {opt.label ?? opt.value}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+            {options.map((opt) => (
+              <TabsContent key={opt.value} value={opt.value}>
+                <CodeBlockOptionPanel
+                  option={opt}
+                  lineNumbers={lineNumbers}
+                  wrap={wrap}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+          {otherNodes}
+          {footerNodes}
+        </>
+      );
+    }, [
+      hasOptions,
+      options,
+      activeOption,
+      children,
+      resolvedVariant,
+      lineNumbers,
+      wrap,
+      handleTabChange,
+    ]);
 
     return (
-      <CodeBlockContext.Provider value={{ variant: resolvedVariant, size: resolvedSize }}>
+      <CodeBlockContext.Provider
+        value={{ variant: resolvedVariant, size: resolvedSize, activeOption }}
+      >
         <div
           ref={ref}
           data-slot="code-block"
           data-node-id="4271:159"
           data-variant={resolvedVariant}
           data-size={resolvedSize}
+          data-has-tabs={hasOptions ? "true" : undefined}
           className={cn(codeBlockVariants({ variant: resolvedVariant, size: resolvedSize }), className)}
           {...props}
-        />
+        >
+          {content}
+        </div>
       </CodeBlockContext.Provider>
     );
   }
@@ -194,8 +362,8 @@ const CodeBlockActions = React.forwardRef<HTMLDivElement, CodeBlockActionsProps>
 CodeBlockActions.displayName = "CodeBlockActions";
 
 export interface CodeBlockCopyButtonProps extends Omit<ButtonProps, "value"> {
-  /** 클립보드에 복사할 텍스트 */
-  value: string;
+  /** 클립보드에 복사할 텍스트 (생략 시 `CodeBlock` `options`의 현재 선택 탭 코드를 복사) */
+  value?: string;
   /** 복사 성공 콜백 */
   onCopy?: () => void;
   /** 복사 완료 아이콘 유지 시간(ms, 기본 1500) */
@@ -217,7 +385,8 @@ const CodeBlockCopyButton = React.forwardRef<HTMLButtonElement, CodeBlockCopyBut
     },
     ref
   ) => {
-    const { size: blockSize } = React.useContext(CodeBlockContext);
+    const { size: blockSize, activeOption } = React.useContext(CodeBlockContext);
+    const resolvedValue = value ?? activeOption?.code ?? "";
     const [copied, setCopied] = React.useState(false);
     const timerRef = React.useRef<number | null>(null);
 
@@ -232,10 +401,10 @@ const CodeBlockCopyButton = React.forwardRef<HTMLButtonElement, CodeBlockCopyBut
       if (e.defaultPrevented) return;
       try {
         if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(value);
+          await navigator.clipboard.writeText(resolvedValue);
         } else {
           const ta = document.createElement("textarea");
-          ta.value = value;
+          ta.value = resolvedValue;
           ta.style.position = "fixed";
           ta.style.opacity = "0";
           document.body.appendChild(ta);
@@ -523,6 +692,8 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   sh: "bash",
   shell: "bash",
   zsh: "bash",
+  curl: "bash",
+  java: "java",
   css: "css",
   html: "html",
   xml: "html",
@@ -561,6 +732,13 @@ const SQL_KEYWORDS = new Set([
 const BASH_KEYWORDS = new Set([
   "if", "then", "else", "elif", "fi", "for", "do", "done", "while", "case", "esac",
   "export", "local", "echo", "cd", "npm", "npx", "pnpm", "yarn", "git", "node", "curl", "gh",
+]);
+
+const JAVA_KEYWORDS = new Set([
+  "public", "private", "protected", "class", "interface", "enum", "extends", "implements",
+  "static", "final", "void", "return", "new", "import", "package", "if", "else", "for",
+  "while", "switch", "case", "break", "continue", "try", "catch", "finally", "throw",
+  "throws", "var", "int", "long", "boolean", "double", "String", "true", "false", "null",
 ]);
 
 const ANSI_COLOR_CLASS: Record<number, string> = {
@@ -747,6 +925,7 @@ function tokenizeGenericLine(line: string, lang: string): React.ReactNode {
       (lang === "python" && PY_KEYWORDS.has(text)) ||
       (lang === "sql" && SQL_KEYWORDS.has(text.toUpperCase())) ||
       (lang === "bash" && BASH_KEYWORDS.has(text)) ||
+      (lang === "java" && JAVA_KEYWORDS.has(text)) ||
       ((lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx" || lang === "json") &&
         JS_KEYWORDS.has(text))
     ) {

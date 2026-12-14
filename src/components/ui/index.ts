@@ -10,6 +10,7 @@ export * from "./button";
 export * from "./button-group";
 export * from "./calendar";
 export * from "./card";
+export * from "./card-tabs";
 export * from "./checkbox";
 export * from "./checkbox-group";
 export * from "./code-block";

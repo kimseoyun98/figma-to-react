@@ -10,6 +10,7 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
   useHighlightedCode,
+  type CodeBlockOption,
   type CodeBlockSize,
   type CodeBlockVariant,
 } from "../components/ui/code-block";
@@ -60,6 +61,41 @@ const SAMPLE_LONG_LOG = Array.from(
 const SAMPLE_ERROR = `Error: FIGMA_TOKEN is missing or expired (HTTP 401)
     at fetchFigmaVersion (scripts/check-figma-version.mjs:42:11)
     at async main (scripts/check-figma-version.mjs:78:5)`;
+
+const LANGUAGE_TAB_OPTIONS: CodeBlockOption[] = [
+  {
+    value: "Java",
+    language: "java",
+    code: `HttpRequest request = HttpRequest.newBuilder()
+  .uri(URI.create("https://api.payverse.example/v1/payments/confirm"))
+  .header("Authorization", "Basic " + encodedKey)
+  .header("Content-Type", "application/json")
+  .POST(HttpRequest.BodyPublishers.ofString("{\\"paymentKey\\":\\"pk_123\\",\\"amount\\":15000}"))
+  .build();
+HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());`,
+  },
+  {
+    value: "Node.js",
+    language: "javascript",
+    code: `const response = await fetch("https://api.payverse.example/v1/payments/confirm", {
+  method: "POST",
+  headers: {
+    Authorization: \`Basic \${encodedKey}\`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ paymentKey: "pk_123", amount: 15000 }),
+});
+const result = await response.json();`,
+  },
+  {
+    value: "Curl",
+    language: "bash",
+    code: `curl -X POST https://api.payverse.example/v1/payments/confirm \\
+  -H "Authorization: Basic $ENCODED_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"paymentKey":"pk_123","amount":15000}'`,
+  },
+];
 
 function InteractivePreview({
   variant,
@@ -489,7 +525,25 @@ export const codeBlockStory: Story = {
         </div>
       </div>
 
-      {/* 5. Tabs & RTL */}
+      {/* 5. Built-in Language Tabs (Figma Show tabs · Java / Node.js / Curl) */}
+      <div className="flex flex-col gap-xs">
+        <span className="text-xs font-semibold text-muted-foreground">
+          Language Tabs (Figma Show tabs — Java / Node.js / Curl)
+        </span>
+        <CodeBlock options={LANGUAGE_TAB_OPTIONS} lineNumbers>
+          <CodeBlockHeader>
+            <CodeBlockTitle>
+              <FileCode2 />
+              결제 승인 API 요청
+            </CodeBlockTitle>
+            <CodeBlockActions>
+              <CodeBlockCopyButton />
+            </CodeBlockActions>
+          </CodeBlockHeader>
+        </CodeBlock>
+      </div>
+
+      {/* 6. Tabs & RTL */}
       <div className="grid gap-lg lg:grid-cols-2">
         <div className="flex flex-col gap-xs">
           <span className="text-xs font-semibold text-muted-foreground">

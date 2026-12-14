@@ -1647,10 +1647,13 @@
           "muted",
           "blockquote",
           "inlineCode",
-          "list"
+          "list",
+          "orderedList",
+          "link",
+          "externalLink"
         ]
       },
-      "notes": "P.V UI Kit Typography (Page 1953:8995, Node 4268:87). Variant 14종(h1~h4, p, body, lead, large, small, caption, muted, blockquote, inlineCode, list) 지원."
+      "notes": "P.V UI Kit Typography (Page 1953:8995, Node 4268:87). Variant 17종(h1~h4, p, body, lead, large, small, caption, muted, blockquote, inlineCode, list, orderedList, link, externalLink) 지원."
     },
     {
       "name": "Code Block",
@@ -1673,9 +1676,13 @@
         "size": [
           "Default",
           "Small"
+        ],
+        "show tabs": [
+          "False",
+          "True"
         ]
       },
-      "notes": "P.V UI Kit Code Block (Page 4270:25, Nodes 4271:159 / 4270:78). Variant(Default/Destructive), Size(Default/Small), LineVariant(Default/Highlighted/Added/Removed) 지원."
+      "notes": "P.V UI Kit Code Block (Page 4270:25, Nodes 4271:159 / 4270:78). Variant(Default/Destructive), Size(Default/Small), LineVariant(Default/Highlighted/Added/Removed) 및 Show tabs 언어 탭(options/defaultValue) 지원."
     },
     {
       "name": "Native Select",
@@ -1699,6 +1706,33 @@
           "Disabled"
         ]
       }
+    },
+    {
+      "name": "Card Tabs",
+      "file": "src/components/ui/card-tabs.tsx",
+      "story": "src/stories/card-tabs.story.tsx",
+      "figmaPage": "1953:9037",
+      "figmaNodeId": "4382:614",
+      "figmaNodeIds": [
+        "4382:614",
+        "4382:615"
+      ],
+      "variants": {
+        "state": [
+          "Inactive",
+          "Hover",
+          "Active"
+        ],
+        "show image": [
+          "False",
+          "True"
+        ],
+        "show description": [
+          "False",
+          "True"
+        ]
+      },
+      "notes": "P.V UI Kit Card Tabs (Page 1953:9037, Nodes 4382:614 Card Tab / 4382:615 Card Tabs). MDX 문서용 선택형 카드 탭(CardTabs / ImageCardTabs, imageSrc 유무로 전환)."
     }
   ]
 }

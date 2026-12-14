@@ -22,11 +22,15 @@ import { cn } from "../../lib/utils";
  * | `muted` | `text-sm` | `14px / 20px / 0px / 400` (`text-muted-foreground`) |
  * | `blockquote` | `text-sm` | 좌측 2px `border-border` 인용구 |
  * | `inlineCode` | `font-mono text-xs` | `Geist Mono` 인라인 코드 칩 |
- * | `list` | `text-sm` | 불릿 리스트 (`list-disc`) |
+ * | `list` | `text-sm` | 불릿 리스트 (`list-disc`, 기본 `ul`) |
+ * | `orderedList` | `text-sm` | 번호 목록 (`list-decimal`, 기본 `ol`) |
+ * | `link` | `text-sm text-primary` | 내부 경로 링크 (`hover:underline`, 기본 `a`) |
+ * | `externalLink` | `text-sm text-foreground underline` | 외부 링크 (기본 `a` — 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다) |
  *
  * 문단 간격 토큰: `paragraph-h1` … `paragraph-xs` (Figma `paragraphSpacing`)
  *
  * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-8995
+ * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4268-87
  */
 
 export type TypographyVariant =
@@ -43,7 +47,10 @@ export type TypographyVariant =
   | "muted"
   | "blockquote"
   | "inlineCode"
-  | "list";
+  | "list"
+  | "orderedList"
+  | "link"
+  | "externalLink";
 
 const typographyVariants = cva("font-sans text-foreground", {
   variants: {
@@ -64,6 +71,9 @@ const typographyVariants = cva("font-sans text-foreground", {
       inlineCode:
         "relative rounded-radius-sm bg-muted px-1.5 py-3xs font-mono text-xs font-medium text-foreground",
       list: "my-sm ms-lg list-disc text-sm [&>li]:mt-2xs",
+      orderedList: "my-sm ms-lg list-decimal text-sm [&>li]:mt-2xs",
+      link: "text-sm text-primary underline-offset-4 hover:underline",
+      externalLink: "text-sm text-foreground underline underline-offset-4",
     },
   },
   defaultVariants: {
@@ -86,10 +96,14 @@ const DEFAULT_TAG: Record<TypographyVariant, React.ElementType> = {
   blockquote: "blockquote",
   inlineCode: "code",
   list: "ul",
+  orderedList: "ol",
+  link: "a",
+  externalLink: "a",
 };
 
 export interface TypographyProps
   extends React.HTMLAttributes<HTMLElement>,
+    Pick<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "target" | "rel">,
     VariantProps<typeof typographyVariants> {
   /** 시맨틱 텍스트 스타일 변형 */
   variant?: TypographyVariant;
@@ -285,6 +299,50 @@ const TypographyList = React.forwardRef<
 ));
 TypographyList.displayName = "TypographyList";
 
+const TypographyOrderedList = React.forwardRef<
+  HTMLOListElement,
+  React.OlHTMLAttributes<HTMLOListElement>
+>(({ className, ...props }, ref) => (
+  <ol
+    ref={ref}
+    data-slot="typography-ordered-list"
+    className={cn(typographyVariants({ variant: "orderedList" }), className)}
+    {...props}
+  />
+));
+TypographyOrderedList.displayName = "TypographyOrderedList";
+
+/** 내부 경로 링크 — Figma `Typography` (`4268:87`, `Variant=link`) */
+const TypographyLink = React.forwardRef<
+  HTMLAnchorElement,
+  React.AnchorHTMLAttributes<HTMLAnchorElement>
+>(({ className, ...props }, ref) => (
+  <a
+    ref={ref}
+    data-slot="typography-link"
+    className={cn(typographyVariants({ variant: "link" }), className)}
+    {...props}
+  />
+));
+TypographyLink.displayName = "TypographyLink";
+
+/**
+ * 외부 링크 — Figma `Typography` (`4268:87`, `Variant=externalLink`).
+ * 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다.
+ */
+const TypographyExternalLink = React.forwardRef<
+  HTMLAnchorElement,
+  React.AnchorHTMLAttributes<HTMLAnchorElement>
+>(({ className, ...props }, ref) => (
+  <a
+    ref={ref}
+    data-slot="typography-external-link"
+    className={cn(typographyVariants({ variant: "externalLink" }), className)}
+    {...props}
+  />
+));
+TypographyExternalLink.displayName = "TypographyExternalLink";
+
 /**
  * Typeset — 렌더링된 HTML/Markdown(블로그·문서·채팅 응답)을 P.V UI Kit 토큰으로 자동 스타일링하는 컨테이너.
  * shadcn/ui `Typeset` 원칙을 따라 `margin-block-start` 단방향 흐름(스트리밍 안전)과
@@ -363,6 +421,9 @@ export {
   TypographyBlockquote,
   TypographyInlineCode,
   TypographyList,
+  TypographyOrderedList,
+  TypographyLink,
+  TypographyExternalLink,
   Typeset,
   typographyVariants,
   typesetVariants,

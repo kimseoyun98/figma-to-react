@@ -44,6 +44,7 @@ import { buttonStory } from "./stories/button.story";
 import { buttonGroupStory } from "./stories/button-group.story";
 import { calendarStory } from "./stories/calendar.story";
 import { cardStory } from "./stories/card.story";
+import { cardTabsStory } from "./stories/card-tabs.story";
 import { carouselStory } from "./stories/carousel.story";
 import { chartStory } from "./stories/chart.story";
 import { checkboxStory } from "./stories/checkbox.story";
@@ -116,6 +117,7 @@ const COMPONENT_STORIES: Story[] = [
   buttonGroupStory,
   calendarStory,
   cardStory,
+  cardTabsStory,
   carouselStory,
   chartStory,
   checkboxStory,        // Checkbox & Checkbox Group 통합
