@@ -263,17 +263,22 @@ export const typographyStory: Story = {
               <li>테스트 API 키를 발급받습니다.</li>
               <li>결제창 SDK를 호출하고 승인 API로 검증합니다.</li>
             </TypographyOrderedList>
-            <div className="mt-sm flex flex-wrap items-center gap-md">
-              <TypographyLink href="#guide" onClick={(e) => e.preventDefault()}>
-                내부 경로 링크 (link)
-              </TypographyLink>
-              <TypographyExternalLink
-                href="https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4268-87"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                외부 링크 (externalLink)
-              </TypographyExternalLink>
+            <div className="mt-sm flex flex-col gap-2xs">
+              <div className="flex flex-wrap items-center gap-md">
+                <TypographyLink href="#guide" onClick={(e) => e.preventDefault()}>
+                  내부 경로 링크 (link)
+                </TypographyLink>
+                <TypographyExternalLink
+                  href="https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4382-34"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  외부 링크 (externalLink)
+                </TypographyExternalLink>
+              </div>
+              <span className="text-xs text-muted-foreground">
+                외부 링크 = 파란색 + 2px 밑줄, 내부 링크 = 파란색(호버 시 밑줄)
+              </span>
             </div>
             <div className="mt-md flex items-center justify-between border-t border-border pt-sm">
               <TypographyCaption>P.V UI KIT · TYPE SPEC</TypographyCaption>

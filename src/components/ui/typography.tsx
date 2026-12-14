@@ -25,7 +25,7 @@ import { cn } from "../../lib/utils";
  * | `list` | `text-sm` | 불릿 리스트 (`list-disc`, 기본 `ul`) |
  * | `orderedList` | `text-sm` | 번호 목록 (`list-decimal`, 기본 `ol`) |
  * | `link` | `text-sm text-primary` | 내부 경로 링크 (`hover:underline`, 기본 `a`) |
- * | `externalLink` | `text-sm text-foreground underline` | 외부 링크 (기본 `a` — 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다) |
+ * | `externalLink` | `text-sm text-primary underline decoration-2` | 외부 링크 (기본 `a` — 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다) |
  *
  * 문단 간격 토큰: `paragraph-h1` … `paragraph-xs` (Figma `paragraphSpacing`)
  *
@@ -73,7 +73,7 @@ const typographyVariants = cva("font-sans text-foreground", {
       list: "my-sm ms-lg list-disc text-sm [&>li]:mt-2xs",
       orderedList: "my-sm ms-lg list-decimal text-sm [&>li]:mt-2xs",
       link: "text-sm text-primary underline-offset-4 hover:underline",
-      externalLink: "text-sm text-foreground underline underline-offset-4",
+      externalLink: "text-sm text-primary underline decoration-2 underline-offset-[3px]",
     },
   },
   defaultVariants: {
