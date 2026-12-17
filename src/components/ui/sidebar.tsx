@@ -25,7 +25,7 @@ import { Tooltip } from "./tooltip";
  * Figma 컴포넌트 매핑:
  * - `Sidebar - With Children` (`2351:3044`): `240px` (`15rem`), `bg-sidebar` (`#fafafa`), `border-sidebar-border` (`#e5e5e5`), `text-sidebar-foreground` (`#404040`)
  * - `Sidebar - Collapsed` (`2351:3048`): `52px` (`3.25rem`), `p-xs` (8px), `Sidebar Item / Collapsed` (`2047:13456`) `36×36` (`size-9`, `rounded-radius-md`, Active `bg-sidebar-accent`)
- * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5 text-sidebar-foreground` (`14/20px w400 #404040`), Active `bg-sidebar-accent` (`#f5f5f5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
+ * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5 text-sidebar-foreground` (`14/20px w400 #404040`), Active `bg-sidebar-accent` (`#e5e5e5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
  * - `Sidebar Item / Expanded / 2nd Level` (`2047:13613`): `border-s border-sidebar-border`, `h-7` (28px), `rounded-radius-sm` (6px), `text-sm font-normal leading-5 text-sidebar-foreground`, Active `bg-sidebar-accent`
  * - `Sidebar Group Label` (`2047:13640`): `h-2xl` (32px), `px-sm py-xs` (12px/8px), `text-xs font-medium leading-4 text-sidebar-foreground` (`12/16px w500 #404040`)
  * - `Sidebar Badge` (`2047:13471`): `h-[22px] min-w-[22px] px-xs py-[3px] rounded-radius` (10px), `text-xs font-semibold leading-4`, `variant="default"` (`bg-sidebar text-sidebar-foreground`) | `variant="primary"` (`bg-sidebar-primary text-sidebar-primary-foreground`)

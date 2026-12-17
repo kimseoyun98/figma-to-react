@@ -50,7 +50,7 @@
   --sidebar-foreground: 64 64 64; /* #404040 — P.V UI Kit Neutral 700 (VariableID:1953:9398) */
   --sidebar-primary: 59 130 246; /* #3b82f6 — Blue 500 */
   --sidebar-primary-foreground: 255 255 255; /* #ffffff */
-  --sidebar-accent: 245 245 245; /* #f5f5f5 — Neutral 100 (State=Active) */
+  --sidebar-accent: 229 229 229; /* #e5e5e5 — P.V UI Kit Neutral 200 (Active·Hover) */
   --sidebar-accent-foreground: 23 23 23; /* #171717 — Neutral 900 */
   --sidebar-border: 229 229 229; /* #e5e5e5 — Neutral 200 */
   --sidebar-ring: 212 212 212; /* #d4d4d4 — Neutral 300 */
