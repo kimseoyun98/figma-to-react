@@ -25,10 +25,10 @@ import { Tooltip } from "./tooltip";
  * Figma 컴포넌트 매핑:
  * - `Sidebar - With Children` (`2351:3044`): `240px` (`15rem`), `bg-sidebar` (`#ffffff`), `border-sidebar-border` (`#e5e5e5`), `text-sidebar-foreground` (`#404040`)
  * - `Sidebar - Collapsed` (`2351:3048`): `52px` (`3.25rem`), `p-xs` (8px), `Sidebar Item / Collapsed` (`2047:13456`) `36×36` (`size-9`, `rounded-radius-md`, Active `bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent-hover`)
- * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5 text-sidebar-foreground` (`14/20px w400 #404040`), Active `bg-sidebar-accent` (`#f5f5f5`) / Active Hover `bg-sidebar-accent-hover` (`#e5e5e5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
+ * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-medium leading-5 text-sidebar-foreground` (`14/20px w500 #404040`), Active `bg-sidebar-accent text-sidebar-accent-foreground` (`#f5f5f5` / `#171717`) / Active Hover `bg-sidebar-accent-hover` (`#e5e5e5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
  * - `Sidebar Item / Expanded / 2nd Level`:
- *   - `variant="line"` (`2047:13613`, 기본): `border-s border-sidebar-border`, `h-7` (28px), `rounded-radius-sm` (6px), Active `bg-sidebar-accent` / Active Hover `bg-sidebar-accent-hover`
- *   - `variant="plain"` (`4433:728` / `4433:733`): 세로선 없음, `h-2xl` (32px), `ps-9 pe-sm py-1.5`, `rounded-radius-md` (8px), Active `bg-sidebar-accent` / Active Hover `bg-sidebar-accent-hover`
+ *   - `variant="line"` (`2047:13613`, 기본): `border-s border-sidebar-border`, `h-7` (28px), `rounded-radius-sm` (6px), `text-sm font-medium leading-5`, Active `bg-sidebar-accent text-sidebar-accent-foreground` / Active Hover `bg-sidebar-accent-hover`
+ *   - `variant="plain"` (`4433:728` / `4433:733`): 세로선 없음, `h-2xl` (32px), `ps-9 pe-sm py-1.5`, `rounded-radius-md` (8px), `text-sm font-medium leading-5`, Active `bg-sidebar-accent text-sidebar-accent-foreground` / Active Hover `bg-sidebar-accent-hover`
  * - `Sidebar Group Label` (`2047:13640`): `h-2xl` (32px), `px-sm py-xs` (12px/8px), `text-xs font-medium leading-4 text-sidebar-foreground` (`12/16px w500 #404040`)
  * - `Sidebar Badge` (`2047:13471`): `h-[22px] min-w-[22px] px-xs py-[3px] rounded-radius` (10px), `text-xs font-semibold leading-4`, `variant="default"` (`bg-sidebar text-sidebar-foreground`) | `variant="primary"` (`bg-sidebar-primary text-sidebar-primary-foreground`)
  * - `.Sidebar Mini Button` (`2047:13662`): `size-md` (16×16), 아이콘 `12×12`, `rounded-radius-full`, hover `bg-sidebar-accent`
@@ -784,7 +784,7 @@ export const SidebarMenuButton = React.forwardRef<
     const tooltipSide = ctx?.side === "right" ? "left" : "right";
 
     const sharedClassName = cn(
-      "peer/menu-button flex w-full cursor-pointer select-none items-center gap-xs rounded-radius-md text-start text-sm font-normal leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
+      "peer/menu-button flex w-full cursor-pointer select-none items-center gap-xs rounded-radius-md text-start text-sm font-medium leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
       "hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
       "[&_svg]:size-md [&_svg]:shrink-0",
       !isCollapsed && size === "default" && "h-2xl px-sm py-2xs",
@@ -1086,7 +1086,7 @@ export const SidebarMenuSubButton = React.forwardRef<
             : "4433:728"
           : "2047:13613",
       className: cn(
-        "flex w-full cursor-pointer select-none items-center text-start text-sm font-normal leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
+        "flex w-full cursor-pointer select-none items-center text-start text-sm font-medium leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
         resolvedVariant === "plain"
           ? "h-2xl rounded-radius-md ps-9 pe-sm py-1.5"
           : "h-7 rounded-radius-sm px-2xs",

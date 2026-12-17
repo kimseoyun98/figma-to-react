@@ -2,8 +2,8 @@
   "$schema": "./figma.manifest.schema.json",
   "fileKey": "nWWbXWk6UCKXHM28os0NTd",
   "fileName": "P.V UI Kit",
-  "lastSyncedVersion": "2432769789722480048",
-  "lastSyncedAt": "2026-12-14T09:24:50.959Z",
+  "lastSyncedVersion": "2433794165758216654",
+  "lastSyncedAt": "2026-12-17T05:36:55.215Z",
   "tokens": {
     "css": "src/tokens.css",
     "tailwind": "tailwind.config.js",
@@ -1368,6 +1368,7 @@
           "Focus",
           "Active",
           "Active Focus",
+          "Active Hover",
           "Regular"
         ],
         "side": [
@@ -1380,7 +1381,9 @@
           "Collapsed",
           "Dropdown",
           "Badge",
-          "Action"
+          "Action",
+          "Line",
+          "Plain"
         ],
         "size": [
           "Default",
