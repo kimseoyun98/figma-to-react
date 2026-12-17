@@ -89,6 +89,7 @@ export default {
           primary: "rgb(var(--sidebar-primary) / <alpha-value>)",
           "primary-foreground": "rgb(var(--sidebar-primary-foreground) / <alpha-value>)",
           accent: "rgb(var(--sidebar-accent) / <alpha-value>)",
+          "accent-hover": "rgb(var(--sidebar-accent-hover) / <alpha-value>)",
           "accent-foreground": "rgb(var(--sidebar-accent-foreground) / <alpha-value>)",
           border: "rgb(var(--sidebar-border) / <alpha-value>)",
           ring: "rgb(var(--sidebar-ring) / <alpha-value>)",

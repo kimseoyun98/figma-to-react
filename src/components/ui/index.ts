@@ -174,6 +174,8 @@ export type {
   SidebarMenuActionProps,
   SidebarMenuBadgeProps,
   SidebarMenuSkeletonProps,
+  SidebarMenuSubVariant,
+  SidebarMenuSubProps,
   SidebarMenuSubButtonProps,
   SidebarSeparatorProps,
 } from "./sidebar";

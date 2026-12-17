@@ -23,10 +23,12 @@ import { Tooltip } from "./tooltip";
  * - `SidebarSeparator` → `Separator`
  *
  * Figma 컴포넌트 매핑:
- * - `Sidebar - With Children` (`2351:3044`): `240px` (`15rem`), `bg-sidebar` (`#fafafa`), `border-sidebar-border` (`#e5e5e5`), `text-sidebar-foreground` (`#404040`)
- * - `Sidebar - Collapsed` (`2351:3048`): `52px` (`3.25rem`), `p-xs` (8px), `Sidebar Item / Collapsed` (`2047:13456`) `36×36` (`size-9`, `rounded-radius-md`, Active `bg-sidebar-accent`)
- * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5 text-sidebar-foreground` (`14/20px w400 #404040`), Active `bg-sidebar-accent` (`#e5e5e5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
- * - `Sidebar Item / Expanded / 2nd Level` (`2047:13613`): `border-s border-sidebar-border`, `h-7` (28px), `rounded-radius-sm` (6px), `text-sm font-normal leading-5 text-sidebar-foreground`, Active `bg-sidebar-accent`
+ * - `Sidebar - With Children` (`2351:3044`): `240px` (`15rem`), `bg-sidebar` (`#ffffff`), `border-sidebar-border` (`#e5e5e5`), `text-sidebar-foreground` (`#404040`)
+ * - `Sidebar - Collapsed` (`2351:3048`): `52px` (`3.25rem`), `p-xs` (8px), `Sidebar Item / Collapsed` (`2047:13456`) `36×36` (`size-9`, `rounded-radius-md`, Active `bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent-hover`)
+ * - `Sidebar Item / Expanded / 1st Level` (`2047:13506`): `h-2xl` (32px), `px-sm py-2xs` (12px/4px), `gap-xs` (8px), `rounded-radius-md` (8px), `text-sm font-normal leading-5 text-sidebar-foreground` (`14/20px w400 #404040`), Active `bg-sidebar-accent` (`#f5f5f5`) / Active Hover `bg-sidebar-accent-hover` (`#e5e5e5`), Focus `ring-2 ring-sidebar-ring` (`#d4d4d4`)
+ * - `Sidebar Item / Expanded / 2nd Level`:
+ *   - `variant="line"` (`2047:13613`, 기본): `border-s border-sidebar-border`, `h-7` (28px), `rounded-radius-sm` (6px), Active `bg-sidebar-accent` / Active Hover `bg-sidebar-accent-hover`
+ *   - `variant="plain"` (`4433:728` / `4433:733`): 세로선 없음, `h-2xl` (32px), `ps-9 pe-sm py-1.5`, `rounded-radius-md` (8px), Active `bg-sidebar-accent` / Active Hover `bg-sidebar-accent-hover`
  * - `Sidebar Group Label` (`2047:13640`): `h-2xl` (32px), `px-sm py-xs` (12px/8px), `text-xs font-medium leading-4 text-sidebar-foreground` (`12/16px w500 #404040`)
  * - `Sidebar Badge` (`2047:13471`): `h-[22px] min-w-[22px] px-xs py-[3px] rounded-radius` (10px), `text-xs font-semibold leading-4`, `variant="default"` (`bg-sidebar text-sidebar-foreground`) | `variant="primary"` (`bg-sidebar-primary text-sidebar-primary-foreground`)
  * - `.Sidebar Mini Button` (`2047:13662`): `size-md` (16×16), 아이콘 `12×12`, `rounded-radius-full`, hover `bg-sidebar-accent`
@@ -630,7 +632,8 @@ export const SidebarMiniButton = React.forwardRef<
     className={cn(
       "size-md cursor-pointer border-0 text-sidebar-foreground [&_svg]:size-sm",
       "hover:bg-sidebar-accent active:bg-sidebar-accent focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-      active && "bg-sidebar-accent",
+      active &&
+        "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent-hover",
       className
     )}
     {...props}
@@ -719,7 +722,7 @@ export const SidebarMenu = React.forwardRef<
     ref={ref}
     data-slot="sidebar-menu"
     data-sidebar="menu"
-    className={cn("m-0 flex w-full min-w-0 list-none flex-col gap-0 p-0", className)}
+    className={cn("m-0 flex w-full min-w-0 list-none flex-col gap-3xs p-0", className)}
     {...props}
   />
 ));
@@ -788,7 +791,8 @@ export const SidebarMenuButton = React.forwardRef<
       !isCollapsed && size === "sm" && "h-7 px-xs py-2xs text-xs leading-4",
       !isCollapsed && size === "lg" && "h-12 px-sm py-xs",
       !isCollapsed && "group-has-[[data-sidebar=menu-action]]/menu-item:pe-2xl",
-      isActive && "bg-sidebar-accent",
+      isActive &&
+        "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent-hover",
       focused && "ring-2 ring-sidebar-ring",
       className,
       isCollapsed && "mx-auto size-9 justify-center p-0"
@@ -990,24 +994,40 @@ export const SidebarMenuSkeleton = React.forwardRef<
 SidebarMenuSkeleton.displayName = "SidebarMenuSkeleton";
 
 // ================= SidebarMenuSub & Items =================
+export type SidebarMenuSubVariant = "line" | "plain";
+
+const SidebarMenuSubContext = React.createContext<SidebarMenuSubVariant>("line");
+
+export interface SidebarMenuSubProps
+  extends React.HTMLAttributes<HTMLUListElement> {
+  /** 하위 메뉴 스타일 (`"line"`: 기본 세로선 들여쓰기 / `"plain"`: Figma 2nd Level Type=Plain 4433:728·733) */
+  variant?: SidebarMenuSubVariant;
+}
+
 export const SidebarMenuSub = React.forwardRef<
   HTMLUListElement,
-  React.HTMLAttributes<HTMLUListElement>
->(({ className, ...props }, ref) => {
+  SidebarMenuSubProps
+>(({ className, variant = "line", ...props }, ref) => {
   const ctx = React.useContext(SidebarContext);
   if (ctx?.state === "collapsed") return null;
 
   return (
-    <ul
-      ref={ref}
-      data-slot="sidebar-menu-sub"
-      data-sidebar="menu-sub"
-      className={cn(
-        "ms-lg me-xs flex min-w-0 list-none flex-col gap-0 border-s border-sidebar-border py-0 ps-sm",
-        className
-      )}
-      {...props}
-    />
+    <SidebarMenuSubContext.Provider value={variant}>
+      <ul
+        ref={ref}
+        data-slot="sidebar-menu-sub"
+        data-sidebar="menu-sub"
+        data-variant={variant}
+        className={cn(
+          "flex min-w-0 list-none flex-col gap-3xs py-0",
+          variant === "plain"
+            ? "ms-0 me-0 ps-0"
+            : "ms-lg me-xs border-s border-sidebar-border ps-sm",
+          className
+        )}
+        {...props}
+      />
+    </SidebarMenuSubContext.Provider>
   );
 });
 SidebarMenuSub.displayName = "SidebarMenuSub";
@@ -1028,6 +1048,8 @@ SidebarMenuSubItem.displayName = "SidebarMenuSubItem";
 export interface SidebarMenuSubButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isActive?: boolean;
+  /** 하위 메뉴 스타일 오버라이드 (미지정 시 상위 `SidebarMenuSub`의 `variant` 상속) */
+  variant?: SidebarMenuSubVariant;
   asChild?: boolean;
   /** shadcn `base-nova` 다형성 렌더 슬롯 (예: `render={<a href="#" />}`) */
   render?: React.ReactElement;
@@ -1036,24 +1058,48 @@ export interface SidebarMenuSubButtonProps
 export const SidebarMenuSubButton = React.forwardRef<
   HTMLButtonElement,
   SidebarMenuSubButtonProps
->(({ className, isActive = false, asChild = false, render, children, ...props }, ref) => {
-  const sharedProps = {
-    "data-slot": "sidebar-menu-sub-button",
-    "data-sidebar": "menu-sub-button",
-    "data-active": isActive,
-    "data-node-id": "2047:13613",
-    className: cn(
-      "flex h-7 w-full cursor-pointer select-none items-center rounded-radius-sm px-2xs text-start text-sm font-normal leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
-      "hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-      isActive && "bg-sidebar-accent",
-      className
-    ),
-    ...props,
-  };
+>(
+  (
+    {
+      className,
+      isActive = false,
+      variant,
+      asChild = false,
+      render,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    const inheritedVariant = React.useContext(SidebarMenuSubContext);
+    const resolvedVariant: SidebarMenuSubVariant = variant ?? inheritedVariant;
 
-  return (
-    <div className="flex h-2xl items-center py-3xs">
-      {render && React.isValidElement(render) ? (
+    const sharedProps = {
+      "data-slot": "sidebar-menu-sub-button",
+      "data-sidebar": "menu-sub-button",
+      "data-variant": resolvedVariant,
+      "data-active": isActive,
+      "data-node-id":
+        resolvedVariant === "plain"
+          ? isActive
+            ? "4433:733"
+            : "4433:728"
+          : "2047:13613",
+      className: cn(
+        "flex w-full cursor-pointer select-none items-center text-start text-sm font-normal leading-5 text-sidebar-foreground outline-none transition-colors duration-150",
+        resolvedVariant === "plain"
+          ? "h-2xl rounded-radius-md ps-9 pe-sm py-1.5"
+          : "h-7 rounded-radius-sm px-2xs",
+        "hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+        isActive &&
+          "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent-hover",
+        className
+      ),
+      ...props,
+    };
+
+    const buttonNode =
+      render && React.isValidElement(render) ? (
         renderPolymorphic(
           render,
           sharedProps,
@@ -1066,10 +1112,15 @@ export const SidebarMenuSubButton = React.forwardRef<
         <button ref={ref} type="button" {...sharedProps}>
           <span className="truncate">{children}</span>
         </button>
-      )}
-    </div>
-  );
-});
+      );
+
+    if (resolvedVariant === "plain") {
+      return buttonNode;
+    }
+
+    return <div className="flex h-2xl items-center py-3xs">{buttonNode}</div>;
+  }
+);
 SidebarMenuSubButton.displayName = "SidebarMenuSubButton";
 
 // ================= SidebarSeparator =================

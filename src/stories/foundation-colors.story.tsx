@@ -44,10 +44,11 @@ const CHART_TOKENS: ColorTokenSpec[] = [
 ];
 
 const SIDEBAR_TOKENS: ColorTokenSpec[] = [
-  { name: "sidebar", twBg: "bg-sidebar", cssVar: "--sidebar", lightHex: "#fafafa", darkHex: "#171717", usage: "사이드바 기본 배경" },
+  { name: "sidebar", twBg: "bg-sidebar", cssVar: "--sidebar", lightHex: "#ffffff", darkHex: "#171717", usage: "사이드바 기본 배경" },
   { name: "sidebar-foreground", twBg: "bg-sidebar-foreground", cssVar: "--sidebar-foreground", lightHex: "#404040", darkHex: "#fafafa", usage: "사이드바 메뉴 텍스트" },
   { name: "sidebar-primary", twBg: "bg-sidebar-primary", cssVar: "--sidebar-primary", lightHex: "#3b82f6", darkHex: "#3b82f6", usage: "사이드바 주요 강조" },
-  { name: "sidebar-accent", twBg: "bg-sidebar-accent", cssVar: "--sidebar-accent", lightHex: "#e5e5e5", darkHex: "#262626", usage: "사이드바 호버·활성 배경" },
+  { name: "sidebar-accent", twBg: "bg-sidebar-accent", cssVar: "--sidebar-accent", lightHex: "#f5f5f5", darkHex: "#262626", usage: "사이드바 호버·활성 배경" },
+  { name: "sidebar-accent-hover", twBg: "bg-sidebar-accent-hover", cssVar: "--sidebar-accent-hover", lightHex: "#e5e5e5", darkHex: "#404040", usage: "사이드바 활성 항목 호버 배경" },
   { name: "sidebar-border", twBg: "bg-sidebar-border", cssVar: "--sidebar-border", lightHex: "#e5e5e5", darkHex: "#262626", usage: "사이드바 경계선" },
 ];
 

@@ -258,7 +258,7 @@ function InteractiveSidebarDemo({
                 <Collapsible
                   open={settlementOpen}
                   onOpenChange={setSettlementOpen}
-                  className="gap-0"
+                  className="gap-3xs"
                 >
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton
@@ -281,7 +281,7 @@ function InteractiveSidebarDemo({
                   </CollapsibleTrigger>
 
                   <CollapsibleContent>
-                    <SidebarMenuSub>
+                    <SidebarMenuSub variant="plain">
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton
                           isActive={activeItem === "settlement" && subItem === "daily"}
@@ -872,10 +872,26 @@ export function SidebarDemo() {
       <div className="flex flex-wrap gap-xl">
         <div className="flex w-[220px] flex-col gap-xs">
           <span className="text-xs font-semibold text-muted-foreground">
-            Sidebar Item / 2nd Level
+            Sidebar Item / 2nd Level (Plain)
           </span>
           <div className="rounded-radius border border-sidebar-border bg-sidebar p-sm">
-            <SidebarMenuSub className="ms-xs me-0">
+            <SidebarMenuSub variant="plain">
+              <SidebarMenuSubItem>
+                <SidebarMenuSubButton>Default item</SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+              <SidebarMenuSubItem>
+                <SidebarMenuSubButton isActive>Active item</SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            </SidebarMenuSub>
+          </div>
+        </div>
+
+        <div className="flex w-[220px] flex-col gap-xs">
+          <span className="text-xs font-semibold text-muted-foreground">
+            Sidebar Item / 2nd Level (Line)
+          </span>
+          <div className="rounded-radius border border-sidebar-border bg-sidebar p-sm">
+            <SidebarMenuSub variant="line" className="ms-xs me-0">
               <SidebarMenuSubItem>
                 <SidebarMenuSubButton>Default item</SidebarMenuSubButton>
               </SidebarMenuSubItem>
