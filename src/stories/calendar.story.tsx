@@ -11,6 +11,11 @@ import type { Story } from "../playground/types";
 
 // Figma 기준 장면: May 2025 (1999:6912)
 const FIGMA_TODAY = new Date(2025, 4, 9);
+const KO_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const KO_MONTHS = [
+  "1월", "2월", "3월", "4월", "5월", "6월",
+  "7월", "8월", "9월", "10월", "11월", "12월",
+];
 
 const DAY_POSITIONS: CalendarDayPosition[] = ["middle", "left", "right", "single"];
 const DAY_STATES: CalendarDayState[] = ["default", "selected", "active", "disabled"];
@@ -151,6 +156,37 @@ function CalendarGallery() {
               defaultMonth={new Date(2025, 4, 1)}
               withPresets
               today={FIGMA_TODAY}
+            />
+          </div>
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">Korean Locale (한글 표기)</span>
+            <Calendar
+              defaultValue={FIGMA_TODAY}
+              defaultMonth={new Date(2025, 4, 1)}
+              today={FIGMA_TODAY}
+              weekdayLabels={KO_WEEKDAYS}
+              monthLabels={KO_MONTHS}
+              formatMonthYear={(d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월`}
+              formatDayLabel={(d) =>
+                `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-xs">
+            <span className="text-xs text-muted-foreground">
+              Korean Locale + Month/Year Inputs
+            </span>
+            <Calendar
+              defaultValue={FIGMA_TODAY}
+              defaultMonth={new Date(2025, 4, 1)}
+              today={FIGMA_TODAY}
+              monthYearControl="inputs"
+              weekdayLabels={KO_WEEKDAYS}
+              monthLabels={KO_MONTHS}
+              formatMonthYear={(d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월`}
+              formatDayLabel={(d) =>
+                `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`
+              }
             />
           </div>
         </div>

@@ -87,6 +87,7 @@ import { switchStory } from "./stories/switch.story";
 import { tableStory } from "./stories/table.story";
 import { tabsStory } from "./stories/tabs.story";
 import { textareaStory } from "./stories/textarea.story";
+import { timePickerStory } from "./stories/time-picker.story";
 import { toastStory } from "./stories/toast.story";
 import { toggleStory } from "./stories/toggle.story";
 import { tooltipStory } from "./stories/tooltip.story";
@@ -160,6 +161,7 @@ const COMPONENT_STORIES: Story[] = [
   tableStory,           // Table & Data Table 통합
   tabsStory,
   textareaStory,
+  timePickerStory,
   toastStory,
   toggleStory,          // Toggle & Toggle Group 통합
   tooltipStory,

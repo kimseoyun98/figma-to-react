@@ -206,6 +206,12 @@ export interface CalendarProps {
   isDateDisabled?: (date: Date) => boolean;
   today?: Date;
   weekdayLabels?: string[];
+  /** 월 이름 라벨 12개 (미지정 시 영어 기본값: 헤더 January–December, 셀렉트 Jan–Dec) */
+  monthLabels?: string[];
+  /** 헤더·월 패널 라벨 포맷터 (기본 `"December 2026"`) */
+  formatMonthYear?: (date: Date) => string;
+  /** 날짜 셀 `aria-label` 포맷터 (기본 `"December 21, 2026"`) */
+  formatDayLabel?: (date: Date) => string;
   /** 외곽 카드 프레임 표시 여부 (기본 true) */
   bordered?: boolean;
   className?: string;
@@ -231,11 +237,26 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       isDateDisabled,
       today: todayProp,
       weekdayLabels = WEEKDAY_LABELS,
+      monthLabels,
+      formatMonthYear,
+      formatDayLabel,
       bordered = true,
       className,
     },
     ref
   ) => {
+    const resolveMonthName = (monthIndex: number) =>
+      monthLabels?.[monthIndex] ?? MONTH_NAMES[monthIndex];
+    const resolveShortMonthName = (monthIndex: number) =>
+      monthLabels?.[monthIndex] ?? MONTH_NAMES_SHORT[monthIndex];
+    const resolveMonthYear = (d: Date) =>
+      formatMonthYear
+        ? formatMonthYear(d)
+        : `${resolveMonthName(d.getMonth())} ${d.getFullYear()}`;
+    const resolveDayLabel = (d: Date) =>
+      formatDayLabel
+        ? formatDayLabel(d)
+        : `${resolveMonthName(d.getMonth())} ${d.getDate()}, ${d.getFullYear()}`;
     const today = React.useMemo(
       () => startOfDay(todayProp ?? new Date()),
       [todayProp]
@@ -438,15 +459,15 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                       )
                     }
                   >
-                    {MONTH_NAMES_SHORT.map((m, i) => (
-                      <NativeSelectOption key={m} value={i}>
-                        {m}
+                    {MONTH_NAMES_SHORT.map((_, i) => (
+                      <NativeSelectOption key={i} value={i}>
+                        {resolveShortMonthName(i)}
                       </NativeSelectOption>
                     ))}
                   </NativeSelect>
                 ) : (
                   <span className="text-sm font-medium text-foreground">
-                    {MONTH_NAMES_SHORT[viewMonth.getMonth()]}
+                    {resolveShortMonthName(viewMonth.getMonth())}
                   </span>
                 )}
 
@@ -482,7 +503,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                     aria-live="polite"
                     className="text-center text-sm font-medium text-foreground"
                   >
-                    {MONTH_NAMES[m.getMonth()]} {m.getFullYear()}
+                    {resolveMonthYear(m)}
                   </div>
                 ))}
               </div>
@@ -506,19 +527,20 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
           <div className="flex flex-wrap items-start gap-xl">
             {months.map((panelMonth) => {
               const weeks = buildWeeks(panelMonth);
-              const panelLabel = `${MONTH_NAMES[panelMonth.getMonth()]} ${panelMonth.getFullYear()}`;
+              const panelKey = `${panelMonth.getFullYear()}-${panelMonth.getMonth()}`;
+              const panelLabel = resolveMonthYear(panelMonth);
               return (
                 <div
-                  key={panelLabel}
+                  key={panelKey}
                   role="grid"
                   aria-label={panelLabel}
                   className="flex w-[196px] flex-col"
                 >
                   {/* Weekday header row (1999:7336) */}
                   <div role="row" className="flex">
-                    {weekdayLabels.map((w) => (
+                    {weekdayLabels.map((w, wi) => (
                       <div
-                        key={w}
+                        key={`${wi}-${w}`}
                         role="columnheader"
                         data-node-id="1999:7336"
                         className="flex size-7 items-center justify-center text-xs font-normal text-muted-foreground"
@@ -540,7 +562,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                           cell === "rangeRight";
                         return (
                           <CalendarDateCell
-                            key={`${panelLabel}-${toKey(d)}`}
+                            key={`${panelKey}-${toKey(d)}`}
                             role="gridcell"
                             data-date={toKey(d)}
                             cell={disabled ? "disabled" : cell}
@@ -555,7 +577,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                                 : undefined
                             }
                             aria-disabled={disabled || undefined}
-                            aria-label={`${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`}
+                            aria-label={resolveDayLabel(d)}
                             tabIndex={
                               isSameMonth(d, panelMonth) && isSameDay(d, focusedDate)
                                 ? 0

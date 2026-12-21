@@ -3,6 +3,11 @@ import type { Story } from "../playground/types";
 
 // Figma 기준 장면: Jan 20, 2025 (1999:6894)
 const FIGMA_DATE = new Date(2025, 0, 20);
+const KO_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const KO_MONTHS = [
+  "1월", "2월", "3월", "4월", "5월", "6월",
+  "7월", "8월", "9월", "10월", "11월", "12월",
+];
 
 export const datePickerStory: Story = {
   name: "Date Picker",
@@ -105,6 +110,22 @@ function DatePickerGallery() {
                 from: new Date(2025, 0, 15),
                 to: new Date(2025, 0, 25),
               }}
+            />
+          </div>
+          <div className="flex flex-col gap-2xs">
+            <span className="text-xs text-muted-foreground">Korean Locale (한글 표기)</span>
+            <DatePicker
+              defaultValue={FIGMA_DATE}
+              placeholder="날짜 선택"
+              weekdayLabels={KO_WEEKDAYS}
+              monthLabels={KO_MONTHS}
+              formatDate={(d) =>
+                `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`
+              }
+              formatMonthYear={(d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월`}
+              formatDayLabel={(d) =>
+                `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`
+              }
             />
           </div>
         </div>

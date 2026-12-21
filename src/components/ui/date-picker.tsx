@@ -32,6 +32,10 @@ export interface DatePickerProps
       | "monthYearControl"
       | "isDateDisabled"
       | "today"
+      | "weekdayLabels"
+      | "monthLabels"
+      | "formatMonthYear"
+      | "formatDayLabel"
     > {
   value?: Date | null;
   defaultValue?: Date | null;
@@ -89,6 +93,10 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
       monthYearControl,
       isDateDisabled,
       today,
+      weekdayLabels,
+      monthLabels,
+      formatMonthYear,
+      formatDayLabel,
       id,
       name,
       className,
@@ -229,6 +237,10 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
               monthYearControl={monthYearControl}
               isDateDisabled={isDateDisabled}
               today={today}
+              weekdayLabels={weekdayLabels}
+              monthLabels={monthLabels}
+              formatMonthYear={formatMonthYear}
+              formatDayLabel={formatDayLabel}
               className={calendarClassName}
             />
           </div>
