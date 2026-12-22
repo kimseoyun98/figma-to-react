@@ -10,10 +10,11 @@
   --foreground: 0 0 0; /* #000000 — P.V UI Kit Primary Foreground */
   --card: 255 255 255; /* #ffffff */
   --card-foreground: 0 0 0; /* #000000 */
-  --primary: 59 130 246; /* #3b82f6 — P.V UI Kit Blue 500 (VariableID:1953:9380) */
+  /* 흰 글자 4.5:1 이상 (2026-12-22, 홈페이지 #217cf9 근사 500에서 변경) */
+  --primary: 37 99 235; /* #2563eb — P.V UI Kit Blue 600 (VariableID:1953:9380) */
   --primary-foreground: 255 255 255; /* #ffffff */
-  /* 링크 글자는 primary와 분리, 배경 대비 4.5:1 이상(다크) 확보 */
-  --link: 59 130 246; /* #3b82f6 — Blue 500 (라이트 primary와 동일) */
+  /* 링크 글자는 primary와 분리, 흰 배경 대비 4.5:1 이상(5.17:1) */
+  --link: 37 99 235; /* #2563eb — Blue 600 (라이트 primary와 동일) */
   --secondary: 245 245 245; /* #f5f5f5 — P.V UI Kit Neutral 100 (VariableID:1953:9382) */
   --secondary-foreground: 23 23 23; /* #171717 — P.V UI Kit Neutral 900 */
   --muted: 245 245 245; /* #f5f5f5 — P.V UI Kit Neutral 100 */
@@ -62,7 +63,7 @@
   /* Sidebar — P.V UI Kit Sidebar 파운데이션 (Node 2047:13443) */
   --sidebar: 255 255 255; /* #ffffff — Neutral 0 */
   --sidebar-foreground: 64 64 64; /* #404040 — P.V UI Kit Neutral 700 (VariableID:1953:9398) */
-  --sidebar-primary: 59 130 246; /* #3b82f6 — Blue 500 */
+  --sidebar-primary: 37 99 235; /* #2563eb — Blue 600 (라이트 primary와 동일) */
   --sidebar-primary-foreground: 255 255 255; /* #ffffff */
   --sidebar-accent: 245 245 245; /* #f5f5f5 — Neutral 100 (Active) */
   --sidebar-accent-hover: 229 229 229; /* #e5e5e5 — Neutral 200 (Active + Hover) */

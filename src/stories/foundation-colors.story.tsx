@@ -16,8 +16,8 @@ const CORE_TOKENS: ColorTokenSpec[] = [
   { name: "foreground", twBg: "bg-foreground", cssVar: "--foreground", lightHex: "#000000", darkHex: "#fafafa", usage: "기본 본문·제목 텍스트" },
   { name: "card", twBg: "bg-card", cssVar: "--card", lightHex: "#ffffff", darkHex: "#171717", usage: "카드·입력 필드 표면" },
   { name: "popover", twBg: "bg-popover", cssVar: "--popover", lightHex: "#ffffff", darkHex: "#171717", usage: "드롭다운·팝오버 표면" },
-  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#3b82f6", darkHex: "#2563eb", usage: "주요 액션·강조 (Blue 500 / 600 · fg #ffffff)" },
-  { name: "link", twBg: "bg-link", cssVar: "--link", lightHex: "#3b82f6", darkHex: "#60a5fa", usage: "링크·파란 강조 글자 (Blue 500 / 400 · 다크 배경 대비 7.79:1)" },
+  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#2563eb", darkHex: "#2563eb", usage: "주요 액션·강조 (Blue 600 · 라이트·다크 동일 · fg #ffffff)" },
+  { name: "link", twBg: "bg-link", cssVar: "--link", lightHex: "#2563eb", darkHex: "#60a5fa", usage: "링크·파란 강조 글자 (Blue 600 / 400 · 배경 대비 5.17 / 7.79)" },
   { name: "secondary", twBg: "bg-secondary", cssVar: "--secondary", lightHex: "#f5f5f5", darkHex: "#262626", usage: "보조 버튼·배지 배경" },
   { name: "muted", twBg: "bg-muted", cssVar: "--muted", lightHex: "#f5f5f5", darkHex: "#262626", usage: "서브 영역·비활성 표면" },
   { name: "muted-foreground", twBg: "bg-muted-foreground", cssVar: "--muted-foreground", lightHex: "#737373", darkHex: "#a3a3a3", usage: "보조 텍스트·플레이스홀더" },
@@ -59,7 +59,7 @@ const PERSON_TOKENS: ColorTokenSpec[] = [
 const SIDEBAR_TOKENS: ColorTokenSpec[] = [
   { name: "sidebar", twBg: "bg-sidebar", cssVar: "--sidebar", lightHex: "#ffffff", darkHex: "#171717", usage: "사이드바 기본 배경" },
   { name: "sidebar-foreground", twBg: "bg-sidebar-foreground", cssVar: "--sidebar-foreground", lightHex: "#404040", darkHex: "#fafafa", usage: "사이드바 메뉴 텍스트" },
-  { name: "sidebar-primary", twBg: "bg-sidebar-primary", cssVar: "--sidebar-primary", lightHex: "#3b82f6", darkHex: "#2563eb", usage: "사이드바 주요 강조 (Blue 500 / 600 · fg #ffffff)" },
+  { name: "sidebar-primary", twBg: "bg-sidebar-primary", cssVar: "--sidebar-primary", lightHex: "#2563eb", darkHex: "#2563eb", usage: "사이드바 주요 강조 (Blue 600 · 라이트·다크 동일 · fg #ffffff)" },
   { name: "sidebar-accent", twBg: "bg-sidebar-accent", cssVar: "--sidebar-accent", lightHex: "#f5f5f5", darkHex: "#262626", usage: "사이드바 호버·활성 배경" },
   { name: "sidebar-accent-hover", twBg: "bg-sidebar-accent-hover", cssVar: "--sidebar-accent-hover", lightHex: "#e5e5e5", darkHex: "#404040", usage: "사이드바 활성 항목 호버 배경" },
   { name: "sidebar-border", twBg: "bg-sidebar-border", cssVar: "--sidebar-border", lightHex: "#e5e5e5", darkHex: "#262626", usage: "사이드바 경계선" },
@@ -171,7 +171,7 @@ export const foundationColorsStory: Story = {
     [
       `/* src/tokens.css — 라이트/다크 RGB 채널 토큰 (단일 소스) */`,
       `:root {`,
-      `  --primary: 59 130 246;       /* #3b82f6 · Blue 500 */`,
+      `  --primary: 37 99 235;       /* #2563eb · Blue 600 */`,
       `  --destructive: 220 38 38;    /* #dc2626 · Red 600 */`,
       `  --border: 229 229 229;       /* #e5e5e5 · Neutral 200 */`,
       `}`,
