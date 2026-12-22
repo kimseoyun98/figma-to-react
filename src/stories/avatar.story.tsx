@@ -147,7 +147,9 @@ export function AvatarDemo() {
               }
             >
               <span className="text-xs font-medium text-muted-foreground">
-                {theme === "dark" ? "Dark Theme (.dark — 500 계열)" : "Light Theme (:root — 600 계열)"}
+                {theme === "dark"
+                  ? "Dark Theme (.dark — 라이트와 동일, WCAG AA ≥ 4.5:1)"
+                  : "Light Theme (:root — 600/700, WCAG AA ≥ 4.5:1)"}
               </span>
               <div className="flex flex-wrap items-center gap-md">
                 {PERSON_INITIALS.map((initial, i) => {

@@ -44,15 +44,15 @@ const CHART_TOKENS: ColorTokenSpec[] = [
 ];
 
 const PERSON_TOKENS: ColorTokenSpec[] = [
-  { name: "person-1", twBg: "bg-person-1", cssVar: "--person-1", lightHex: "#2563eb", darkHex: "#3b82f6", usage: "팀원 아바타 1 (Blue 600 / 500)" },
-  { name: "person-2", twBg: "bg-person-2", cssVar: "--person-2", lightHex: "#7c3aed", darkHex: "#8b5cf6", usage: "팀원 아바타 2 (Violet 600 / 500)" },
-  { name: "person-3", twBg: "bg-person-3", cssVar: "--person-3", lightHex: "#059669", darkHex: "#10b981", usage: "팀원 아바타 3 (Emerald 600 / 500)" },
-  { name: "person-4", twBg: "bg-person-4", cssVar: "--person-4", lightHex: "#d97706", darkHex: "#f59e0b", usage: "팀원 아바타 4 (Amber 600 / 500)" },
-  { name: "person-5", twBg: "bg-person-5", cssVar: "--person-5", lightHex: "#e11d48", darkHex: "#f43f5e", usage: "팀원 아바타 5 (Rose 600 / 500)" },
-  { name: "person-6", twBg: "bg-person-6", cssVar: "--person-6", lightHex: "#0891b2", darkHex: "#06b6d4", usage: "팀원 아바타 6 (Cyan 600 / 500)" },
-  { name: "person-7", twBg: "bg-person-7", cssVar: "--person-7", lightHex: "#ea580c", darkHex: "#f97316", usage: "팀원 아바타 7 (Orange 600 / 500)" },
-  { name: "person-8", twBg: "bg-person-8", cssVar: "--person-8", lightHex: "#c026d3", darkHex: "#d946ef", usage: "팀원 아바타 8 (Fuchsia 600 / 500)" },
-  { name: "person-foreground", twBg: "bg-person-foreground", cssVar: "--person-foreground", lightHex: "#ffffff", darkHex: "#ffffff", usage: "팀원 아바타 이니셜 글자색" },
+  { name: "person-1", twBg: "bg-person-1", cssVar: "--person-1", lightHex: "#2563eb", darkHex: "#2563eb", usage: "팀원 아바타 1 (Blue 600 · 흰 글자 대비 5.17:1)" },
+  { name: "person-2", twBg: "bg-person-2", cssVar: "--person-2", lightHex: "#7c3aed", darkHex: "#7c3aed", usage: "팀원 아바타 2 (Violet 600 · 흰 글자 대비 5.70:1)" },
+  { name: "person-3", twBg: "bg-person-3", cssVar: "--person-3", lightHex: "#047857", darkHex: "#047857", usage: "팀원 아바타 3 (Emerald 700 · 흰 글자 대비 5.48:1)" },
+  { name: "person-4", twBg: "bg-person-4", cssVar: "--person-4", lightHex: "#b45309", darkHex: "#b45309", usage: "팀원 아바타 4 (Amber 700 · 흰 글자 대비 5.02:1)" },
+  { name: "person-5", twBg: "bg-person-5", cssVar: "--person-5", lightHex: "#e11d48", darkHex: "#e11d48", usage: "팀원 아바타 5 (Rose 600 · 흰 글자 대비 4.70:1)" },
+  { name: "person-6", twBg: "bg-person-6", cssVar: "--person-6", lightHex: "#0e7490", darkHex: "#0e7490", usage: "팀원 아바타 6 (Cyan 700 · 흰 글자 대비 5.36:1)" },
+  { name: "person-7", twBg: "bg-person-7", cssVar: "--person-7", lightHex: "#c2410c", darkHex: "#c2410c", usage: "팀원 아바타 7 (Orange 700 · 흰 글자 대비 5.18:1)" },
+  { name: "person-8", twBg: "bg-person-8", cssVar: "--person-8", lightHex: "#c026d3", darkHex: "#c026d3", usage: "팀원 아바타 8 (Fuchsia 600 · 흰 글자 대비 4.71:1)" },
+  { name: "person-foreground", twBg: "bg-person-foreground", cssVar: "--person-foreground", lightHex: "#ffffff", darkHex: "#ffffff", usage: "팀원 아바타 이니셜 글자색 (라이트·다크 동일)" },
 ];
 
 const SIDEBAR_TOKENS: ColorTokenSpec[] = [

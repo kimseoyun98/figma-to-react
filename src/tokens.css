@@ -45,14 +45,14 @@
   --chart-4: 29 78 216; /* #1d4ed8 — Blue 700 */
   --chart-5: 30 64 175; /* #1e40af — Blue 800 */
 
-  /* Person — 팀원 아바타 범주형 구분 색 (8색 + 흰 글자) */
+  /* Person — 팀원 아바타 범주형 구분 색 (흰 글자 4.5:1 이상이 되는 가장 밝은 단계, 라이트·다크 같은 값) */
   --person-1: 37 99 235; /* #2563eb — Blue 600 */
   --person-2: 124 58 237; /* #7c3aed — Violet 600 */
-  --person-3: 5 150 105; /* #059669 — Emerald 600 */
-  --person-4: 217 119 6; /* #d97706 — Amber 600 */
+  --person-3: 4 120 87; /* #047857 — Emerald 700 */
+  --person-4: 180 83 9; /* #b45309 — Amber 700 */
   --person-5: 225 29 72; /* #e11d48 — Rose 600 */
-  --person-6: 8 145 178; /* #0891b2 — Cyan 600 */
-  --person-7: 234 88 12; /* #ea580c — Orange 600 */
+  --person-6: 14 116 144; /* #0e7490 — Cyan 700 */
+  --person-7: 194 65 12; /* #c2410c — Orange 700 */
   --person-8: 192 38 211; /* #c026d3 — Fuchsia 600 */
   --person-foreground: 255 255 255; /* #ffffff */
 
@@ -113,15 +113,15 @@
   --chart-4: 37 99 235; /* #2563eb */
   --chart-5: 29 78 216; /* #1d4ed8 */
 
-  /* Person Dark */
-  --person-1: 59 130 246; /* #3b82f6 — Blue 500 */
-  --person-2: 139 92 246; /* #8b5cf6 — Violet 500 */
-  --person-3: 16 185 129; /* #10b981 — Emerald 500 */
-  --person-4: 245 158 11; /* #f59e0b — Amber 500 */
-  --person-5: 244 63 94; /* #f43f5e — Rose 500 */
-  --person-6: 6 182 212; /* #06b6d4 — Cyan 500 */
-  --person-7: 249 115 22; /* #f97316 — Orange 500 */
-  --person-8: 217 70 239; /* #d946ef — Fuchsia 500 */
+  /* Person Dark — 흰 글자 4.5:1 이상이 되는 가장 밝은 단계, 라이트·다크 같은 값 */
+  --person-1: 37 99 235; /* #2563eb — Blue 600 */
+  --person-2: 124 58 237; /* #7c3aed — Violet 600 */
+  --person-3: 4 120 87; /* #047857 — Emerald 700 */
+  --person-4: 180 83 9; /* #b45309 — Amber 700 */
+  --person-5: 225 29 72; /* #e11d48 — Rose 600 */
+  --person-6: 14 116 144; /* #0e7490 — Cyan 700 */
+  --person-7: 194 65 12; /* #c2410c — Orange 700 */
+  --person-8: 192 38 211; /* #c026d3 — Fuchsia 600 */
   --person-foreground: 255 255 255; /* #ffffff */
 
   /* Sidebar Dark */

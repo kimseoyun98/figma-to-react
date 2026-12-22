@@ -45,6 +45,7 @@ export function personColor(index: number): AvatarPersonColor {
  * - 형태: `circle` `rounded-radius-full`(9999px) / `square` `rounded-radius-lg`(10px)
  * - Placeholder(`1953:32067`): `bg-secondary`(#f5f5f5), `border border-border`(#e5e5e5, 1px), 텍스트 `text-muted-foreground`(#737373) `font-normal`(400)
  *   - 타이포: `sm` `text-xs`(12/16), `default` `text-sm`(14/20), `lg` `text-base`(16/24)
+ * - Person Color(`color="person-1..8"`): `bg-person-N` + `text-person-foreground`(#ffffff). 흰 글자 4.5:1 이상(WCAG AA)을 충족하는 가장 밝은 단계(Blue/Violet/Rose/Fuchsia 600, Emerald/Amber/Cyan/Orange 700)를 라이트·다크 동일 값으로 사용.
  * - Status Badge(`1953:32090`): 우하단 컷아웃 링(`ring-2 ring-background`), `sm` 6×6 / `default` 8×8 / `lg` 10×10
  * - Icon Badge(`1953:32140`): 우하단 `bg-primary text-primary-foreground ring-2 ring-background`, `sm` 6×6 / `default` 8×8 / `lg` 10×10
  * - 그룹 겹침 분리선(`ring`): `ring-1 ring-background` (Figma Holder 1px `#ffffff` stroke)
