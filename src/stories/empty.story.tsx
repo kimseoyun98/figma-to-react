@@ -215,7 +215,7 @@ function EmptyGallery() {
             variant="default"
             icon={null}
             title="404 - Not Found"
-            titleClassName="text-primary"
+            titleClassName="text-link"
             description="The page you're looking for doesn't exist. Try searching for what you need below."
           >
             <div className="flex w-full flex-col items-center gap-sm">

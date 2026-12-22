@@ -24,7 +24,7 @@ export type BadgeState = "default" | "focus";
  * - 타이포: `text-xs font-semibold`(Pretendard Variable `12px/16px`, weight `600`, `ls: 0`)
  * - 아이콘/스피너 슬롯: `12×12` (`size-sm`) — `Show left icon`, `Show right icon`, `Show spinner`
  * - Variant 색상:
- *   - `primary`: `bg-primary`(#3b82f6 / 다크 #60a5fa), `text-primary-foreground`(#ffffff / 다크 #0a0a0a)
+ *   - `primary`: `bg-primary`(#3b82f6 / 다크 #2563eb), `text-primary-foreground`(#ffffff)
  *   - `secondary`: `bg-secondary`(#f5f5f5), `text-secondary-foreground`(#171717)
  *   - `outline`: `bg-card`(#ffffff), `border-border`(#e5e5e5, 1px), `text-foreground`(#000000)
  *   - `ghost`: `bg-transparent`, `text-foreground`(#000000)

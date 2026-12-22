@@ -24,8 +24,8 @@ import { cn } from "../../lib/utils";
  * | `inlineCode` | `font-mono text-xs` | `Geist Mono` 인라인 코드 칩 |
  * | `list` | `text-sm` | 불릿 리스트 (`list-disc`, 기본 `ul`) |
  * | `orderedList` | `text-sm` | 번호 목록 (`list-decimal`, 기본 `ol`) |
- * | `link` | `text-sm text-primary` | 내부 경로 링크 (`hover:underline`, 기본 `a`) |
- * | `externalLink` | `text-sm text-primary underline decoration-2` | 외부 링크 (기본 `a` — 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다) |
+ * | `link` | `text-sm text-link` | 내부 경로 링크 (`hover:underline`, 기본 `a`) |
+ * | `externalLink` | `text-sm text-link underline decoration-2` | 외부 링크 (기본 `a` — 외부 링크는 `target="_blank" rel="noopener noreferrer"`를 함께 넘긴다) |
  *
  * 문단 간격 토큰: `paragraph-h1` … `paragraph-xs` (Figma `paragraphSpacing`)
  *
@@ -72,8 +72,8 @@ const typographyVariants = cva("font-sans text-foreground", {
         "relative rounded-radius-sm bg-muted px-1.5 py-3xs font-mono text-xs font-medium text-foreground",
       list: "my-sm ms-lg list-disc text-sm [&>li]:mt-2xs",
       orderedList: "my-sm ms-lg list-decimal text-sm [&>li]:mt-2xs",
-      link: "text-sm text-primary underline-offset-4 hover:underline",
-      externalLink: "text-sm text-primary underline decoration-2 underline-offset-[3px]",
+      link: "text-sm text-link underline-offset-4 hover:underline",
+      externalLink: "text-sm text-link underline decoration-2 underline-offset-[3px]",
     },
   },
   defaultVariants: {
@@ -360,7 +360,7 @@ const typesetVariants = cva(
     "[&_:where(h3):not(.not-typeset,.not-typeset_*)]:text-h3 [&_:where(h3):not(.not-typeset,.not-typeset_*)]:font-medium",
     "[&_:where(h4):not(.not-typeset,.not-typeset_*)]:text-h4 [&_:where(h4):not(.not-typeset,.not-typeset_*)]:font-medium",
     "[&_:where(p):not(.not-typeset,.not-typeset_*)]:leading-[var(--typeset-leading,1.7)]",
-    "[&_:where(a):not(.not-typeset,.not-typeset_*)]:font-medium [&_:where(a):not(.not-typeset,.not-typeset_*)]:text-primary [&_:where(a):not(.not-typeset,.not-typeset_*)]:underline [&_:where(a):not(.not-typeset,.not-typeset_*)]:underline-offset-4",
+    "[&_:where(a):not(.not-typeset,.not-typeset_*)]:font-medium [&_:where(a):not(.not-typeset,.not-typeset_*)]:text-link [&_:where(a):not(.not-typeset,.not-typeset_*)]:underline [&_:where(a):not(.not-typeset,.not-typeset_*)]:underline-offset-4",
     "[&_:where(blockquote):not(.not-typeset,.not-typeset_*)]:border-s-2 [&_:where(blockquote):not(.not-typeset,.not-typeset_*)]:border-border [&_:where(blockquote):not(.not-typeset,.not-typeset_*)]:ps-md [&_:where(blockquote):not(.not-typeset,.not-typeset_*)]:italic [&_:where(blockquote):not(.not-typeset,.not-typeset_*)]:text-muted-foreground",
     "[&_:where(ul):not(.not-typeset,.not-typeset_*)]:ms-lg [&_:where(ul):not(.not-typeset,.not-typeset_*)]:list-disc [&_:where(ul>li):not(.not-typeset,.not-typeset_*)]:mt-2xs",
     "[&_:where(ol):not(.not-typeset,.not-typeset_*)]:ms-lg [&_:where(ol):not(.not-typeset,.not-typeset_*)]:list-decimal [&_:where(ol>li):not(.not-typeset,.not-typeset_*)]:mt-2xs",

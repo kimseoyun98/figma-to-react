@@ -101,7 +101,7 @@ const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
               <CollapsibleTrigger
                 className={cn(
                   "flex w-full items-center justify-between gap-xs rounded-radius-md py-xs text-left text-sm font-medium text-foreground",
-                  "transition-colors hover:text-primary"
+                  "transition-colors hover:text-link"
                 )}
               >
                 <span className="min-w-0 flex-1">{title}</span>

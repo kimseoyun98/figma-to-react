@@ -669,7 +669,7 @@ type HighlightTokenKind =
 const HIGHLIGHT_TOKEN_CLASS: Record<HighlightTokenKind, string> = {
   plain: "text-foreground",
   keyword: "text-destructive font-medium",
-  string: "text-primary",
+  string: "text-link",
   comment: "text-tertiary-foreground italic",
   number: "text-warning",
   property: "text-info",
@@ -677,7 +677,7 @@ const HIGHLIGHT_TOKEN_CLASS: Record<HighlightTokenKind, string> = {
   punct: "text-muted-foreground",
   added: "text-success",
   removed: "text-destructive",
-  heading: "text-primary font-semibold",
+  heading: "text-link font-semibold",
 };
 
 const LANGUAGE_ALIASES: Record<string, string> = {
@@ -746,7 +746,7 @@ const ANSI_COLOR_CLASS: Record<number, string> = {
   31: "text-destructive",
   32: "text-success",
   33: "text-warning",
-  34: "text-primary",
+  34: "text-link",
   35: "text-chart-4",
   36: "text-info",
   37: "text-foreground",

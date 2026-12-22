@@ -216,7 +216,7 @@ export const typographyStory: Story = {
               className="grid gap-xs px-lg py-md md:grid-cols-[200px_1fr] md:items-baseline"
             >
               <div className="flex flex-col gap-3xs">
-                <code className="font-mono text-xs font-semibold text-primary">
+                <code className="font-mono text-xs font-semibold text-link">
                   {row.token}
                 </code>
                 <span className="font-mono text-[11px] text-muted-foreground">
@@ -277,8 +277,21 @@ export const typographyStory: Story = {
                 </TypographyExternalLink>
               </div>
               <span className="text-xs text-muted-foreground">
-                외부 링크 = 파란색 + 2px 밑줄, 내부 링크 = 파란색(호버 시 밑줄)
+                외부 링크 = 파란색(text-link) + 2px 밑줄, 내부 링크 = 파란색(text-link, 호버 시 밑줄)
               </span>
+              <div className="dark mt-xs flex flex-wrap items-center gap-md rounded-radius-md border border-border bg-background px-sm py-xs text-foreground">
+                <span className="font-mono text-[10px] text-muted-foreground">Dark</span>
+                <TypographyLink href="#guide-dark" onClick={(e) => e.preventDefault()}>
+                  내부 경로 링크 (link)
+                </TypographyLink>
+                <TypographyExternalLink
+                  href="https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=4382-34"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  외부 링크 (externalLink)
+                </TypographyExternalLink>
+              </div>
             </div>
             <div className="mt-md flex items-center justify-between border-t border-border pt-sm">
               <TypographyCaption>P.V UI KIT · TYPE SPEC</TypographyCaption>

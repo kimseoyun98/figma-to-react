@@ -63,7 +63,7 @@ export interface EmptyProps
   icon?: React.ReactNode;
   /** 제목 (16/24 w500) */
   title?: React.ReactNode;
-  /** 제목 커스텀 클래스 (예: 404 예시의 `text-primary`) */
+  /** 제목 커스텀 클래스 (예: 404 예시의 `text-link`) */
   titleClassName?: string;
   /** 설명 문구 (14/20 w400) */
   description?: React.ReactNode;

@@ -128,7 +128,7 @@ export const foundationSpacingStory: Story = {
               key={item.token}
               className="grid grid-cols-[90px_60px_1fr] items-center gap-sm px-md py-xs"
             >
-              <code className="font-mono text-xs font-semibold text-primary">
+              <code className="font-mono text-xs font-semibold text-link">
                 {item.token}
               </code>
               <span className="font-mono text-xs text-muted-foreground">
@@ -181,7 +181,7 @@ export const foundationSpacingStory: Story = {
               key={bp.token}
               className="grid grid-cols-[80px_100px_1fr] items-center gap-sm px-md py-xs text-xs"
             >
-              <code className="font-mono font-semibold text-primary">{bp.token}:</code>
+              <code className="font-mono font-semibold text-link">{bp.token}:</code>
               <span className="font-mono text-foreground">{bp.width}</span>
               <span className="text-muted-foreground">{bp.desc}</span>
             </div>

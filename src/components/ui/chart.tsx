@@ -2565,7 +2565,7 @@ export function RadarChart({
                     stroke="currentColor"
                     className={cn(
                       "transition-colors",
-                      hoveredAxis === i ? "text-primary" : "text-border"
+                      hoveredAxis === i ? "text-link" : "text-border"
                     )}
                     strokeWidth={hoveredAxis === i ? 1.5 : 1}
                   />

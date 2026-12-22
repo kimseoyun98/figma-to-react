@@ -88,7 +88,7 @@ function tokenizeLine(line: string): Token[] {
 const TOKEN_CLASS: Record<TokenKind, string> = {
   plain: "text-foreground",
   keyword: "text-destructive",
-  string: "text-primary",
+  string: "text-link",
   comment: "text-tertiary-foreground italic",
   tag: "text-foreground font-medium",
   attr: "text-info",

@@ -70,7 +70,7 @@ export const foundationShadowsStory: Story = {
           className={`flex flex-col justify-between gap-md rounded-radius-xl border border-border bg-card p-lg ${item.token}`}
         >
           <div className="flex flex-col gap-3xs">
-            <code className="font-mono text-xs font-semibold text-primary">
+            <code className="font-mono text-xs font-semibold text-link">
               {item.token}
             </code>
             <span className="text-xs text-foreground">{item.usage}</span>

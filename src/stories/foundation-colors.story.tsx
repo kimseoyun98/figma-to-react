@@ -16,7 +16,8 @@ const CORE_TOKENS: ColorTokenSpec[] = [
   { name: "foreground", twBg: "bg-foreground", cssVar: "--foreground", lightHex: "#000000", darkHex: "#fafafa", usage: "기본 본문·제목 텍스트" },
   { name: "card", twBg: "bg-card", cssVar: "--card", lightHex: "#ffffff", darkHex: "#171717", usage: "카드·입력 필드 표면" },
   { name: "popover", twBg: "bg-popover", cssVar: "--popover", lightHex: "#ffffff", darkHex: "#171717", usage: "드롭다운·팝오버 표면" },
-  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#3b82f6", darkHex: "#60a5fa", usage: "주요 액션·강조 (Blue 500 / 400 · fg #ffffff / #0a0a0a)" },
+  { name: "primary", twBg: "bg-primary", cssVar: "--primary", lightHex: "#3b82f6", darkHex: "#2563eb", usage: "주요 액션·강조 (Blue 500 / 600 · fg #ffffff)" },
+  { name: "link", twBg: "bg-link", cssVar: "--link", lightHex: "#3b82f6", darkHex: "#60a5fa", usage: "링크·파란 강조 글자 (Blue 500 / 400 · 다크 배경 대비 7.79:1)" },
   { name: "secondary", twBg: "bg-secondary", cssVar: "--secondary", lightHex: "#f5f5f5", darkHex: "#262626", usage: "보조 버튼·배지 배경" },
   { name: "muted", twBg: "bg-muted", cssVar: "--muted", lightHex: "#f5f5f5", darkHex: "#262626", usage: "서브 영역·비활성 표면" },
   { name: "muted-foreground", twBg: "bg-muted-foreground", cssVar: "--muted-foreground", lightHex: "#737373", darkHex: "#a3a3a3", usage: "보조 텍스트·플레이스홀더" },
@@ -177,7 +178,7 @@ export const foundationColorsStory: Story = {
       ``,
       `/* Tailwind 유틸리티 (불투명도 수정자 지원) */`,
       `<div className="bg-primary text-primary-foreground border border-border" />`,
-      `<div className="bg-primary/10 text-primary" />`,
+      `<a className="text-link hover:underline" />`,
     ].join("\n"),
   gallery: (
     <div className="flex flex-col gap-2xl">
