@@ -801,15 +801,37 @@ export function SidebarDemo() {
 
         <div className="flex flex-col gap-xs">
           <span className="text-xs font-semibold text-muted-foreground">
-            Sidebar Badge (Default / Primary)
+            Sidebar Badge &amp; Logo (Light / Dark)
           </span>
-          <div className="flex items-center gap-sm rounded-radius border border-sidebar-border bg-sidebar p-sm">
-            <SidebarMenuBadge variant="default" className="ms-0">
-              1
-            </SidebarMenuBadge>
-            <SidebarMenuBadge variant="primary" className="ms-0">
-              1
-            </SidebarMenuBadge>
+          <div className="flex flex-wrap items-center gap-sm">
+            <div className="flex items-center gap-sm rounded-radius border border-sidebar-border bg-sidebar p-sm">
+              <Avatar
+                size="default"
+                shape="square"
+                fallback="PV"
+                className="rounded-radius-md border-transparent bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground"
+              />
+              <SidebarMenuBadge variant="default" className="ms-0">
+                1
+              </SidebarMenuBadge>
+              <SidebarMenuBadge variant="primary" className="ms-0">
+                1
+              </SidebarMenuBadge>
+            </div>
+            <div className="dark flex items-center gap-sm rounded-radius border border-sidebar-border bg-sidebar p-sm text-sidebar-foreground">
+              <Avatar
+                size="default"
+                shape="square"
+                fallback="PV"
+                className="rounded-radius-md border-transparent bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground"
+              />
+              <SidebarMenuBadge variant="default" className="ms-0">
+                1
+              </SidebarMenuBadge>
+              <SidebarMenuBadge variant="primary" className="ms-0">
+                1
+              </SidebarMenuBadge>
+            </div>
           </div>
         </div>
 

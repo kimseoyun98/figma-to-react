@@ -28,6 +28,7 @@
   --success-foreground: 255 255 255; /* #ffffff */
   --warning: 217 119 6; /* #d97706 — Amber 600 */
   --warning-foreground: 255 255 255; /* #ffffff */
+  /* info는 글자·아이콘·틴트용. 다크 400은 배경 대비 7.79. foreground는 불투명 bg-info 위 글자용(현재 미사용), success·warning과 같은 구조 */
   --info: 37 99 235; /* #2563eb — Blue 600 */
   --info-foreground: 255 255 255; /* #ffffff */
   --border: 229 229 229; /* #e5e5e5 — P.V UI Kit Neutral 200 (VariableID:1953:9389) */
@@ -99,6 +100,7 @@
   --success-foreground: 10 10 10; /* #0a0a0a — Neutral 950 */
   --warning: 251 191 36; /* #fbbf24 — Amber 400 */
   --warning-foreground: 10 10 10; /* #0a0a0a — Neutral 950 */
+  /* info는 글자·아이콘·틴트용. 다크 400은 배경 대비 7.79. foreground는 불투명 bg-info 위 글자용(현재 미사용), success·warning과 같은 구조 */
   --info: 96 165 250; /* #60a5fa — Blue 400 */
   --info-foreground: 10 10 10; /* #0a0a0a — Neutral 950 */
   --border: 38 38 38; /* #262626 — P.V UI Kit Neutral 800 */
@@ -132,8 +134,9 @@
   /* Sidebar Dark */
   --sidebar: 23 23 23; /* #171717 — Neutral 900 */
   --sidebar-foreground: 250 250 250; /* #fafafa — Neutral 50 */
-  --sidebar-primary: 59 130 246; /* #3b82f6 — Blue 500 */
-  --sidebar-primary-foreground: 255 255 255;
+  /* 다크 primary와 동일, 흰 글자 4.5:1 이상(5.17:1) */
+  --sidebar-primary: 37 99 235; /* #2563eb — Blue 600 */
+  --sidebar-primary-foreground: 255 255 255; /* #ffffff */
   --sidebar-accent: 38 38 38; /* #262626 — Neutral 800 */
   --sidebar-accent-hover: 64 64 64; /* #404040 — Neutral 700 */
   --sidebar-accent-foreground: 250 250 250; /* #fafafa */
