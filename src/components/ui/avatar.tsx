@@ -4,6 +4,34 @@ import { cn } from "../../lib/utils";
 import { UserIcon } from "./icons";
 
 export type AvatarStatus = "online" | "busy" | "offline";
+export type AvatarPersonColor =
+  | "person-1"
+  | "person-2"
+  | "person-3"
+  | "person-4"
+  | "person-5"
+  | "person-6"
+  | "person-7"
+  | "person-8";
+
+const PERSON_COLORS: readonly AvatarPersonColor[] = [
+  "person-1",
+  "person-2",
+  "person-3",
+  "person-4",
+  "person-5",
+  "person-6",
+  "person-7",
+  "person-8",
+];
+
+/** 인덱스를 팀원 구분 색(`"person-1"`..`"person-8"`)으로 순환 매핑한다. */
+export function personColor(index: number): AvatarPersonColor {
+  const normalized =
+    ((Math.trunc(index) % PERSON_COLORS.length) + PERSON_COLORS.length) %
+    PERSON_COLORS.length;
+  return PERSON_COLORS[normalized];
+}
 
 /**
  * Avatar — P.V UI Kit Avatar (Page `1953:9002`):
@@ -32,14 +60,16 @@ export type AvatarStatus = "online" | "busy" | "offline";
  *
  * | 콘텐츠 우선순위 | 렌더 결과 |
  * |-----------------|-----------|
- * | 유효한 `src`    | `<img>` `size-full object-cover` (외곽 테두리 생략) |
- * | `fallback`      | `bg-secondary border border-border text-muted-foreground font-normal` |
- * | 둘 다 없음      | `bg-secondary border border-border` + `UserIcon` |
+ * | 유효한 `src`    | `<img>` `size-full object-cover` (외곽 테두리·`color` 미적용, 이미지 우선) |
+ * | `fallback` + `color="person-1..8"` | `bg-person-N text-person-foreground` (외곽 테두리 생략) |
+ * | `fallback` (기본) | `bg-secondary border border-border text-muted-foreground font-normal` |
+ * | 둘 다 없음 + `color="person-1..8"` | `bg-person-N text-person-foreground` + `UserIcon` |
+ * | 둘 다 없음 (기본) | `bg-secondary border border-border` + `UserIcon` |
  *
  * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-32193
  */
 const avatarVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-secondary font-normal text-muted-foreground",
+  "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-normal",
   {
     variants: {
       size: {
@@ -55,18 +85,31 @@ const avatarVariants = cva(
         circle: "rounded-radius-full",
         square: "rounded-radius-lg",
       },
+      color: {
+        default: "bg-secondary text-muted-foreground",
+        "person-1": "bg-person-1 text-person-foreground",
+        "person-2": "bg-person-2 text-person-foreground",
+        "person-3": "bg-person-3 text-person-foreground",
+        "person-4": "bg-person-4 text-person-foreground",
+        "person-5": "bg-person-5 text-person-foreground",
+        "person-6": "bg-person-6 text-person-foreground",
+        "person-7": "bg-person-7 text-person-foreground",
+        "person-8": "bg-person-8 text-person-foreground",
+      },
     },
-    defaultVariants: { size: "default", shape: "circle" },
+    defaultVariants: { size: "default", shape: "circle", color: "default" },
   }
 );
 
 export interface AvatarProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof avatarVariants> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "color">,
+    Omit<VariantProps<typeof avatarVariants>, "color"> {
   src?: string;
   alt?: string;
   /** 이미지 미지정/로드 실패 시 표시할 이니셜 또는 요소 (Figma `Avatar Placeholder` `1953:32067`) */
   fallback?: React.ReactNode;
+  /** 팀원 구분용 폴백 배경 색 (`"person-1"`..`"person-8"`). 이미지가 있으면 이미지가 우선 적용된다. */
+  color?: AvatarPersonColor;
   /** 그룹 겹침 분리용 링 (Figma Holder 1px `#ffffff` stroke) */
   ring?: boolean;
   /** 온라인/오프라인 상태 뱃지 점 (Figma `Avatar With Status Badge` `1953:32090`) */
@@ -95,6 +138,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
       className,
       size = "default",
       shape = "circle",
+      color,
       src,
       alt,
       fallback,
@@ -112,6 +156,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     }, [src]);
 
     const showImage = Boolean(src) && !errored;
+    const resolvedColor = !showImage && color ? color : "default";
     const nodeId = badgeIcon
       ? "1953:32140"
       : status
@@ -126,9 +171,10 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
           ref={ref}
           data-node-id={nodeId}
           data-size={size ?? "default"}
+          data-color={resolvedColor === "default" ? undefined : resolvedColor}
           className={cn(
-            avatarVariants({ size, shape }),
-            !showImage && "border border-border",
+            avatarVariants({ size, shape, color: resolvedColor }),
+            !showImage && !color && "border border-border",
             ring && "ring-1 ring-background",
             className
           )}
@@ -146,7 +192,9 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
               {fallback}
             </span>
           ) : (
-            <UserIcon className="size-1/2 text-muted-foreground" />
+            <UserIcon
+              className={cn("size-1/2", !color && "text-muted-foreground")}
+            />
           )}
         </div>
 

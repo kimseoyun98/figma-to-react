@@ -82,6 +82,18 @@ export default {
           4: "rgb(var(--chart-4) / <alpha-value>)",
           5: "rgb(var(--chart-5) / <alpha-value>)",
         },
+        // 팀원 아바타 범주형 구분 색 (8색 + 흰 글자)
+        person: {
+          1: "rgb(var(--person-1) / <alpha-value>)",
+          2: "rgb(var(--person-2) / <alpha-value>)",
+          3: "rgb(var(--person-3) / <alpha-value>)",
+          4: "rgb(var(--person-4) / <alpha-value>)",
+          5: "rgb(var(--person-5) / <alpha-value>)",
+          6: "rgb(var(--person-6) / <alpha-value>)",
+          7: "rgb(var(--person-7) / <alpha-value>)",
+          8: "rgb(var(--person-8) / <alpha-value>)",
+          foreground: "rgb(var(--person-foreground) / <alpha-value>)",
+        },
         // P.V UI Kit Sidebar 전용 시맨틱 팔레트 (Node 2047:13443)
         sidebar: {
           DEFAULT: "rgb(var(--sidebar) / <alpha-value>)",

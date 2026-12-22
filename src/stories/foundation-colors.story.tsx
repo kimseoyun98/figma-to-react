@@ -43,6 +43,18 @@ const CHART_TOKENS: ColorTokenSpec[] = [
   { name: "chart-5", twBg: "bg-chart-5", cssVar: "--chart-5", lightHex: "#1e40af", darkHex: "#1d4ed8", usage: "차트 시리즈 5 (Blue 800)" },
 ];
 
+const PERSON_TOKENS: ColorTokenSpec[] = [
+  { name: "person-1", twBg: "bg-person-1", cssVar: "--person-1", lightHex: "#2563eb", darkHex: "#3b82f6", usage: "팀원 아바타 1 (Blue 600 / 500)" },
+  { name: "person-2", twBg: "bg-person-2", cssVar: "--person-2", lightHex: "#7c3aed", darkHex: "#8b5cf6", usage: "팀원 아바타 2 (Violet 600 / 500)" },
+  { name: "person-3", twBg: "bg-person-3", cssVar: "--person-3", lightHex: "#059669", darkHex: "#10b981", usage: "팀원 아바타 3 (Emerald 600 / 500)" },
+  { name: "person-4", twBg: "bg-person-4", cssVar: "--person-4", lightHex: "#d97706", darkHex: "#f59e0b", usage: "팀원 아바타 4 (Amber 600 / 500)" },
+  { name: "person-5", twBg: "bg-person-5", cssVar: "--person-5", lightHex: "#e11d48", darkHex: "#f43f5e", usage: "팀원 아바타 5 (Rose 600 / 500)" },
+  { name: "person-6", twBg: "bg-person-6", cssVar: "--person-6", lightHex: "#0891b2", darkHex: "#06b6d4", usage: "팀원 아바타 6 (Cyan 600 / 500)" },
+  { name: "person-7", twBg: "bg-person-7", cssVar: "--person-7", lightHex: "#ea580c", darkHex: "#f97316", usage: "팀원 아바타 7 (Orange 600 / 500)" },
+  { name: "person-8", twBg: "bg-person-8", cssVar: "--person-8", lightHex: "#c026d3", darkHex: "#d946ef", usage: "팀원 아바타 8 (Fuchsia 600 / 500)" },
+  { name: "person-foreground", twBg: "bg-person-foreground", cssVar: "--person-foreground", lightHex: "#ffffff", darkHex: "#ffffff", usage: "팀원 아바타 이니셜 글자색" },
+];
+
 const SIDEBAR_TOKENS: ColorTokenSpec[] = [
   { name: "sidebar", twBg: "bg-sidebar", cssVar: "--sidebar", lightHex: "#ffffff", darkHex: "#171717", usage: "사이드바 기본 배경" },
   { name: "sidebar-foreground", twBg: "bg-sidebar-foreground", cssVar: "--sidebar-foreground", lightHex: "#404040", darkHex: "#fafafa", usage: "사이드바 메뉴 텍스트" },
@@ -114,9 +126,11 @@ function ColorPreview({
       ? STATUS_TOKENS
       : group === "chart"
         ? CHART_TOKENS
-        : group === "sidebar"
-          ? SIDEBAR_TOKENS
-          : CORE_TOKENS.slice(0, 6);
+        : group === "person"
+          ? PERSON_TOKENS
+          : group === "sidebar"
+            ? SIDEBAR_TOKENS
+            : CORE_TOKENS.slice(0, 6);
 
   return (
     <div className="grid w-full max-w-[680px] grid-cols-2 gap-sm sm:grid-cols-3">
@@ -136,7 +150,7 @@ export const foundationColorsStory: Story = {
       type: "select",
       name: "group",
       label: "palette group",
-      options: ["semantic", "status", "chart", "sidebar"],
+      options: ["semantic", "status", "chart", "person", "sidebar"],
       default: "semantic",
     },
     {
@@ -195,6 +209,17 @@ export const foundationColorsStory: Story = {
         </span>
         <div className="grid grid-cols-2 gap-sm sm:grid-cols-5">
           {CHART_TOKENS.map((t) => (
+            <SwatchCard key={t.name} token={t} showCssVar={false} />
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-sm">
+        <span className="text-xs font-semibold text-muted-foreground">
+          Person Categorical Palette (팀원 아바타 8색 + Foreground)
+        </span>
+        <div className="grid grid-cols-2 gap-sm sm:grid-cols-3 lg:grid-cols-5">
+          {PERSON_TOKENS.map((t) => (
             <SwatchCard key={t.name} token={t} showCssVar={false} />
           ))}
         </div>

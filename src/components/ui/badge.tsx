@@ -32,7 +32,7 @@ export type BadgeState = "default" | "focus";
  *   - `success`: `bg-success/15`(#16a34a / 다크 #4ade80 15% 틴트), `text-success`, 기본 테두리 없음
  *   - `warning`: `bg-warning/15`(#d97706 / 다크 #fbbf24 15% 틴트), `text-warning`, 기본 테두리 없음
  *   - `info`: `bg-info/15`(#2563eb / 다크 #60a5fa 15% 틴트), `text-info`, 기본 테두리 없음
- * - Focus 링: 일반 4종 `ring-2 ring-ring`(#d4d4d4) (+ Secondary/Outline/Ghost `border-foreground/25`), `destructive` `border-destructive/60 ring-2 ring-ring-destructive`(#fecaca), `success`/`warning`/`info` `border-{status}/60 ring-2 ring-ring`
+ * - Focus 링: 일반 4종 `ring-2 ring-ring`(#d4d4d4) (+ Secondary/Outline/Ghost `border-foreground/25`), `destructive` `border-destructive/60 ring-2 ring-ring-destructive`(#fecaca), `success`/`warning`/`info`: `border-{status}/60`, 링 없음
  * - 레거시 `color` 호환: `success`→`success`, `warning`→`warning`, `destructive`→`destructive`, `neutral`→`secondary`. 단, `color="info"`는 기존 소비자 하위 호환을 위해 `primary` 매핑을 유지한다(정보 틴트 배지는 `variant="info"` 직접 지정).
  *
  * 상태 진리표 (`variant` × `state` → 스타일):
@@ -43,9 +43,9 @@ export type BadgeState = "default" | "focus";
  * | outline     | `bg-card` / `border-border` / `text-foreground`           | `border-foreground/25 ring-2 ring-ring` |
  * | ghost       | `bg-transparent` / `border-transparent` / `text-foreground` | `border-foreground/25 ring-2 ring-ring` |
  * | destructive | `bg-destructive/15` / `border-transparent` / `text-destructive` | `border-destructive/60 ring-2 ring-ring-destructive` |
- * | success     | `bg-success/15` / `border-transparent` / `text-success`   | `border-success/60 ring-2 ring-ring` |
- * | warning     | `bg-warning/15` / `border-transparent` / `text-warning`   | `border-warning/60 ring-2 ring-ring` |
- * | info        | `bg-info/15` / `border-transparent` / `text-info`         | `border-info/60 ring-2 ring-ring` |
+ * | success     | `bg-success/15` / `border-transparent` / `text-success`   | `border-success/60` (링 없음) |
+ * | warning     | `bg-warning/15` / `border-transparent` / `text-warning`   | `border-warning/60` (링 없음) |
+ * | info        | `bg-info/15` / `border-transparent` / `text-info`         | `border-info/60` (링 없음) |
  *
  * @see https://www.figma.com/design/nWWbXWk6UCKXHM28os0NTd/P.V-UI-Kit?node-id=1953-31170
  */
@@ -67,11 +67,11 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive/15 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/60 focus-visible:ring-2 focus-visible:ring-ring-destructive",
         success:
-          "border-transparent bg-success/15 text-success hover:bg-success/20 focus-visible:border-success/60 focus-visible:ring-2 focus-visible:ring-ring",
+          "border-transparent bg-success/15 text-success hover:bg-success/20 focus-visible:border-success/60",
         warning:
-          "border-transparent bg-warning/15 text-warning hover:bg-warning/20 focus-visible:border-warning/60 focus-visible:ring-2 focus-visible:ring-ring",
+          "border-transparent bg-warning/15 text-warning hover:bg-warning/20 focus-visible:border-warning/60",
         info:
-          "border-transparent bg-info/15 text-info hover:bg-info/20 focus-visible:border-info/60 focus-visible:ring-2 focus-visible:ring-ring",
+          "border-transparent bg-info/15 text-info hover:bg-info/20 focus-visible:border-info/60",
       },
       state: {
         default: "",
@@ -108,17 +108,17 @@ const badgeVariants = cva(
       {
         variant: "success",
         state: "focus",
-        className: "border-success/60 ring-2 ring-ring",
+        className: "border-success/60",
       },
       {
         variant: "warning",
         state: "focus",
-        className: "border-warning/60 ring-2 ring-ring",
+        className: "border-warning/60",
       },
       {
         variant: "info",
         state: "focus",
-        className: "border-info/60 ring-2 ring-ring",
+        className: "border-info/60",
       },
     ],
     defaultVariants: {
