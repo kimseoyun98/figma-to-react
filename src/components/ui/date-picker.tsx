@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
+import { useFloatingPanel } from "../../lib/floating";
 import { Input, type InputProps } from "./input";
 import { Calendar, type CalendarProps, type DateRange } from "./calendar";
 import { CalendarIcon, ChevronDownIcon } from "./icons";
@@ -117,20 +118,23 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
     const [open, setOpen] = React.useState(defaultOpen);
     const rootRef = React.useRef<HTMLDivElement>(null);
     const inputRef = React.useRef<HTMLInputElement>(null);
+    const contentRef = React.useRef<HTMLDivElement>(null);
     const dialogId = React.useId();
 
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
 
-    React.useEffect(() => {
-      if (!open) return;
-      const onPointerDown = (e: MouseEvent) => {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setOpen(false);
-        }
-      };
-      document.addEventListener("mousedown", onPointerDown);
-      return () => document.removeEventListener("mousedown", onPointerDown);
-    }, [open]);
+    const { floatingStyle, side, scopedDark, renderPortal } = useFloatingPanel({
+      open,
+      triggerRef: rootRef,
+      contentRef,
+      onClose: (reason) => {
+        setOpen(false);
+        if (reason === "escape") inputRef.current?.focus();
+      },
+      sideOffset: 8,
+      align: "start",
+      matchTriggerWidth: false,
+    });
 
     const choose = (d: Date) => {
       if (!isControlled) setInternal(d);
@@ -210,41 +214,50 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
           />
         )}
 
-        {open && (
-          <div
-            id={dialogId}
-            role="dialog"
-            aria-label="Choose date"
-            className="absolute left-0 top-full z-50 mt-xs transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setOpen(false);
-                inputRef.current?.focus();
-              }
-            }}
-          >
-            <Calendar
-              mode={mode}
-              numberOfMonths={numberOfMonths}
-              value={current}
-              onValueChange={choose}
-              rangeValue={currentRange}
-              onRangeChange={chooseRange}
-              defaultMonth={current ?? currentRange.from ?? undefined}
-              withPresets={withPresets}
-              presets={presets}
-              monthYearControl={monthYearControl}
-              isDateDisabled={isDateDisabled}
-              today={today}
-              weekdayLabels={weekdayLabels}
-              monthLabels={monthLabels}
-              formatMonthYear={formatMonthYear}
-              formatDayLabel={formatDayLabel}
-              className={calendarClassName}
-            />
-          </div>
-        )}
+        {open &&
+          renderPortal(
+            <div
+              ref={contentRef}
+              id={dialogId}
+              role="dialog"
+              aria-label="Choose date"
+              data-slot="date-picker-content"
+              data-side={side}
+              style={floatingStyle}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(
+                scopedDark && "dark",
+                "fixed z-[60] transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)]"
+              )}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setOpen(false);
+                  inputRef.current?.focus();
+                }
+              }}
+            >
+              <Calendar
+                mode={mode}
+                numberOfMonths={numberOfMonths}
+                value={current}
+                onValueChange={choose}
+                rangeValue={currentRange}
+                onRangeChange={chooseRange}
+                defaultMonth={current ?? currentRange.from ?? undefined}
+                withPresets={withPresets}
+                presets={presets}
+                monthYearControl={monthYearControl}
+                isDateDisabled={isDateDisabled}
+                today={today}
+                weekdayLabels={weekdayLabels}
+                monthLabels={monthLabels}
+                formatMonthYear={formatMonthYear}
+                formatDayLabel={formatDayLabel}
+                className={calendarClassName}
+              />
+            </div>
+          )}
       </div>
     );
   }

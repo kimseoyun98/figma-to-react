@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { useFloatingPanel } from "../../lib/floating";
 import {
   ChevronDownIcon,
   ChevronsUpDownIcon,
@@ -128,22 +129,29 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const selected = options.find((o) => o.value === current);
 
     const rootRef = React.useRef<HTMLDivElement>(null);
+    const triggerRef = React.useRef<HTMLButtonElement>(null);
     const listRef = React.useRef<HTMLDivElement>(null);
     const searchInputRef = React.useRef<HTMLInputElement>(null);
     const generatedId = React.useId();
     const listboxId = `${id ?? generatedId}-listbox`;
 
-    React.useEffect(() => {
-      if (!open) return;
-      const handleClick = (e: MouseEvent) => {
-        if (!rootRef.current?.contains(e.target as Node)) {
-          setOpen(false);
-          setSearchQuery("");
-        }
-      };
-      window.addEventListener("mousedown", handleClick);
-      return () => window.removeEventListener("mousedown", handleClick);
-    }, [open]);
+    React.useImperativeHandle(ref, () => triggerRef.current as HTMLButtonElement);
+
+    const close = React.useCallback((refocus = false) => {
+      setOpen(false);
+      setSearchQuery("");
+      if (refocus) triggerRef.current?.focus();
+    }, []);
+
+    const { floatingStyle, side, scopedDark, renderPortal } = useFloatingPanel({
+      open,
+      triggerRef,
+      contentRef: listRef,
+      onClose: (reason) => close(reason === "escape"),
+      sideOffset: 4,
+      align: "start",
+      matchTriggerWidth: true,
+    });
 
     React.useEffect(() => {
       if (!open) return;
@@ -166,9 +174,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const choose = (v: string) => {
       if (!isControlled) setInternal(v);
       onValueChange?.(v);
-      setOpen(false);
-      setSearchQuery("");
-      rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      close(true);
     };
 
     const handleClear = (e: React.MouseEvent) => {
@@ -206,7 +212,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     return (
       <div ref={rootRef} data-slot="select" className="relative w-full">
         <button
-          ref={ref}
+          ref={triggerRef}
           type="button"
           id={id}
           disabled={disabled}
@@ -321,108 +327,112 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
           <input type="hidden" name={name} value={current ?? ""} />
         )}
 
-        {/* 드롭다운 패널 (P.V UI Kit Dropdown Menu 규격 + ComboBox 2-Line 여백 통일) */}
-        {open && (
-          <div
-            ref={listRef}
-            role="listbox"
-            id={listboxId}
-            tabIndex={-1}
-            data-slot="select-content"
-            className={cn(
-              "absolute left-0 top-full z-50 mt-2xs flex max-h-72 w-full flex-col overflow-hidden rounded-radius border border-border bg-popover p-2xs text-popover-foreground shadow-md",
-              contentClassName
-            )}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" || e.key === "Tab") {
-                e.preventDefault();
-                setOpen(false);
-                setSearchQuery("");
-                rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-              } else if (e.key === "ArrowDown") {
-                e.preventDefault();
-                moveFocus(1);
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                moveFocus(-1);
-              }
-            }}
-          >
-            {searchable && (
-              <div className="mb-2xs border-b border-border px-xs pb-2xs pt-3xs">
-                <Input
-                  ref={searchInputRef}
-                  inputSize="sm"
-                  leftIcon={<SearchIcon size={14} />}
-                  placeholder="검색..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  containerClassName="h-7 border-0 bg-transparent px-0 shadow-none focus-within:ring-0"
-                />
-              </div>
-            )}
-
-            <ScrollArea
-              bordered={false}
-              scrollbarVisibility="auto"
-              className="min-h-0 max-h-56 flex-auto"
-              viewportProps={{ tabIndex: -1 }}
-              contentClassName="flex flex-col gap-3xs"
-            >
-              {filteredOptions.length === 0 ? (
-                <div className="px-sm py-md text-center text-xs text-muted-foreground">
-                  검색 결과가 없습니다.
-                </div>
-              ) : (
-                filteredOptions.map((opt) => {
-                  const isSelected = opt.value === current;
-                  const hasDescription = Boolean(opt.description);
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      disabled={opt.disabled}
-                      data-select-item=""
-                      data-value={opt.value}
-                      className={cn(
-                        "flex min-h-2xl w-full shrink-0 cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
-                        hasDescription ? "py-xs" : "py-1.5",
-                        "hover:bg-muted focus-visible:bg-muted",
-                        "disabled:pointer-events-none disabled:opacity-50",
-                        isSelected && "bg-muted font-medium"
-                      )}
-                      onClick={() => choose(opt.value)}
-                    >
-                      <div className="flex min-w-0 items-center gap-xs truncate">
-                        {opt.icon ? (
-                          <span className="shrink-0 [&_svg]:size-md">{opt.icon}</span>
-                        ) : null}
-                        <div className="flex min-w-0 flex-col gap-3xs truncate">
-                          <span className="truncate">{opt.label}</span>
-                          {opt.description && (
-                            <span className="truncate text-xs font-normal leading-4 text-muted-foreground">
-                              {opt.description}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {isSelected && (
-                        <CheckIcon
-                          size={14}
-                          strokeWidth={2}
-                          className="shrink-0 text-foreground"
-                        />
-                      )}
-                    </button>
-                  );
-                })
+        {/* 드롭다운 패널 (document.body 포털 + fixed 포지셔닝, Dialog/ScrollArea 클리핑 방지) */}
+        {open &&
+          renderPortal(
+            <div
+              ref={listRef}
+              role="listbox"
+              id={listboxId}
+              tabIndex={-1}
+              data-slot="select-content"
+              data-side={side}
+              style={floatingStyle}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(
+                scopedDark && "dark",
+                "fixed z-[60] flex max-h-72 flex-col overflow-hidden rounded-radius border border-border bg-popover p-2xs text-popover-foreground shadow-md",
+                contentClassName
               )}
-            </ScrollArea>
-          </div>
-        )}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" || e.key === "Tab") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  close(true);
+                } else if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  moveFocus(1);
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  moveFocus(-1);
+                }
+              }}
+            >
+              {searchable && (
+                <div className="mb-2xs border-b border-border px-xs pb-2xs pt-3xs">
+                  <Input
+                    ref={searchInputRef}
+                    inputSize="sm"
+                    leftIcon={<SearchIcon size={14} />}
+                    placeholder="검색..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    containerClassName="h-7 border-0 bg-transparent px-0 shadow-none focus-within:ring-0"
+                  />
+                </div>
+              )}
+
+              <ScrollArea
+                bordered={false}
+                scrollbarVisibility="auto"
+                className="min-h-0 max-h-56 flex-auto"
+                viewportProps={{ tabIndex: -1 }}
+                contentClassName="flex flex-col gap-3xs"
+              >
+                {filteredOptions.length === 0 ? (
+                  <div className="px-sm py-md text-center text-xs text-muted-foreground">
+                    검색 결과가 없습니다.
+                  </div>
+                ) : (
+                  filteredOptions.map((opt) => {
+                    const isSelected = opt.value === current;
+                    const hasDescription = Boolean(opt.description);
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        disabled={opt.disabled}
+                        data-select-item=""
+                        data-value={opt.value}
+                        className={cn(
+                          "flex min-h-2xl w-full shrink-0 cursor-pointer items-center justify-between gap-xs rounded-radius-md px-xs text-left text-sm font-normal leading-5 text-foreground outline-none transition-colors",
+                          hasDescription ? "py-xs" : "py-1.5",
+                          "hover:bg-muted focus-visible:bg-muted",
+                          "disabled:pointer-events-none disabled:opacity-50",
+                          isSelected && "bg-muted font-medium"
+                        )}
+                        onClick={() => choose(opt.value)}
+                      >
+                        <div className="flex min-w-0 items-center gap-xs truncate">
+                          {opt.icon ? (
+                            <span className="shrink-0 [&_svg]:size-md">{opt.icon}</span>
+                          ) : null}
+                          <div className="flex min-w-0 flex-col gap-3xs truncate">
+                            <span className="truncate">{opt.label}</span>
+                            {opt.description && (
+                              <span className="truncate text-xs font-normal leading-4 text-muted-foreground">
+                                {opt.description}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {isSelected && (
+                          <CheckIcon
+                            size={14}
+                            strokeWidth={2}
+                            className="shrink-0 text-foreground"
+                          />
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </ScrollArea>
+            </div>
+          )}
       </div>
     );
   }

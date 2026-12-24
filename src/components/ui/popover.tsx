@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
+import { useFloatingPanel } from "../../lib/floating";
 import { useControllableOpen, useFocusTrap, useA11yIds, useRegisterPresence } from "./overlay";
 
 /**
@@ -21,6 +22,7 @@ interface PopoverCtx {
   setOpen: (o: boolean) => void;
   panelId: string;
   triggerRef: React.MutableRefObject<HTMLButtonElement | null>;
+  rootRef: React.MutableRefObject<HTMLDivElement | null>;
   titleId: string;
   descId: string;
   setHasTitle: (v: boolean) => void;
@@ -56,19 +58,8 @@ const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(
       [ref]
     );
 
-    React.useEffect(() => {
-      if (!value) return;
-      const onPointerDown = (e: MouseEvent) => {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setValue(false);
-        }
-      };
-      document.addEventListener("mousedown", onPointerDown);
-      return () => document.removeEventListener("mousedown", onPointerDown);
-    }, [value, setValue]);
-
     return (
-      <Ctx.Provider value={{ open: value, setOpen: setValue, panelId, triggerRef, ...a11y }}>
+      <Ctx.Provider value={{ open: value, setOpen: setValue, panelId, triggerRef, rootRef, ...a11y }}>
         <div
           ref={mergeRef}
           data-slot="popover"
@@ -170,8 +161,8 @@ export interface PopoverContentProps extends React.HTMLAttributes<HTMLDivElement
 }
 
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
-  ({ className, align = "start", inline = false, onKeyDown, children, ...props }, ref) => {
-    const { open, setOpen, panelId, labelProps } = usePopover();
+  ({ className, align = "start", inline = false, style, onClick, onKeyDown, children, ...props }, ref) => {
+    const { open, setOpen, panelId, triggerRef, rootRef, labelProps } = usePopover();
     const panelRef = React.useRef<HTMLDivElement | null>(null);
     const mergeRef = React.useCallback(
       (node: HTMLDivElement | null) => {
@@ -182,18 +173,38 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
       [ref]
     );
 
+    const { floatingStyle, side, scopedDark, renderPortal } = useFloatingPanel({
+      open: !inline && open,
+      triggerRef,
+      fallbackAnchorRef: rootRef,
+      contentRef: panelRef,
+      onClose: (reason) => {
+        setOpen(false);
+        if (reason === "escape") triggerRef.current?.focus();
+      },
+      sideOffset: 8,
+      align,
+      matchTriggerWidth: false,
+    });
+
     useFocusTrap(!inline && open, panelRef);
     if (!inline && !open) return null;
 
-    return (
+    const panel = (
       <div
         ref={mergeRef}
         role="dialog"
         id={panelId}
         tabIndex={inline ? undefined : -1}
         data-slot="popover-content"
+        data-side={inline ? undefined : side}
         data-node-id={align === "center" ? "4268:829" : align === "end" ? "4268:925" : "4268:733"}
         {...labelProps}
+        style={inline ? style : { ...floatingStyle, ...style }}
+        onClick={(e) => {
+          if (!inline) e.stopPropagation();
+          onClick?.(e);
+        }}
         onKeyDown={(e) => {
           if (!inline && e.key === "Escape") {
             e.stopPropagation();
@@ -202,15 +213,11 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
           onKeyDown?.(e);
         }}
         className={cn(
+          !inline && scopedDark && "dark",
           "flex w-[280px] flex-col gap-md rounded-radius-xl border border-border bg-popover p-md text-popover-foreground outline-none",
           inline
             ? "mt-xs"
-            : [
-                "absolute top-full z-50 mt-xs shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-                align === "start" && "left-0",
-                align === "center" && "left-1/2 -translate-x-1/2",
-                align === "end" && "right-0",
-              ],
+            : "fixed z-[60] shadow-md transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
           className
         )}
         {...props}
@@ -218,6 +225,8 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
         {children}
       </div>
     );
+
+    return inline ? panel : renderPortal(panel);
   }
 );
 PopoverContent.displayName = "PopoverContent";

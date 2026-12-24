@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
+import { useFloatingPanel } from "../../lib/floating";
 import { Input, type InputProps } from "./input";
 import { ScrollArea } from "./scroll-area";
 import { Separator } from "./separator";
@@ -126,6 +127,7 @@ const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
     const [open, setOpen] = React.useState(defaultOpen);
     const rootRef = React.useRef<HTMLDivElement>(null);
     const inputRef = React.useRef<HTMLInputElement>(null);
+    const contentRef = React.useRef<HTMLDivElement>(null);
     const hourColumnRef = React.useRef<HTMLDivElement>(null);
     const minuteColumnRef = React.useRef<HTMLDivElement>(null);
     const dialogId = React.useId();
@@ -143,26 +145,18 @@ const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       return list;
     }, [minuteStep]);
 
-    React.useEffect(() => {
-      if (!open) return;
-      const onPointerDown = (e: MouseEvent) => {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setOpen(false);
-        }
-      };
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          setOpen(false);
-          inputRef.current?.focus();
-        }
-      };
-      document.addEventListener("mousedown", onPointerDown);
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.removeEventListener("mousedown", onPointerDown);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [open]);
+    const { floatingStyle, side, scopedDark, renderPortal } = useFloatingPanel({
+      open,
+      triggerRef: rootRef,
+      contentRef,
+      onClose: (reason) => {
+        setOpen(false);
+        if (reason === "escape") inputRef.current?.focus();
+      },
+      sideOffset: 8,
+      align: "start",
+      matchTriggerWidth: false,
+    });
 
     // 팝업이 열릴 때 선택된 시/분 항목을 컬럼 스크롤 영역 중앙으로 정렬
     React.useEffect(() => {
@@ -294,104 +288,110 @@ const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
           <input type="hidden" name={name} value={current ?? ""} />
         )}
 
-        {open && (
-          <div
-            id={dialogId}
-            role="dialog"
-            aria-label="Choose time"
-            data-slot="time-picker-content"
-            className={cn(
-              "absolute left-0 top-full z-50 mt-xs inline-flex items-stretch gap-xs rounded-radius border border-border bg-popover p-xs text-popover-foreground shadow-md transition-all duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
-              popoverClassName
-            )}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setOpen(false);
-                inputRef.current?.focus();
-              }
-            }}
-          >
-            {/* Hour column (00–23) */}
+        {open &&
+          renderPortal(
             <div
-              ref={hourColumnRef}
-              role="listbox"
-              aria-label={hourLabel}
-              className="flex w-5xl flex-col"
-              onKeyDown={(e) => handleColumnKeyDown(e, "hour")}
+              ref={contentRef}
+              id={dialogId}
+              role="dialog"
+              aria-label="Choose time"
+              data-slot="time-picker-content"
+              data-side={side}
+              style={floatingStyle}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(
+                scopedDark && "dark",
+                "fixed z-[60] inline-flex items-stretch gap-xs rounded-radius border border-border bg-popover p-xs text-popover-foreground shadow-md transition-opacity duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+                popoverClassName
+              )}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  setOpen(false);
+                  inputRef.current?.focus();
+                }
+              }}
             >
-              <div className="flex h-7 shrink-0 items-center justify-center text-xs font-normal text-muted-foreground">
-                {hourLabel}
-              </div>
-              <ScrollArea
-                bordered={false}
-                scrollbarVisibility="auto"
-                className="min-h-0 max-h-56 flex-auto"
-                viewportProps={{ tabIndex: -1 }}
-                contentClassName="flex flex-col gap-3xs p-2xs"
+              {/* Hour column (00–23) */}
+              <div
+                ref={hourColumnRef}
+                role="listbox"
+                aria-label={hourLabel}
+                className="flex w-5xl flex-col"
+                onKeyDown={(e) => handleColumnKeyDown(e, "hour")}
               >
-                {HOURS.map((h) => {
-                  const isSelected = parsed?.hour === h;
-                  return (
-                    <button
-                      key={h}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      data-hour={pad2(h)}
-                      className={timePickerCellVariants({ selected: isSelected })}
-                      onClick={() => handleSelectHour(h)}
-                    >
-                      {pad2(h)}
-                    </button>
-                  );
-                })}
-              </ScrollArea>
-            </div>
-
-            <Separator
-              orientation="vertical"
-              className="h-auto min-h-0 self-stretch"
-            />
-
-            {/* Minute column (00–59 by minuteStep) */}
-            <div
-              ref={minuteColumnRef}
-              role="listbox"
-              aria-label={minuteLabel}
-              className="flex w-5xl flex-col"
-              onKeyDown={(e) => handleColumnKeyDown(e, "minute")}
-            >
-              <div className="flex h-7 shrink-0 items-center justify-center text-xs font-normal text-muted-foreground">
-                {minuteLabel}
+                <div className="flex h-7 shrink-0 items-center justify-center text-xs font-normal text-muted-foreground">
+                  {hourLabel}
+                </div>
+                <ScrollArea
+                  bordered={false}
+                  scrollbarVisibility="auto"
+                  className="min-h-0 max-h-56 flex-auto"
+                  viewportProps={{ tabIndex: -1 }}
+                  contentClassName="flex flex-col gap-3xs p-2xs"
+                >
+                  {HOURS.map((h) => {
+                    const isSelected = parsed?.hour === h;
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        data-hour={pad2(h)}
+                        className={timePickerCellVariants({ selected: isSelected })}
+                        onClick={() => handleSelectHour(h)}
+                      >
+                        {pad2(h)}
+                      </button>
+                    );
+                  })}
+                </ScrollArea>
               </div>
-              <ScrollArea
-                bordered={false}
-                scrollbarVisibility="auto"
-                className="min-h-0 max-h-56 flex-auto"
-                viewportProps={{ tabIndex: -1 }}
-                contentClassName="flex flex-col gap-3xs p-2xs"
+
+              <Separator
+                orientation="vertical"
+                className="h-auto min-h-0 self-stretch"
+              />
+
+              {/* Minute column (00–59 by minuteStep) */}
+              <div
+                ref={minuteColumnRef}
+                role="listbox"
+                aria-label={minuteLabel}
+                className="flex w-5xl flex-col"
+                onKeyDown={(e) => handleColumnKeyDown(e, "minute")}
               >
-                {minutes.map((m) => {
-                  const isSelected = parsed?.minute === m;
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      data-minute={pad2(m)}
-                      className={timePickerCellVariants({ selected: isSelected })}
-                      onClick={() => handleSelectMinute(m)}
-                    >
-                      {pad2(m)}
-                    </button>
-                  );
-                })}
-              </ScrollArea>
+                <div className="flex h-7 shrink-0 items-center justify-center text-xs font-normal text-muted-foreground">
+                  {minuteLabel}
+                </div>
+                <ScrollArea
+                  bordered={false}
+                  scrollbarVisibility="auto"
+                  className="min-h-0 max-h-56 flex-auto"
+                  viewportProps={{ tabIndex: -1 }}
+                  contentClassName="flex flex-col gap-3xs p-2xs"
+                >
+                  {minutes.map((m) => {
+                    const isSelected = parsed?.minute === m;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        data-minute={pad2(m)}
+                        className={timePickerCellVariants({ selected: isSelected })}
+                        onClick={() => handleSelectMinute(m)}
+                      >
+                        {pad2(m)}
+                      </button>
+                    );
+                  })}
+                </ScrollArea>
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </div>
     );
   }
